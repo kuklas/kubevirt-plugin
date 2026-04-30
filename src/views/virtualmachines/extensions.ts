@@ -7,9 +7,34 @@ import {
 } from '@openshift-console/dynamic-plugin-sdk';
 import type { ConsolePluginBuildMetadata } from '@openshift-console/dynamic-plugin-sdk-webpack';
 
+const isDevBuild = process.env.NODE_ENV === 'development';
+
+const metadataLabelsDevPreviewExtensions: EncodedExtension[] = isDevBuild
+  ? [
+      {
+        properties: {
+          component: { $codeRef: 'MetadataLabelsDevPreviewPage' },
+          path: [
+            '/k8s/all-namespaces/kubevirt.io~v1~VirtualMachine/metadata-dev-preview',
+            '/k8s/all-clusters/all-namespaces/kubevirt.io~v1~VirtualMachine/metadata-dev-preview',
+            // Legacy path (some console builds); prefer the /k8s/... URLs above.
+            '/kubevirt-dev/metadata-labels-preview',
+          ],
+        },
+        type: 'console.page/route',
+      } as EncodedExtension<RoutePage>,
+    ]
+  : [];
+
 export const exposedModules: ConsolePluginBuildMetadata['exposedModules'] = {
   LogsStandAlone:
     './views/virtualmachines/details/tabs/diagnostic/VirtualMachineLogViewer/VirtualMachineLogViewerStandAlone/VirtualMachineLogViewerStandAlone.tsx',
+  ...(isDevBuild
+    ? {
+        MetadataLabelsDevPreviewPage:
+          './views/virtualmachines/details/tabs/configuration/metadata/MetadataLabelsDevPreviewPage.tsx',
+      }
+    : {}),
   Navigator: './views/virtualmachines/navigator/VirtualMachineNavigator.tsx',
   useServiceActionsProvider: './utils/components/ServicesList/useServiceActionsProvider.ts',
   VirtualMachineSearchResults: './views/virtualmachines/search/VirtualMachineSearchResults.tsx',
@@ -79,4 +104,5 @@ export const extensions: EncodedExtension[] = [
     },
     type: 'console.navigation/resource-ns',
   } as EncodedExtension<ResourceNSNavItem>,
+  ...metadataLabelsDevPreviewExtensions,
 ];

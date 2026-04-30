@@ -27,12 +27,12 @@ const useDiagnosticDataVolumeStatusTableColumns: UseDiagnosticDataVolumeStatusTa
     {
       cell: { sort: (columnIndex) => getSorting(NAME_COLUMN_ID, columnIndex) },
       id: NAME_COLUMN_ID,
-      title: t('Name'),
+      title: t('DataVolume name'),
     },
     {
       cell: { sort: (columnIndex) => getSorting('phase', columnIndex) },
       id: 'phase',
-      title: t('Phase'),
+      title: t('Import phase'),
     },
     {
       cell: { sort: (columnIndex) => getSorting('progress', columnIndex) },

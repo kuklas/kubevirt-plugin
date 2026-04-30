@@ -3,6 +3,11 @@ import { useMemo } from 'react';
 import { V1VirtualMachine, V1VirtualMachineInstance } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
 import { getAnnotation, getLabels, getName, getNamespace } from '@kubevirt-utils/resources/shared';
 import { getVMIIPAddresses } from '@kubevirt-utils/resources/vmi/utils/ips';
+import {
+  isVmLabelSearchSystemLabelKey,
+  vmLabelSearchFormatGroupTitle,
+  vmLabelSearchGroupIdForKey,
+} from '@kubevirt-utils/vm-search/vmLabelFilterTokens';
 import { getCluster } from '@multicluster/helpers/selectors';
 import { SearchSuggestResult } from '@search/utils/types';
 import { compareCIDR } from '@virtualmachines/utils';
@@ -67,11 +72,24 @@ export const useVirtualMachineSearchSuggestions: UseVirtualMachineSearchSuggesti
   const vmsMatchingLabels = useMemo<V1VirtualMachine[]>(
     () =>
       vmsLoaded
-        ? vms.filter((vm) =>
-            Object.entries(getLabels(vm, {}))
-              .map(([key, value]) => `${key}=${value}`)
-              .some((label) => label.toLowerCase().includes(searchQuery.toLowerCase())),
-          )
+        ? vms.filter((vm) => {
+            const q = searchQuery.toLowerCase();
+            return Object.entries(getLabels(vm, {})).some(([key, value]) => {
+              const pair = `${key}=${value}`;
+              if (pair.toLowerCase().includes(q)) {
+                return true;
+              }
+              const groupId = vmLabelSearchGroupIdForKey(key);
+              const groupTitle = vmLabelSearchFormatGroupTitle(groupId).toLowerCase();
+              if (groupTitle.includes(q) || groupId.toLowerCase().includes(q)) {
+                return true;
+              }
+              if (isVmLabelSearchSystemLabelKey(key) && q.includes('system')) {
+                return true;
+              }
+              return false;
+            });
+          })
         : [],
     [vms, vmsLoaded, searchQuery],
   );

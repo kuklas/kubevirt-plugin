@@ -28,12 +28,15 @@ const KUBEVIRT_PLUGIN_PORT = process.env.PORT || process.env.KUBEVIRT_PLUGIN_POR
 const config: Configuration = {
   context: path.resolve(__dirname, 'src'),
   devServer: {
-    // Allow bridge running in a container to connect to the plugin dev server.
+    // Listen on all interfaces so the console container (Docker/Podman VM) can reach webpack.
+    // Browsers still use localhost; keep the HMR websocket on localhost.
     allowedHosts: 'all',
     client: {
       progress: true,
       webSocketURL: {
+        hostname: 'localhost',
         port: KUBEVIRT_PLUGIN_PORT,
+        protocol: 'ws',
       },
     },
     devMiddleware: {
@@ -45,6 +48,7 @@ const config: Configuration = {
       'Access-Control-Allow-Origin': '*',
       'Cache-Control': 'no-store',
     },
+    host: '0.0.0.0',
     hot: true,
     port: KUBEVIRT_PLUGIN_PORT,
     static: {
@@ -161,7 +165,11 @@ const config: Configuration = {
       process: 'process/browser',
     }),
     new DefinePlugin({
-      'process.env': JSON.stringify({ NODE_ENV: process.env.NODE_ENV }),
+      // Align NODE_ENV with webpack `mode` so dev-only code (e.g. metadata preview route) is not
+      // dropped when NODE_ENV was unset in the shell that started the compiler.
+      'process.env': JSON.stringify({
+        NODE_ENV: isProd ? 'production' : 'development',
+      }),
       'process.env.OLS_API_BASE_URL': JSON.stringify({
         OLS_API_BASE_URL: process.env.OLS_API_BASE_URL,
       }),

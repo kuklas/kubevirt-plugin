@@ -38,7 +38,7 @@ if [[ "$1" == "--start-console" ]]; then
   # Get the remaining arguments as plugins (optional)
   PLUGINS="$@"
 
-  # Start Console on port 9000 (by default) with plugins
+  # Start Console (default host port 9002; see start-console.sh / CONSOLE_PORT) with plugins
   BRIDGE_BRANDING="$BRIDGE_BRANDING" CONSOLE_IMAGE="$CONSOLE_IMAGE" npm run start-console -- "$PLUGINS" &
 
   # Open the console URL in the browser

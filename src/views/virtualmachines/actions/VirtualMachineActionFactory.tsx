@@ -11,9 +11,9 @@ import {
 } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
 import { ActionDropdownItemType } from '@kubevirt-utils/components/ActionsDropdown/constants';
 import CloneVMModal from '@kubevirt-utils/components/CloneVMModal/CloneVMModal';
-import { LabelsModal } from '@kubevirt-utils/components/LabelsModal/LabelsModal';
 import { ModalComponent } from '@kubevirt-utils/components/ModalProvider/ModalProvider';
 import SnapshotModal from '@kubevirt-utils/components/SnapshotModal/SnapshotModal';
+import { VirtualMachineDetailsTab } from '@kubevirt-utils/constants/tabs-constants';
 import {
   VirtualMachineInstanceSubresourcesModel,
   VirtualMachineStorageMigrationPlanModel,
@@ -26,11 +26,13 @@ import { getNoPermissionTooltipContent } from '@kubevirt-utils/utils/utils';
 import { isEmpty } from '@kubevirt-utils/utils/utils';
 import { getCluster } from '@multicluster/helpers/selectors';
 import { kubevirtK8sPatch } from '@multicluster/k8sRequests';
-import { getConsoleStandaloneURL } from '@multicluster/urls';
+import { getConsoleStandaloneURL, getVMURL } from '@multicluster/urls';
 import { CopyIcon } from '@patternfly/react-icons';
 import ComputeMigrationModal from '@virtualmachines/actions/components/VirtualMachineComputeMigration/ComputeMigrationModal';
 import VirtualMachineMigrateModal from '@virtualmachines/actions/components/VirtualMachineMigration/VirtualMachineMigrationModal';
 import { isDeletionProtectionEnabled } from '@virtualmachines/details/tabs/configuration/details/components/DeletionProtection/utils/utils';
+import { updateLabels } from '@virtualmachines/details/tabs/configuration/details/utils/utils';
+import AddLabelsModal from '@virtualmachines/details/tabs/configuration/metadata/components/AddLabelsModal';
 import { VM_FOLDER_LABEL } from '@virtualmachines/tree/utils/constants';
 
 import MoveVMToFolderModal from '../../../utils/components/MoveVMToFolderModal/MoveVMToFolderModal';
@@ -44,6 +46,7 @@ import {
 
 import ConfirmVMActionModal from './components/ConfirmVMActionModal/ConfirmVMActionModal';
 import DeleteVMModal from './components/DeleteVMModal/DeleteVMModal';
+import { ACTIONS_ID } from './hooks/constants';
 import {
   cancelMigration,
   pauseVM,
@@ -67,6 +70,30 @@ const {
 } = printableVMStatus;
 
 export const createVirtualMachineActionFactory = (t: TFunction) => ({
+  addLabels: (
+    vm: V1VirtualMachine,
+    createModal: (modal: ModalComponent) => void,
+  ): ActionDropdownItemType => ({
+    accessReview: asAccessReview(VirtualMachineModel, vm, 'patch'),
+    cta: () => {
+      const labelsTabHref = `${getVMURL(getCluster(vm) ?? '', getNamespace(vm), getName(vm))}/${
+        VirtualMachineDetailsTab.Configurations
+      }/${VirtualMachineDetailsTab.Metadata}`;
+
+      createModal(({ isOpen, onClose }) => (
+        <AddLabelsModal
+          existingLabelKeys={[]}
+          isOpen={isOpen}
+          labelsTabHref={labelsTabHref}
+          onClose={onClose}
+          onSubmit={(labels) => updateLabels(vm, labels).then(() => undefined)}
+          vm={vm}
+        />
+      ));
+    },
+    id: ACTIONS_ID.ADD_LABEL,
+    label: t('Add labels'),
+  }),
   cancelComputeMigration: (
     vm: V1VirtualMachine,
     vmim: V1VirtualMachineInstanceMigration,
@@ -145,35 +172,6 @@ export const createVirtualMachineActionFactory = (t: TFunction) => ({
       label: t('Delete'),
     };
   },
-  editLabels: (
-    vm: V1VirtualMachine,
-    createModal: (modal: ModalComponent) => void,
-  ): ActionDropdownItemType => ({
-    accessReview: asAccessReview(VirtualMachineModel, vm, 'patch'),
-    cta: () =>
-      createModal(({ isOpen, onClose }) => (
-        <LabelsModal
-          onLabelsSubmit={(labels) =>
-            kubevirtK8sPatch({
-              data: [
-                {
-                  op: 'replace',
-                  path: '/metadata/labels',
-                  value: labels,
-                },
-              ],
-              model: VirtualMachineModel,
-              resource: vm,
-            })
-          }
-          isOpen={isOpen}
-          obj={vm}
-          onClose={onClose}
-        />
-      )),
-    id: 'vm-action-edit-labels',
-    label: t('Edit labels'),
-  }),
   forceStop: (vm: V1VirtualMachine): ActionDropdownItemType => {
     return {
       accessReview: asAccessReview(VirtualMachineModel, vm, 'patch'),

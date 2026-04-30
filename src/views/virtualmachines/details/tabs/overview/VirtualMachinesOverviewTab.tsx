@@ -15,6 +15,7 @@ import VirtualMachinesOverviewTabDisks from './components/VirtualMachinesOvervie
 import VirtualMachinesOverviewTabFilesystem from './components/VirtualMachinesOverviewTabFilesystem/VirtualMachinesOverviewTabFilesystem';
 import VirtualMachinesOverviewTabGeneral from './components/VirtualMachinesOverviewTabGeneral/VirtualMachinesOverviewTabGeneral';
 import VirtualMachinesOverviewTabHardwareDevices from './components/VirtualMachinesOverviewTabHardwareDevices/VirtualMachinesOverviewTabHardwareDevices';
+import VirtualMachinesOverviewTabMetadata from './components/VirtualMachinesOverviewTabMetadata/VirtualMachinesOverviewTabMetadata';
 import VirtualMachinesOverviewTabNetworkInterfaces from './components/VirtualMachinesOverviewTabNetworkInterfaces/VirtualMachinesOverviewTabNetworkInterfaces';
 import VirtualMachinesOverviewTabService from './components/VirtualMachinesOverviewTabService/VirtualMachinesOverviewTabService';
 import VirtualMachinesOverviewTabSnapshots from './components/VirtualMachinesOverviewTabSnapshots/VirtualMachinesOverviewTabSnapshots';
@@ -94,6 +95,9 @@ const VirtualMachinesOverviewTab: FC<NavPageComponentProps> = ({
             vm={vm}
             vmi={vmi}
           />
+          <GridItem span={12}>
+            <VirtualMachinesOverviewTabMetadata vm={vm} />
+          </GridItem>
         </Grid>
       </PageSection>
     </div>

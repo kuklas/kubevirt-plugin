@@ -28,7 +28,7 @@ const useDiagnosticConditionsTableColumns: UseDiagnosticConditionsTableColumns =
     {
       cell: { sort: (columnIndex) => getSorting('type', columnIndex) },
       id: 'type',
-      title: t('Type'),
+      title: t('Condition type'),
     },
     {
       cell: { sort: (columnIndex) => getSorting('status', columnIndex) },
@@ -44,7 +44,7 @@ const useDiagnosticConditionsTableColumns: UseDiagnosticConditionsTableColumns =
       cell: { sort: (columnIndex) => getSorting('message', columnIndex) },
       id: 'message',
 
-      title: t('Message'),
+      title: t('Technical message'),
     },
   ];
 

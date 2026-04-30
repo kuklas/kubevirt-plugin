@@ -26,17 +26,22 @@ const useDiagnosticVolumeStatusTableColumns: UseDiagnosticVolumeStatusTableColum
     {
       cell: { sort: (columnIndex) => getSorting('name', columnIndex) },
       id: 'name',
-      title: t('Name'),
+      title: t('Volume name'),
     },
     {
-      cell: { sort: (columnIndex) => getSorting('enabled', columnIndex) },
-      id: 'enabled',
-      title: t('Enabled'),
+      cell: { sort: (columnIndex) => getSorting('status', columnIndex) },
+      id: 'status',
+      title: t('Snapshot enabled'),
     },
     {
       cell: { sort: (columnIndex) => getSorting('reason', columnIndex) },
       id: 'reason',
       title: t('Reason'),
+    },
+    {
+      cell: { sort: (columnIndex) => getSorting('message', columnIndex) },
+      id: 'message',
+      title: t('Details'),
     },
   ];
 

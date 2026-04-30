@@ -84,24 +84,29 @@ describe('Test Advanced search for VMs', () => {
     });
 
     it('test VM search by labels', () => {
-      cy.byTestID(ADV_SRCH_BTN).click();
-      cy.byTestID('adv-search-vm-labels-toggle').find('input').type(O1_MD_IT);
-      cy.byButtonText(`instancetype/${O1_MD_IT}=true`).click();
-      cy.clickSearchBtn();
+      const clearLabelSlots = () => {
+        cy.byTestID('adv-search-vm-labels-slot-0-key').find('input').click();
+        cy.contains('[role="option"]', 'Select key').click();
+      };
+      const searchByInstancetypeLabel = (instancetype: string) => {
+        cy.byTestID(ADV_SRCH_BTN).click();
+        clearLabelSlots();
+        const fullKey = `instancetype/${instancetype}`;
+        cy.byTestID('adv-search-vm-labels-slot-0-key').find('input').type(fullKey);
+        cy.contains('[role="option"]', fullKey).click();
+        cy.byTestID('adv-search-vm-labels-slot-0-value').find('input').type('true');
+        cy.contains('[role="option"]', 'true').click();
+        cy.clickSearchBtn();
+      };
+      searchByInstancetypeLabel(O1_MD_IT);
       cy.contains(NAME_CELL, CENTOS9_VM).should('exist');
       cy.contains(NAME_CELL, CENTOS10_VM).should('not.exist');
       cy.contains(NAME_CELL, FEDORA_VM).should('not.exist');
-      cy.byTestID(ADV_SRCH_BTN).click();
-      cy.byTestID('adv-search-vm-labels-toggle').find('input').type(CX1_LG_IT);
-      cy.byButtonText(`instancetype/${CX1_LG_IT}=true`).click();
-      cy.clickSearchBtn();
+      searchByInstancetypeLabel(CX1_LG_IT);
       cy.contains(NAME_CELL, CENTOS9_VM).should('not.exist');
       cy.contains(NAME_CELL, CENTOS10_VM).should('exist');
       cy.contains(NAME_CELL, FEDORA_VM).should('not.exist');
-      cy.byTestID(ADV_SRCH_BTN).click();
-      cy.byTestID('adv-search-vm-labels-toggle').find('input').type(U1_SM_IT);
-      cy.byButtonText(`instancetype/${U1_SM_IT}=true`).click();
-      cy.clickSearchBtn();
+      searchByInstancetypeLabel(U1_SM_IT);
       cy.contains(NAME_CELL, CENTOS9_VM).should('not.exist');
       cy.contains(NAME_CELL, CENTOS10_VM).should('not.exist');
       cy.contains(NAME_CELL, FEDORA_VM).should('exist');

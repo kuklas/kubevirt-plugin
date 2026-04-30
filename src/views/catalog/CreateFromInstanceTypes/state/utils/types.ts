@@ -50,6 +50,7 @@ export type InstanceTypeVMState = {
   customDiskSize: string;
   dvSource: V1beta1DataVolume;
   folder: string;
+  inheritNamespaceMetadata: boolean;
   isDynamicSSHInjection: boolean;
   pvcSource: IoK8sApiCoreV1PersistentVolumeClaim;
   selectedBootableVolume: BootableVolume;
@@ -63,6 +64,7 @@ export type InstanceTypeVMState = {
 
 export enum instanceTypeActionType {
   setFolder = 'folder',
+  setInheritNamespaceMetadata = 'inheritNamespaceMetadata',
   setIsDynamicSSHInjection = 'isDynamicSSHInjection',
   setPVCSource = 'pvcSource',
   setSelectedBootableVolume = 'selectedBootableVolume',

@@ -35,7 +35,7 @@ const testTopLevelActions = (actions: ActionDropdownItemType[]) => {
     'migration-menu',
     'vm-action-copy-ssh',
     'vm-action-move-to-folder',
-    'vm-action-edit-labels',
+    'vm-action-add-label',
     'vm-action-delete',
   ]);
 };

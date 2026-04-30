@@ -104,7 +104,7 @@ const useVirtualMachineActionsProvider: UseVirtualMachineActionsProvider = (vm, 
       VirtualMachineActionFactory.migrationActions(migrationActions),
       VirtualMachineActionFactory.copySSHCommand(vm, virtctlCommand),
       treeViewFoldersEnabled && VirtualMachineActionFactory.moveToFolder(vm, createModal),
-      VirtualMachineActionFactory.editLabels(vm, createModal),
+      VirtualMachineActionFactory.addLabels(vm, createModal),
       VirtualMachineActionFactory.delete(vm, createModal),
       ...otherACMActions,
     ].filter(Boolean);

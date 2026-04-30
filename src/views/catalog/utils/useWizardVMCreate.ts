@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import produce from 'immer';
 
 import useRegistryCredentials from '@catalog/utils/useRegistryCredentials/useRegistryCredentials';
@@ -11,6 +11,8 @@ import {
 } from '@kubevirt-utils/extensions/telemetry/utils/constants';
 import { addUploadDataVolumeOwnerReference } from '@kubevirt-utils/hooks/useCDIUpload/utils';
 import useKubevirtUserSettings from '@kubevirt-utils/hooks/useKubevirtUserSettings/useKubevirtUserSettings';
+import useKubevirtWatchResource from '@kubevirt-utils/hooks/useKubevirtWatchResource/useKubevirtWatchResource';
+import { NamespaceModel } from '@kubevirt-utils/models';
 import { createSSHSecret, createUserPasswordSecret } from '@kubevirt-utils/resources/secret/utils';
 import { getName, getNamespace } from '@kubevirt-utils/resources/shared';
 import useNamespaceUDN from '@kubevirt-utils/resources/udn/hooks/useNamespaceUDN';
@@ -20,7 +22,12 @@ import {
   HEADLESS_SERVICE_NAME,
 } from '@kubevirt-utils/utils/headless-service';
 import { addRandomSuffix } from '@kubevirt-utils/utils/utils';
-import { K8sResourceCommon, useK8sModels } from '@openshift-console/dynamic-plugin-sdk';
+import { getCluster } from '@multicluster/helpers/selectors';
+import {
+  getGroupVersionKindForModel,
+  K8sResourceCommon,
+  useK8sModels,
+} from '@openshift-console/dynamic-plugin-sdk';
 
 import { getLabels } from '../../clusteroverview/OverviewTab/inventory-card/utils/flattenTemplates';
 
@@ -42,11 +49,28 @@ export const useWizardVMCreate = (): UseWizardVMCreateValues => {
   const { tabsData, vm } = useWizardVMContext();
   const { applyKeyToProject, secretOption, sshPubKey, sshSecretName } = tabsData?.sshDetails;
   const vmNamespace = getNamespace(vm);
+  const inheritNamespaceMetadata = tabsData?.metadata?.inheritNamespaceMetadata ?? false;
 
   const { decodedRegistryCredentials } = useRegistryCredentials();
   const [models] = useK8sModels();
   const [isUDNManagedNamespace] = useNamespaceUDN(vmNamespace);
   const [authorizedSSHKeys, updateAuthorizedSSHKeys] = useKubevirtUserSettings('ssh');
+
+  const nsWatch = useMemo(
+    () => ({
+      cluster: getCluster(vm),
+      groupVersionKind: getGroupVersionKindForModel(NamespaceModel),
+      isList: false,
+      name: vmNamespace,
+      namespaced: false,
+    }),
+    [vm, vmNamespace],
+  );
+  const [namespaceObj] = useKubevirtWatchResource<K8sResourceCommon>(nsWatch);
+  const namespaceLabels = namespaceObj?.metadata?.labels as Record<string, string> | undefined;
+  const namespaceAnnotations = namespaceObj?.metadata?.annotations as
+    | Record<string, string>
+    | undefined;
 
   const [loaded, setLoaded] = useState<boolean>(true);
   const [error, setError] = useState<any>();
@@ -69,6 +93,26 @@ export const useWizardVMCreate = (): UseWizardVMCreateValues => {
       }
 
       const vmToCreate = produce(vm, (vmDraft) => {
+        if (inheritNamespaceMetadata) {
+          const nsLabels = namespaceLabels ?? {};
+          const nsAnn = namespaceAnnotations ?? {};
+
+          vmDraft.metadata.labels = { ...(nsLabels || {}), ...(vmDraft.metadata.labels || {}) };
+          vmDraft.metadata.annotations = {
+            ...(nsAnn || {}),
+            ...(vmDraft.metadata.annotations || {}),
+          };
+
+          vmDraft.spec.template.metadata.labels = {
+            ...(nsLabels || {}),
+            ...(vmDraft.spec.template.metadata.labels || {}),
+          };
+          vmDraft.spec.template.metadata.annotations = {
+            ...(nsAnn || {}),
+            ...(vmDraft.spec.template.metadata.annotations || {}),
+          };
+        }
+
         if (isDisableGuestSystemAccessLog) {
           const devices = (<unknown>vmDraft.spec.template.spec.domain.devices) as V1Devices & {
             logSerialConsole: boolean;

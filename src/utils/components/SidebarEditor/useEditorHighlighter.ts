@@ -18,17 +18,24 @@ export const useEditorHighlighter = (
 
   useEffect(() => {
     const highlightPaths = async () => {
-      if (editor && editableYAML && pathsToHighlight && !isHighlighed.current) {
-        isHighlighed.current = true;
+      if (editor && editableYAML && pathsToHighlight?.length && !isHighlighed.current) {
         const ranges = getLinesToHighlight(editableYAML, pathsToHighlight);
+        if (!ranges.length) {
+          return;
+        }
+        isHighlighed.current = true;
 
         await editor.getAction('editor.foldAll').run();
 
-        const selections = ranges.map((range) => createSelection(range));
+        // Unfold each range in order; a single unfoldRecursively with multiple selections
+        // only expands one region in Monaco, so labels and annotations would not both open.
+        const sortedRanges = [...ranges].sort((a, b) => a.start - b.start);
+        for (const range of sortedRanges) {
+          editor.setSelection(createSelection(range));
+          await editor.getAction('editor.unfoldRecursively').run();
+        }
 
-        editor.setSelections(selections);
-        await editor.getAction('editor.unfoldRecursively').run();
-        setTimeout(() => editor.revealLineInCenter(ranges.at(-1).start), 500);
+        setTimeout(() => editor.revealLineInCenter(sortedRanges.at(-1).start), 500);
       }
     };
 

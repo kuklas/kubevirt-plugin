@@ -1,3 +1,65 @@
 .pf-v6-c-expandable-section__toggle-icon {
   font-size: var(--pf-t--global--icon--size--font--heading--h3);
 }
+
+/* Advanced search → Labels: single row, minimal gap between "Key"/"Value" and typeaheads */
+.adv-search-vm-labels-kv-split {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--pf-t--global--spacer--sm);
+  max-width: 100%;
+  width: 100%;
+}
+
+.adv-search-vm-labels-kv-split__item {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.adv-search-vm-labels-kv-field {
+  align-items: center;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--pf-t--global--spacer--sm);
+  margin: 0;
+  max-width: 100%;
+}
+
+.adv-search-vm-labels-kv-field__label {
+  color: var(--pf-t--global--text--color);
+  flex-shrink: 0;
+  font-size: var(--pf-t--global--font--size--body--default);
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+  line-height: var(--pf-t--global--font--line-height--body);
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.adv-search-vm-labels-kv-field__control {
+  flex: 0 1 auto;
+  margin: 0;
+  min-width: 0;
+}
+
+.adv-search-vm-labels-kv-field__control > * {
+  max-width: 100%;
+  width: fit-content;
+}
+
+.adv-search-vm-labels-kv-field__control .pf-v6-c-menu-toggle,
+.adv-search-vm-labels-kv-field__control .pf-v6-c-text-input-group {
+  min-width: 9.5rem;
+}
+
+.adv-search-vm-labels-kv-split__item .pf-v6-c-menu-toggle {
+  max-width: min(22rem, 100%);
+  min-width: 9.5rem;
+  width: auto;
+}
+
+.adv-search-vm-labels-kv-split__remove {
+  flex-shrink: 0;
+}

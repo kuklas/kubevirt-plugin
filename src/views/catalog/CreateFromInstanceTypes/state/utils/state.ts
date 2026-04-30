@@ -10,6 +10,7 @@ export const instanceTypeVMInitialState: InstanceTypeVMState = {
   customDiskSize: '',
   dvSource: null,
   folder: '',
+  inheritNamespaceMetadata: false,
   isDynamicSSHInjection: false,
   pvcSource: null,
   selectedBootableVolume: null,

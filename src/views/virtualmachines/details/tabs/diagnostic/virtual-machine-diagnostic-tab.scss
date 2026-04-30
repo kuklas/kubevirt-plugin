@@ -1,22 +1,243 @@
 .VirtualMachineDiagnosticTab {
   &--main {
     display: flex;
+    flex-direction: column;
+    width: 100%;
+
     &__tabs {
-      flex-basis: max-content;
-      flex-shrink: 0;
+      width: fit-content;
+      min-width: max-content;
+      max-width: 140px;
+      margin: var(--pf-t--global--spacer--xs);
+      padding-right: var(--pf-t--global--spacer--lg);
     }
+
     &__content {
-      padding: var(--pf-t--global--spacer--sm);
+      padding: 24px;
       width: 100%;
 
       .co-m-pane__body {
         padding-bottom: 0;
       }
+    }
+  }
 
-      .pf-v6-c-table {
-        margin-bottom: var(--pf-t--global--spacer--xl);
+  &--body {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+  }
+
+  // Vertical PF Tabs use height: 100% + tab list flex-grow: 1, which stretches the panel and leaves a
+  // huge gap between section headings and the Issues toolbar/table.
+  &--main__tabs {
+    align-items: flex-start;
+    min-height: 0;
+    width: 100%;
+
+    &.pf-m-vertical {
+      height: auto;
+
+      // Dense vertical rail (narrow padding, tight row gap, smaller type) — matches compact console nav.
+      --pf-v6-c-tabs--m-vertical--inset: var(--pf-t--global--spacer--xs);
+      --pf-v6-c-tabs--m-vertical__item--PaddingInlineStart: var(--pf-t--global--spacer--xs);
+      --pf-v6-c-tabs--m-vertical__item--PaddingInlineEnd: var(--pf-t--global--spacer--xs);
+      --pf-v6-c-tabs--m-vertical__link--PaddingInlineStart: var(--pf-t--global--spacer--xs);
+      --pf-v6-c-tabs--m-vertical__link--PaddingInlineEnd: var(--pf-t--global--spacer--xs);
+      --pf-v6-c-tabs__item--PaddingBlockStart: 0;
+      --pf-v6-c-tabs__item--PaddingBlockEnd: 0;
+      --pf-v6-c-tabs__link--PaddingBlockStart: 0.1875rem;
+      --pf-v6-c-tabs__link--PaddingBlockEnd: 0.1875rem;
+      --pf-v6-c-tabs__link--FontSize: var(--pf-t--global--font--size--xs);
+      --pf-v6-c-tabs__link--ColumnGap: var(--pf-t--global--spacer--xs);
+
+      .pf-v6-c-tabs__list {
+        flex-grow: 0;
+      }
+
+      .pf-v6-c-tabs__link {
+        line-height: 1.25;
+      }
+
+      .pf-v6-c-tabs__item-text {
+        line-height: 1.25;
+      }
+
+      .pf-v6-c-tabs__item.pf-m-current .pf-v6-c-tabs__item-text {
+        font-weight: var(--pf-t--global--font--weight--body--bold);
       }
     }
+  }
+
+  &--overview {
+    flex-grow: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  &--issues {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--sm);
+    width: 100%;
+
+    .VirtualMachineDiagnosticTab--section-head--compact {
+      margin-bottom: 0;
+    }
+  }
+
+  &--issues-section {
+    margin-bottom: var(--pf-t--global--spacer--2xl);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &--issues-section-empty {
+    color: var(--pf-t--global--text--color--subtle);
+  }
+
+  &--page-title {
+    margin-bottom: var(--pf-t--global--spacer--xs);
+  }
+
+  &--page-desc {
+    color: var(--pf-t--global--text--color--subtle);
+    margin-bottom: var(--pf-t--global--spacer--sm);
+  }
+
+  &--summary-grid {
+    margin-bottom: var(--pf-t--global--spacer--md);
+  }
+
+  &--summary-card {
+    border: 1px solid var(--pf-t--global--border--color--default);
+    cursor: default;
+    transition: border-color 0.2s ease;
+    overflow: hidden;
+
+    &.pf-m-clickable,
+    &.pf-m-selectable {
+      cursor: pointer;
+    }
+
+    &--low-emphasis {
+      .VirtualMachineDiagnosticTab--summary-card__label {
+        color: var(--pf-t--global--text--color--subtle);
+      }
+    }
+
+    &:hover {
+      border-color: var(--pf-t--global--border--color--hover);
+    }
+
+    &--selected {
+      border-color: transparent;
+      box-shadow: inset 0 0 0 2px var(--pf-t--chart--color--blue--400, #2b9af3);
+    }
+
+    &--healthy .VirtualMachineDiagnosticTab--summary-card__icon {
+      color: var(--pf-t--global--palette--green--400, #3e8635);
+    }
+
+    &--warning .VirtualMachineDiagnosticTab--summary-card__icon {
+      color: var(--pf-t--global--palette--orange--300, #ec7a08);
+    }
+
+    &--critical .VirtualMachineDiagnosticTab--summary-card__icon {
+      color: var(--pf-t--global--palette--red--400, #c9190b);
+    }
+
+    .pf-v6-c-card__body {
+      padding: var(--pf-t--global--spacer--md);
+    }
+
+    &__inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pf-t--global--spacer--xs);
+    }
+
+    &__header {
+      align-items: center;
+      column-gap: var(--pf-t--global--spacer--sm);
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+    }
+
+    &__icon {
+      align-items: center;
+      display: flex;
+      flex-shrink: 0;
+      justify-content: center;
+      line-height: 1;
+
+      svg {
+        display: block;
+        height: 1.125rem;
+        width: 1.125rem;
+      }
+    }
+
+    &__label {
+      flex: 1 1 auto;
+      font-weight: var(--pf-t--global--font--weight--body--bold);
+      margin: 0;
+      min-width: 0;
+    }
+
+    &__value {
+      font-size: var(--pf-t--global--font--size--heading--h3);
+      font-weight: var(--pf-t--global--font--weight--heading--bold);
+      line-height: 1.2;
+    }
+  }
+
+  &--summary-dot {
+    background: var(--pf-t--chart--color--blue--400, #2b9af3);
+    border-radius: 50%;
+    display: inline-block;
+    height: 0.75rem;
+    width: 0.75rem;
+  }
+
+  &--section-head {
+    margin-bottom: var(--pf-t--global--spacer--md);
+    margin-top: var(--pf-t--global--spacer--xl);
+
+    &--compact {
+      margin-bottom: var(--pf-t--global--spacer--sm);
+      margin-top: var(--pf-t--global--spacer--md);
+    }
+  }
+
+  &--section-title {
+    align-items: center;
+    display: flex;
+  }
+
+  &--section-desc {
+    color: var(--pf-t--global--text--color--subtle);
+  }
+
+  &--toolbar {
+    margin-bottom: var(--pf-t--global--spacer--md);
+    padding: 0;
+  }
+
+  &--issues-filter {
+    max-width: min(16rem, 100%);
+    min-width: 11rem;
+  }
+
+  &--table {
+    --pf-v6-c-table--BorderWidth: 0;
+    --pf-v6-c-table--cell--BorderBottomWidth: 1px;
+
+    margin-bottom: var(--pf-t--global--spacer--xl);
   }
 
   &--header {
@@ -25,13 +246,15 @@
 }
 
 .VirtualMachineDiagnosticTabRow--expanded {
-  display: inline-flex;
   align-items: baseline;
+  display: inline-flex;
   margin-left: var(--pf-t--global--spacer--3xl);
+
   svg {
     margin-right: var(--pf-t--global--spacer--sm);
   }
 }
+
 .pf-v6-c-table {
   tr.VirtualMachineDiagnosticTabRow--row {
     border-bottom: none;

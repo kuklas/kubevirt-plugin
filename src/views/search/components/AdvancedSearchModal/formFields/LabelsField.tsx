@@ -1,35 +1,38 @@
-import React, { FC, useMemo } from 'react';
+import React, { FC } from 'react';
 
 import { V1VirtualMachine } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
-import { labelParser } from '@kubevirt-utils/components/ListPageFilter/utils';
-import MultiSelectTypeahead from '@kubevirt-utils/components/MultiSelectTypeahead/MultiSelectTypeahead';
+import FormGroupHelperText from '@kubevirt-utils/components/FormGroupHelperText/FormGroupHelperText';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { FormGroup } from '@patternfly/react-core';
+import { FormGroup, Spinner } from '@patternfly/react-core';
 import { VirtualMachineRowFilterType } from '@virtualmachines/utils';
 
 import { useAdvancedSearchField } from '../store/useAdvancedSearchStore';
 
+import VmSearchLabelFilterBuilder from './VmSearchLabelFilterBuilder';
+
 type LabelsFieldProps = {
   vms: V1VirtualMachine[];
+  vmsLoaded: boolean;
 };
 
-const LabelsField: FC<LabelsFieldProps> = ({ vms }) => {
+const LabelsField: FC<LabelsFieldProps> = ({ vms, vmsLoaded }) => {
   const { t } = useKubevirtTranslation();
   const { setValue, value } = useAdvancedSearchField(VirtualMachineRowFilterType.Labels);
-  const { value: labelInputValue } = useAdvancedSearchField('labelInputText');
 
-  const allLabels = useMemo(() => Array.from(labelParser(vms)), [vms]);
+  if (!vmsLoaded) {
+    return (
+      <FormGroup label={t('Labels')}>
+        <FormGroupHelperText>
+          {t('Loading virtual machines to collect label suggestions.')}
+        </FormGroupHelperText>
+        <Spinner aria-label={t('Loading')} size="sm" />
+      </FormGroup>
+    );
+  }
 
   return (
     <FormGroup label={t('Labels')}>
-      <MultiSelectTypeahead
-        allResourceNames={allLabels}
-        data-test="adv-search-vm-labels"
-        initialInputValue={labelInputValue}
-        selectedResourceNames={value}
-        selectPlaceholder={t('Add label')}
-        setSelectedResourceNames={setValue}
-      />
+      <VmSearchLabelFilterBuilder setValue={setValue} value={value} vms={vms} />
     </FormGroup>
   );
 };

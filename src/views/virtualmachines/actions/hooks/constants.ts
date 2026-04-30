@@ -1,4 +1,5 @@
 export const ACTIONS_ID = {
+  ADD_LABEL: 'vm-action-add-label',
   BULK_MIGRATE_COMPUTE: 'vm-action-migrate-compute',
   BULK_MIGRATE_STORAGE: 'vm-action-migrate-storage',
   DELETE: 'vm-action-delete',

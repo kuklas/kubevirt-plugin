@@ -1,0 +1,122 @@
+.kv-metadata-section-heading {
+  margin-bottom: var(--pf-t--global--spacer--md);
+}
+
+.kv-metadata-section-heading__title-row {
+  gap: 4px;
+}
+
+.kv-metadata-section-heading__title {
+  margin: 0;
+}
+
+.kv-metadata-section-heading__badge-trigger {
+  cursor: default;
+  display: inline-flex;
+  outline: none;
+}
+
+.kv-metadata-section-heading__count {
+  cursor: inherit;
+}
+
+.kv-metadata-section-heading__description {
+  color: var(--pf-t--global--text-color--subtle);
+  margin: 0;
+  max-width: 60rem;
+}
+
+.kv-metadata-section__body {
+  padding-left: var(--pf-t--global--spacer--lg);
+}
+
+.kv-metadata-section__body--annotations-empty,
+.kv-metadata-section__body--labels-empty {
+  min-height: 10rem;
+  padding-left: 0;
+}
+
+.kv-metadata-annotations-empty-wrap,
+.kv-metadata-labels-empty-wrap {
+  min-height: 10rem;
+  width: 100%;
+}
+
+.kv-metadata-annotations-empty,
+.kv-metadata-labels-empty {
+  max-width: 28rem;
+  text-align: center;
+}
+
+.kv-metadata-annotations-empty__message,
+.kv-metadata-labels-empty__message {
+  font-size: var(--pf-t--global--FontSize--sm);
+}
+
+.kv-metadata-muted {
+  color: var(--pf-t--global--text-color--subtle);
+}
+
+.kv-metadata-system-row {
+  opacity: 0.8;
+}
+
+.kv-metadata-annotation-value {
+  max-width: 36rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.kv-metadata-advanced-view {
+  margin-bottom: var(--pf-t--global--spacer--md);
+  margin-top: var(--pf-t--global--spacer--sm);
+}
+
+.kv-metadata-advanced-view__switches {
+  align-items: flex-start;
+  padding-top: var(--pf-t--global--spacer--xs);
+}
+
+.kv-metadata-top-switches {
+  margin-bottom: var(--pf-t--global--spacer--md);
+}
+
+.kv-metadata-section-spacer {
+  margin-top: var(--pf-t--global--spacer--2xl);
+}
+
+.kv-metadata-table-pagination {
+  margin-top: var(--pf-t--global--spacer--md);
+}
+
+.kv-metadata-row-actions {
+  align-items: center;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--pf-t--global--spacer--sm);
+}
+
+.kv-metadata-case-variant-hint {
+  color: var(--pf-t--global--text-color--subtle);
+  margin-bottom: var(--pf-t--global--spacer--sm);
+}
+
+.kv-metadata-case-variant-radio {
+  margin-top: var(--pf-t--global--spacer--xs);
+}
+
+.kv-metadata-literal-line {
+  font-family: var(--pf-t--global--font--family--mono);
+  font-size: var(--pf-t--global--font--size--sm);
+  word-break: break-word;
+}
+
+.kv-metadata-label-value-link {
+  height: auto;
+  padding: 0;
+  text-align: left;
+  vertical-align: baseline;
+  white-space: normal;
+  word-break: break-word;
+}

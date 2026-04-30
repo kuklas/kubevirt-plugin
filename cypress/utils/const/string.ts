@@ -14,7 +14,7 @@ export const selectField = 'Select field';
 export const vmLabels = 'VirtualMachine labels';
 export const nsLabels = 'Project labels';
 export const editPolicy = 'Edit MigrationPolicy';
-export const editLabels = 'Edit labels';
+export const addLabelsVmAction = 'Add labels';
 
 //DataSources
 export const noEditDS = 'Red Hat DataSources cannot be edited';

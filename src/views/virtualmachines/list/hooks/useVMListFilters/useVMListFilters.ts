@@ -14,6 +14,7 @@ import { getDateFilter } from '../../utils/filters/getDateFilter';
 import { getDescriptionFilter } from '../../utils/filters/getDescriptionFilter';
 import { getHWDevicesFilter } from '../../utils/filters/getHWDevicesFilter';
 import { getIPFilter } from '../../utils/filters/getIPFilter';
+import { getLabelsFilter } from '../../utils/filters/getLabelsFilter';
 import { getMemoryFilter } from '../../utils/filters/getMemoryFilter';
 import { getNADsFilter } from '../../utils/filters/getNADsFilter';
 import { getOSFilter } from '../../utils/filters/getOSFilter';
@@ -53,6 +54,7 @@ export const useVMListFilters = (
   const dateToFilter = getDateFilter(t, 'to');
   const architectureFilter = getArchitectureFilter(t, vms);
   const ipFilter = getIPFilter(t, vmiMapper);
+  const labelsFilter = getLabelsFilter(t);
   const nadFilter = getNADsFilter();
 
   const filtersWithSelect = [
@@ -77,6 +79,7 @@ export const useVMListFilters = (
       dateToFilter,
       architectureFilter,
       ipFilter,
+      labelsFilter,
       nadFilter,
     ],
   };

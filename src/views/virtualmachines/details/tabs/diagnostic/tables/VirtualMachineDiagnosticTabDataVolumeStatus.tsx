@@ -8,11 +8,12 @@ import { ListPageBody } from '@openshift-console/dynamic-plugin-sdk';
 import { Flex, FlexItem, Pagination } from '@patternfly/react-core';
 import { Table, Th, Thead, Tr } from '@patternfly/react-table';
 
+import DiagnosticImportPhaseLabel from '../components/DiagnosticImportPhaseLabel';
+import DiagnosticNoIssuesEmptyState from '../components/DiagnosticNoIssuesEmptyState';
+import DiagnosticSectionTitle from '../components/DiagnosticSectionTitle';
 import useDiagnosticDataVolumeStatusTableColumns from '../hooks/useDiagnosticDataVolumeStatusTableColumns';
 import { VirtualizationDataVolumeStatus } from '../utils/types';
 import VirtualMachineDiagnosticTabRow from '../VirtualMachineDiagnosticTabRow';
-
-import VirtualMachineDiagnosticTabTableTitle from './components/VirtualMachineDiagnosticTabTableTitle';
 
 type VirtualMachineDiagnosticTabDataVolumeStatusProps = {
   dataVolumesStatuses: VirtualizationDataVolumeStatus[];
@@ -22,38 +23,57 @@ const VirtualMachineDiagnosticTabDataVolumeStatus: FC<
   VirtualMachineDiagnosticTabDataVolumeStatusProps
 > = ({ dataVolumesStatuses }) => {
   const { t } = useKubevirtTranslation();
-  const [expend, setExpend] = useState<{ [key: string]: Set<string> }>({
+  const [expend, setExpend] = useState<{ expended: Set<string>; ids: Set<string> }>({
     expended: new Set(),
     ids: new Set(),
   });
 
-  const { columns, sorting } = useDiagnosticDataVolumeStatusTableColumns();
+  const { activeColumns, sorting } = useDiagnosticDataVolumeStatusTableColumns();
   const { onPaginationChange, pagination } = usePagination();
   const sortedData = useMemo(
     () => columnSorting(dataVolumesStatuses, sorting?.direction, pagination, sorting?.column),
-    [dataVolumesStatuses, sorting, pagination],
+    [dataVolumesStatuses, pagination, sorting],
+  );
+
+  const cellRenderers = useMemo(
+    () => ({
+      phase: (obj: Record<string, unknown>) => (
+        <DiagnosticImportPhaseLabel phase={String(obj?.phase ?? '')} />
+      ),
+      progress: (obj: Record<string, unknown>) => {
+        const p = obj?.progress;
+        if (p === undefined || p === null || p === '') {
+          return '—';
+        }
+        return String(p).includes('%') ? String(p) : `${p}%`;
+      },
+    }),
+    [],
   );
 
   useEffect(
     () =>
       dataVolumesStatuses.forEach(({ id }) => {
-        setExpend((expendObj) => {
-          return { expended: new Set(), ids: new Set(expendObj?.ids).add(id) };
-        });
+        setExpend((expendObj) => ({
+          expended: new Set(),
+          ids: new Set(expendObj?.ids).add(String(id)),
+        }));
       }),
     [dataVolumesStatuses],
   );
 
   return (
     <>
+      <DiagnosticSectionTitle
+        helpContent={t(
+          'DataVolume status reports whether a volume import or clone completed successfully.',
+        )}
+        description={t('Import progress for DataVolumes attached to this virtual machine.')}
+        title={t('DataVolume status')}
+      />
       <ListPageBody>
         <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }}>
-          <FlexItem>
-            <VirtualMachineDiagnosticTabTableTitle
-              helpContent={t('DataVolume Status is a mechanism for reporting if a volume succeed.')}
-              title={t('DataVolume status')}
-            />
-          </FlexItem>
+          <FlexItem />
           <FlexItem>
             <Pagination
               onPerPageSelect={(_e, perPage, page, startIndex, endIndex) =>
@@ -63,7 +83,7 @@ const VirtualMachineDiagnosticTabDataVolumeStatus: FC<
                 onPaginationChange({ endIndex, page, perPage, startIndex })
               }
               isLastFullPageShown
-              itemCount={sortedData?.length}
+              itemCount={dataVolumesStatuses?.length}
               page={pagination?.page}
               perPage={pagination?.perPage}
               perPageOptions={paginationDefaultValues}
@@ -72,42 +92,45 @@ const VirtualMachineDiagnosticTabDataVolumeStatus: FC<
         </Flex>
       </ListPageBody>
 
-      <Table isExpandable>
-        <Thead>
-          <Tr>
-            <Th
-              expand={{
-                areAllExpanded: expend.expended.size !== expend.ids.size,
-                collapseAllAriaLabel: '',
-                onToggle: (_, __, isOpen) => {
-                  setExpend((expendObj) => ({
-                    expended: new Set(!isOpen ? [] : expendObj.ids),
-                    ids: new Set(expendObj?.ids),
-                  }));
-                },
-              }}
-            />
-            {columns?.map(({ cell: { sort }, title }, index) => {
-              return (
+      {sortedData.length === 0 ? (
+        <DiagnosticNoIssuesEmptyState />
+      ) : (
+        <Table className="VirtualMachineDiagnosticTab--table" isExpandable variant="compact">
+          <Thead>
+            <Tr>
+              <Th
+                expand={{
+                  areAllExpanded: expend.expended.size !== expend.ids.size,
+                  collapseAllAriaLabel: t('Collapse all rows'),
+                  onToggle: (_, __, isOpen) => {
+                    setExpend((expendObj) => ({
+                      expended: new Set(!isOpen ? [] : expendObj.ids),
+                      ids: new Set(expendObj?.ids),
+                    }));
+                  },
+                }}
+              />
+              {activeColumns?.map(({ cell: { sort }, title }, index) => (
                 <Th key={title} sort={sort(index)}>
                   {title}
                 </Th>
-              );
-            })}
-          </Tr>
-        </Thead>
-        {sortedData.map((row, index) => (
-          <VirtualMachineDiagnosticTabRow
-            activeColumns={columns}
-            dataVolumeResourceLink
-            expend={expend}
-            index={index}
-            key={row?.name}
-            obj={row}
-            setExpend={setExpend}
-          />
-        ))}
-      </Table>
+              ))}
+            </Tr>
+          </Thead>
+          {sortedData.map((row, index) => (
+            <VirtualMachineDiagnosticTabRow
+              activeColumns={activeColumns}
+              cellRenderers={cellRenderers}
+              dataVolumeResourceLink
+              expend={expend}
+              index={index}
+              key={row?.id}
+              obj={row}
+              setExpend={setExpend}
+            />
+          ))}
+        </Table>
+      )}
     </>
   );
 };

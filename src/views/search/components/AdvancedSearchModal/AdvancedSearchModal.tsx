@@ -57,7 +57,7 @@ const AdvancedSearchModal: FC<AdvancedSearchModalProps> = ({
 }) => {
   const { t } = useKubevirtTranslation();
 
-  const { resources: vms } = useAccessibleResources<V1VirtualMachine>(
+  const { loaded: vmsLoaded, resources: vms } = useAccessibleResources<V1VirtualMachine>(
     VirtualMachineModelGroupVersionKind,
   );
   const namespace = useNamespaceParam();
@@ -108,7 +108,7 @@ const AdvancedSearchModal: FC<AdvancedSearchModalProps> = ({
               <StorageClassField vms={vms} />
               <HardwareDevicesField />
               <DateCreatedField />
-              <LabelsField vms={vms} />
+              <LabelsField vms={vms} vmsLoaded={vmsLoaded} />
               <SchedulingField />
               <NodesField />
               <ArchitectureField vms={vms} />

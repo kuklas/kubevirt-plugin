@@ -106,7 +106,6 @@ const useMultipleVirtualMachineActions: UseMultipleVirtualMachineActions = (vms,
       ...(treeViewFoldersEnabled
         ? [BulkVirtualMachineActionFactory.moveToFolder(vms, createModal)]
         : []),
-      BulkVirtualMachineActionFactory.editLabels(vms, createModal),
       BulkVirtualMachineActionFactory.delete(vms, createModal, isDeleteDisabled),
     ];
 

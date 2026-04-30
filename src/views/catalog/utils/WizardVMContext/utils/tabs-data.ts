@@ -10,6 +10,9 @@ export type TabsData = {
     dataVolumesToAddOwnerRef?: V1beta1DataVolume[];
     rootDiskRegistryCredentials?: RegistryCredentials;
   };
+  metadata?: {
+    inheritNamespaceMetadata?: boolean;
+  };
   overview?: {
     templateMetadata?: {
       displayName?: string;

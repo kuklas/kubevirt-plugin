@@ -38,12 +38,33 @@ In the first terminal:
 
 1. Log into the OpenShift cluster you are using with `oc login` command.
 2. Run `npm run start-console` OR `./start-console.sh` OR `./start-console-auth-mode.sh`.
+3. Open **http://localhost:9002** when the console is ready (default host port avoids clashing with other apps on 9000). Override with `CONSOLE_PORT`, e.g. `CONSOLE_PORT=9000 npm run start-console`.
 
 In the second terminal:
 
 1. Run `npm ci && npm run dev`
 
 NOTE: `./start-console-auth-mode.sh` is when authentication is needed, `start-console.sh`, ignores authentication.
+
+#### If **http://localhost:9002** does not load
+
+The URL only works **while** the console container is running in the terminal where you started it.
+
+1. **Cluster login:** `oc whoami` must succeed. If not, run `oc login …` first.
+2. **Container engine:** **Docker Desktop** or **Podman** must be installed and running (the script uses Podman if available, otherwise Docker).
+3. **Start console** from the plugin repo (this keeps the process in the foreground):
+
+   ```bash
+   cd /path/to/kubevirt-plugin
+   npm run start-console
+   ```
+
+4. Wait until the log shows something like **Console URL: http://localhost:9002** and the container stays up (do not stop that terminal).
+5. Try **http://127.0.0.1:9002** if **localhost** fails (IPv6/DNS quirks).
+6. Use another host port if 9002 is taken: `CONSOLE_PORT=9080 npm run start-console` → open **http://localhost:9080**.
+7. **Page spins / never finishes loading:** the console runs **inside Docker/Podman**. If `oc whoami --show-server` is `https://127.0.0.1:6443` or `https://localhost:6443`, the container was talking to **itself**, not your cluster. `start-console.sh` rewrites those to `host.docker.internal` automatically. If it still hangs, point bridge at a URL reachable from the container, e.g. `export BRIDGE_K8S_MODE_OFF_CLUSTER_ENDPOINT=https://api.<cluster>:6443` then `npm run start-console`. To use the raw `oc` URL without rewrite: `SKIP_API_LOOPBACK_REWRITE=1`.
+
+If the container exits immediately, read the error in that same terminal (image pull, `oc` token, or port already in use).
 
 ### Option 2: Docker + VSCode Remote Container
 
@@ -65,7 +86,7 @@ OC_PASS=<password>
 
 2. `(Ctrl+Shift+P) => Remote Containers: Open Folder in Container...`
 3. `npm run dev`
-4. Navigate to <http://localhost:9000>
+4. Navigate to <http://localhost:9002> (default console port; override with `CONSOLE_PORT` if needed)
 
 #### Cypress Testing inside the container
 

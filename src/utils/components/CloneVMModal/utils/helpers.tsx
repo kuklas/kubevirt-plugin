@@ -38,6 +38,10 @@ export const cloneVM = (
   newVMName: string,
   namespace: string,
   startVM?: boolean,
+  namespaceMetadata?: {
+    annotations?: Record<string, string>;
+    labels?: Record<string, string>;
+  },
 ) => {
   const cloningRequest = produce(cloneVMToVM, (draftCloneData) => {
     draftCloneData.spec.source = {
@@ -51,6 +55,22 @@ export const cloneVM = (
     draftCloneData.metadata.namespace = namespace;
 
     draftCloneData.metadata.name = truncateToK8sName(newVMName, `${getRandomChars(6)}-cr`);
+
+    if (namespaceMetadata?.labels || namespaceMetadata?.annotations) {
+      const sourceLabels = (source as V1VirtualMachine)?.metadata?.labels ?? {};
+      const sourceAnnotations = (source as V1VirtualMachine)?.metadata?.annotations ?? {};
+      const mergedLabels = { ...(namespaceMetadata.labels ?? {}), ...sourceLabels };
+      const mergedAnnotations = { ...(namespaceMetadata.annotations ?? {}), ...sourceAnnotations };
+
+      const patches = draftCloneData.spec.patches ? [...draftCloneData.spec.patches] : [];
+      patches.push(
+        JSON.stringify({ op: 'replace', path: '/metadata/labels', value: mergedLabels }),
+      );
+      patches.push(
+        JSON.stringify({ op: 'replace', path: '/metadata/annotations', value: mergedAnnotations }),
+      );
+      draftCloneData.spec.patches = patches;
+    }
 
     if (startVM) {
       const vmUseRunning =
@@ -69,7 +89,9 @@ export const cloneVM = (
             value: RUNSTRATEGY_ALWAYS,
           };
 
-      draftCloneData.spec.patches = [JSON.stringify(patchForRunning)];
+      const patches = draftCloneData.spec.patches ? [...draftCloneData.spec.patches] : [];
+      patches.push(JSON.stringify(patchForRunning));
+      draftCloneData.spec.patches = patches;
     }
   });
 

@@ -1,11 +1,18 @@
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 
+import { V1VirtualMachine } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
 import { VirtualMachineDetailsTab } from '@kubevirt-utils/constants/tabs-constants';
 import useHideYamlTab, { filterYamlTabs } from '@kubevirt-utils/hooks/useHideYamlTab';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { Label } from '@patternfly/react-core';
 
 import VirtualMachineConfigurationTab from '../tabs/configuration/VirtualMachineConfigurationTab';
 import VirtualMachineConsolePage from '../tabs/console/VirtualMachineConsolePage';
+import useDiagnosticData from '../tabs/diagnostic/hooks/useDianosticData';
+import {
+  countDiagnosticsAttentionRows,
+  countDiagnosticsSummaryRows,
+} from '../tabs/diagnostic/utils/diagnosticSummaryCounts';
 import VirtualMachineDiagnosticTab from '../tabs/diagnostic/VirtualMachineDiagnosticTab';
 import VirtualMachinePageEventsTab from '../tabs/events/VirtualMachinePageEvents';
 import VirtualMachineMetricsTab from '../tabs/metrics/VirtualMachineMetricsTab';
@@ -14,9 +21,32 @@ import SnapshotListPage from '../tabs/snapshots/SnapshotListPage';
 import VirtualMachineYAMLPage from '../tabs/yaml/VirtualMachineYAMLPage';
 import { getTabHrefAndName } from '../utils/utils';
 
-export const useVirtualMachineTabs = () => {
+type DiagnosticTabSignal = 'critical' | 'none' | 'warning';
+
+export const useVirtualMachineTabs = (vm?: V1VirtualMachine) => {
   const { t } = useKubevirtTranslation();
   const { hideYamlTab } = useHideYamlTab();
+  const { conditions, dataVolumesStatuses, volumeSnapshotStatuses } = useDiagnosticData(vm);
+
+  const diagnosticsSummary = useMemo(
+    () => countDiagnosticsSummaryRows(conditions, dataVolumesStatuses, volumeSnapshotStatuses),
+    [conditions, dataVolumesStatuses, volumeSnapshotStatuses],
+  );
+
+  const diagnosticsIssueCount = useMemo(
+    () => countDiagnosticsAttentionRows(diagnosticsSummary),
+    [diagnosticsSummary],
+  );
+
+  const diagnosticsTabSignal = useMemo((): DiagnosticTabSignal => {
+    if (diagnosticsSummary.critical > 0) {
+      return 'critical';
+    }
+    if (diagnosticsSummary.warning > 0) {
+      return 'warning';
+    }
+    return 'none';
+  }, [diagnosticsSummary]);
 
   const tabs = useMemo(
     () =>
@@ -88,6 +118,23 @@ export const useVirtualMachineTabs = () => {
           {
             component: VirtualMachineDiagnosticTab,
             ...getTabHrefAndName(VirtualMachineDetailsTab.Diagnostics, t),
+            title: React.createElement(
+              'span',
+              null,
+              t('Diagnostics'),
+              diagnosticsIssueCount > 0
+                ? React.createElement(
+                    Label,
+                    {
+                      className: 'pf-v6-u-ml-sm',
+                      color: diagnosticsTabSignal === 'critical' ? 'red' : 'orange',
+                      isCompact: true,
+                      variant: 'filled',
+                    },
+                    diagnosticsIssueCount,
+                  )
+                : null,
+            ),
           },
           {
             component: VirtualMachineDiagnosticTab,
@@ -104,7 +151,7 @@ export const useVirtualMachineTabs = () => {
         ],
         hideYamlTab,
       ),
-    [t, hideYamlTab],
+    [t, hideYamlTab, diagnosticsIssueCount, diagnosticsTabSignal],
   );
   return tabs;
 };

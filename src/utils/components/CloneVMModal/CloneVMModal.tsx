@@ -8,15 +8,18 @@ import {
 } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
 import TabModal from '@kubevirt-utils/components/TabModal/TabModal';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { NamespaceModel } from '@kubevirt-utils/models';
 import { getName, getNamespace } from '@kubevirt-utils/resources/shared';
 import { isVM } from '@kubevirt-utils/utils/typeGuards';
 import { truncateToK8sName } from '@kubevirt-utils/utils/utils';
 import { getCluster } from '@multicluster/helpers/selectors';
+import { kubevirtK8sGet } from '@multicluster/k8sRequests';
 import { getVMURL } from '@multicluster/urls';
 import { ModalVariant } from '@patternfly/react-core';
 
 import CloningStatus from './components/CloningStatus';
 import ConfigurationSummary from './components/ConfigurationSummary';
+import InheritNamespaceMetadataCheckbox from './components/InheritNamespaceMetadataCheckbox/InheritNamespaceMetadataCheckbox';
 import NameInput from './components/NameInput';
 import SnapshotContentConfigurationSummary from './components/SnapshotContentConfigurationSummary';
 import StartClonedVMCheckbox from './components/StartClonedVMCheckbox/StartClonedVMCheckbox';
@@ -42,6 +45,7 @@ const CloneVMModal: FC<CloneVMModalProps> = ({ headerText, isOpen, onClose, sour
   );
 
   const [startCloneVM, setStartCloneVM] = useState(false);
+  const [inheritNamespaceMetadata, setInheritNamespaceMetadata] = useState(false);
 
   const [initialCloneRequest, setInitialCloneRequest] = useState<V1beta1VirtualMachineClone>();
 
@@ -52,7 +56,20 @@ const CloneVMModal: FC<CloneVMModalProps> = ({ headerText, isOpen, onClose, sour
       throw new Error(t('VirtualMachine with this name already exists'));
     }
 
-    const request = await cloneVM(source, cloneName, namespace, startCloneVM);
+    const ns = inheritNamespaceMetadata
+      ? await kubevirtK8sGet<{
+          metadata?: { annotations?: Record<string, string>; labels?: Record<string, string> };
+        }>({
+          cluster: getCluster(source),
+          model: NamespaceModel,
+          name: namespace,
+        })
+      : null;
+
+    const request = await cloneVM(source, cloneName, namespace, startCloneVM, {
+      annotations: ns?.metadata?.annotations,
+      labels: ns?.metadata?.labels,
+    });
 
     setInitialCloneRequest(request);
   };
@@ -86,6 +103,10 @@ const CloneVMModal: FC<CloneVMModalProps> = ({ headerText, isOpen, onClose, sour
       submitBtnText={isVM(source) ? t('Clone') : t('Create')}
     >
       <NameInput autoFocus name={cloneName} setName={setCloneName} />
+      <InheritNamespaceMetadataCheckbox
+        inheritNamespaceMetadata={inheritNamespaceMetadata}
+        setInheritNamespaceMetadata={setInheritNamespaceMetadata}
+      />
       <StartClonedVMCheckbox setStartCloneVM={setStartCloneVM} startCloneVM={startCloneVM} />
       {isVM(source) ? (
         <ConfigurationSummary vm={source} />

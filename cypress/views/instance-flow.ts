@@ -273,7 +273,7 @@ export const addDisks = (vmData: VirtualMachineData) => {
 export const fillMetadata = (vmData: VirtualMachineData) => {
   const { annotations, labels } = vmData;
   if (labels) {
-    cy.contains('.pf-v6-c-tabs__item-text', 'Metadata').click();
+    cy.contains('.pf-v6-c-tabs__item-text', 'Labels and Annotations').click();
     cy.get(`[data-test-id="${vmData.name}-labels-edit"]`).click();
     labels.forEach((label) => {
       cy.get('input[data-test="tags-input"]').type(`${label}{enter}`);
@@ -281,7 +281,7 @@ export const fillMetadata = (vmData: VirtualMachineData) => {
     cy.clickSaveBtn();
   }
   if (annotations) {
-    cy.contains('.pf-v6-c-tabs__item-text', 'Metadata').click();
+    cy.contains('.pf-v6-c-tabs__item-text', 'Labels and Annotations').click();
     cy.get('svg.pf-v6-svg.co-icon-space-l').eq(1).click();
     // there is no good selector for annotion, just type one and use eq(1).
     annotations.forEach((anno) => {

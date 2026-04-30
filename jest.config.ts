@@ -13,7 +13,7 @@ const tsJestOptions: TsJestTransformerOptions = {
 const config: Config.InitialOptions = {
   globals: {
     SERVER_FLAGS: {
-      basePath: 'http://localhost:9000/',
+      basePath: 'http://localhost:9002/',
     },
   },
   moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx'],

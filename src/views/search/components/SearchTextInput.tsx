@@ -76,7 +76,11 @@ const SearchTextInput: FC<SearchTextInputProps> = ({
             variant="plain"
           />
         )}
-        <Tooltip content={t('Advanced search')}>
+        <Tooltip
+          content={t(
+            'Open Advanced search for structured VM labels (system, groups, exact key=value), status, resources, and more.',
+          )}
+        >
           <Button
             aria-label={t('Advanced search')}
             data-test="vm-advanced-search-button"

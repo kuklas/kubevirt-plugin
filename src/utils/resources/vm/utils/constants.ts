@@ -16,6 +16,8 @@ export const PATHS_TO_HIGHLIGHT = {
   ],
   DISKS_TAB: ['spec.template.spec.domain.devices.disks', 'spec.template.spec.volumes'],
   ENV_TAB: ['spec.template.spec.domain.devices.disks', 'spec.template.spec.volumes'],
+  /** VM metadata tab YAML sidebar highlight */
+  METADATA_TAB: ['metadata.labels', 'metadata.annotations'],
   NETWORK_TAB: ['spec.template.spec.networks', 'spec.template.spec.domain.devices.interfaces'],
   SCHEDULING_TAB: [
     'spec.template.spec.affinity',

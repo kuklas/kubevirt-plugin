@@ -8,12 +8,14 @@ import {
   OverviewLevel,
   OverviewSectionConfig,
   SECTION_ID_CLUSTER_STATUS,
+  SECTION_ID_METADATA,
   SECTION_ID_MIGRATION_STATUS,
   SECTION_ID_RESOURCE_ALLOCATION,
   SECTION_ID_VM_HEALTH,
 } from './types';
 import {
   ClusterStatusWidget,
+  MetadataWidget,
   MigrationStatusSection,
   ResourceAllocationSection,
   VirtualMachinesHealthWidget,
@@ -34,6 +36,11 @@ const getSharedSections = (t: TFunction): OverviewSectionConfig[] => [
     Component: ResourceAllocationSection,
     id: SECTION_ID_RESOURCE_ALLOCATION,
     title: t('Virtualization resource allocation and consumption'),
+  },
+  {
+    Component: MetadataWidget,
+    id: SECTION_ID_METADATA,
+    title: t('Labels and Annotations'),
   },
 ];
 

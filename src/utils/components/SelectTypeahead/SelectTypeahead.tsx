@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-shadow */
-import React, { FC, useRef, useState } from 'react';
+import React, { FC, useEffect, useRef, useState } from 'react';
 import { TFunction } from 'react-i18next';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
@@ -7,11 +7,13 @@ import { getRandomChars } from '@kubevirt-utils/utils/utils';
 import {
   Button,
   ButtonVariant,
+  Divider,
   KeyTypes,
   MenuToggle,
   MenuToggleElement,
   MenuToggleProps,
   Select,
+  SelectGroup,
   SelectList,
   SelectOption,
   SelectOptionProps,
@@ -38,16 +40,33 @@ export type SelectTypeaheadOptionProps = {
   value: string;
 };
 
+export type SelectTypeaheadOptionGroup = {
+  /** When omitted, options render without a section heading (e.g. user keys with only "System" labeled). */
+  groupLabel?: string;
+  options: SelectTypeaheadOptionProps[];
+};
+
+type ClearButtonMode = 'input' | 'selection';
+
 type SelectTypeaheadProps = {
   addOption?: (value: string) => boolean;
   canCreate?: boolean;
+  clearButtonMode?: ClearButtonMode;
   dataTestId?: string;
+  /** When true and using option groups, inserts a visual divider between consecutive groups. */
+  dividerBetweenOptionGroups?: boolean;
   getCreateAction?: (value: string, t: TFunction) => SelectOptionProps;
   getToggleStatus?: (value: string) => MenuToggleProps['status'];
+  inputId?: string;
   isDisabled?: boolean;
   isFullWidth?: boolean;
-  options: SelectTypeaheadOptionProps[];
+  maxMenuHeight?: string;
+  menuFitContent?: boolean;
+  /** When set, options are shown in labeled sections. Use with `options={[]}`. */
+  optionGroups?: SelectTypeaheadOptionGroup[];
+  options?: SelectTypeaheadOptionProps[];
   placeholder?: string;
+  popperProps?: React.ComponentProps<typeof Select>['popperProps'];
   selectedValue: string;
   setSelectedValue: (value: string) => void;
 };
@@ -58,13 +77,20 @@ const getDisplayValue = (option: SelectTypeaheadOptionProps) =>
 const SelectTypeahead: FC<SelectTypeaheadProps> = ({
   addOption,
   canCreate = false,
+  clearButtonMode = 'input',
   dataTestId,
+  dividerBetweenOptionGroups = false,
   getCreateAction,
   getToggleStatus,
+  inputId,
   isDisabled,
   isFullWidth = false,
-  options,
+  maxMenuHeight,
+  menuFitContent = false,
+  optionGroups,
+  options = [],
   placeholder,
+  popperProps,
   selectedValue,
   setSelectedValue,
 }) => {
@@ -72,7 +98,11 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
   const createActionId = `${CREATE_NEW}-${randomIdSuffix}`;
   const invalidActionId = `${INVALID}-${randomIdSuffix}`;
   const { t } = useKubevirtTranslation();
-  const selected = options.find((option) => option.value === selectedValue);
+  const usesOptionGroups = Boolean(optionGroups?.length);
+  const flatOptions = usesOptionGroups ? optionGroups.flatMap((g) => g.options) : options;
+  const selected = flatOptions.find((option) => option.value === selectedValue);
+  const flatOptionsRef = useRef(flatOptions);
+  flatOptionsRef.current = flatOptions;
 
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState<string>(getDisplayValue(selected));
@@ -81,16 +111,37 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
   const [activeItemId, setActiveItemId] = useState<null | string>(null);
   const textInputRef = useRef<HTMLInputElement>();
 
+  useEffect(() => {
+    if (!selectedValue) {
+      setInputValue('');
+      return;
+    }
+    const flat = flatOptionsRef.current;
+    const option = flat.find((o) => o.value === selectedValue);
+    setInputValue(option ? getDisplayValue(option) : selectedValue);
+  }, [selectedValue]);
+
   // extend "empty" search state: show all options if a value is selected
   const showAllOptions = !inputValue || inputValue === getDisplayValue(selected);
-  const filteredOptions: SelectTypeaheadOptionProps[] = options?.filter(
-    (opt) =>
-      showAllOptions || getDisplayValue(opt).toLowerCase().includes(inputValue.toLowerCase()),
-  );
+  const filterByInput = (opt: SelectTypeaheadOptionProps) =>
+    showAllOptions || getDisplayValue(opt).toLowerCase().includes(inputValue.toLowerCase());
+
+  const filteredOptionGroups: null | SelectTypeaheadOptionGroup[] = usesOptionGroups
+    ? optionGroups
+        .map((g) => ({
+          groupLabel: g.groupLabel,
+          options: g.options.filter(filterByInput),
+        }))
+        .filter((g) => g.options.length > 0)
+    : null;
+
+  const filteredOptions: SelectTypeaheadOptionProps[] = usesOptionGroups
+    ? filteredOptionGroups!.flatMap((g) => g.options)
+    : options.filter(filterByInput);
 
   // newly created option has label === value so both need to be unique
   // treat name conflict that same as no input - in most cases: encourage user to type more
-  const isNameConflict = options.some(
+  const isNameConflict = flatOptions.some(
     (opt) => getDisplayValue(opt) === inputValue || opt.value === inputValue,
   );
   const createOption: SelectTypeaheadOptionProps = canCreate && {
@@ -107,7 +158,7 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
     };
 
   const notAvailableOption: SelectTypeaheadOptionProps = !canCreate &&
-    options.length === 0 &&
+    flatOptions.length === 0 &&
     !inputValue && {
       label: t('No options are available'),
       optionProps: { isDisabled: true },
@@ -144,11 +195,24 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
 
   const closeMenuAndSetInputToSelected = () => {
     closeMenu();
+    const trimmed = inputValue.trim();
+    if (trimmed) {
+      const match = flatOptions.find(
+        (o) => o.value === trimmed || getDisplayValue(o).toLowerCase() === trimmed.toLowerCase(),
+      );
+      if (match) {
+        setInputValue(getDisplayValue(match));
+        if (match.value !== selectedValue) {
+          setSelectedValue(match.value);
+        }
+        return;
+      }
+    }
     setInputToSelected();
   };
 
   const setInputToSelected = () => {
-    const option = options.find((o) => o.value === selectedValue);
+    const option = flatOptions.find((o) => o.value === selectedValue);
     if (option) {
       setInputValue(getDisplayValue(option));
     }
@@ -173,7 +237,7 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
       return;
     }
 
-    const option = options.find((option) => option.value === value);
+    const option = flatOptions.find((option) => option.value === value);
     if (option) {
       selectOption(option);
     }
@@ -264,11 +328,24 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
   const onTextInputClick = openMenu;
 
   const onClearButtonClick = () => {
-    setSelectedValue(undefined);
+    setSelectedValue('');
     setInputValue('');
     resetActiveAndFocusedItem();
     textInputRef?.current?.focus();
   };
+
+  const showClearButton =
+    clearButtonMode === 'selection' ? Boolean(selectedValue) : Boolean(inputValue);
+
+  const mergedPopperProps =
+    menuFitContent || popperProps
+      ? {
+          ...(menuFitContent ? { minWidth: 'max-content' as const } : {}),
+          ...popperProps,
+        }
+      : undefined;
+
+  const scrollableMenu = Boolean(maxMenuHeight) || !menuFitContent;
 
   const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
     <MenuToggle
@@ -286,6 +363,7 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
           autoComplete="off"
           icon={<SearchIcon />}
           innerRef={textInputRef}
+          {...(inputId ? { inputId } : {})}
           onChange={onTextInputChange}
           onClick={onTextInputClick}
           onKeyDown={onInputKeyDown}
@@ -297,7 +375,7 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
           role="combobox"
         />
 
-        {!!inputValue && (
+        {showClearButton && (
           <TextInputGroupUtilities>
             <Button
               aria-label="Clear input value"
@@ -319,27 +397,66 @@ const SelectTypeahead: FC<SelectTypeaheadProps> = ({
       data-test={dataTestId}
       id={dataTestId}
       isOpen={isOpen}
-      isScrollable
+      isScrollable={scrollableMenu}
+      maxMenuHeight={maxMenuHeight}
       onSelect={onSelect}
+      {...(mergedPopperProps && { popperProps: mergedPopperProps })}
       selected={selectedValue}
       toggle={toggle}
       variant="typeahead"
     >
       <SelectList id={`select-typeahead-listbox-${randomIdSuffix}`}>
-        {selectOptions?.map(({ label, optionProps, value }, index) => {
-          const { children, ...otherOptionProps } = optionProps ?? {};
-          return (
-            <SelectOption
-              {...otherOptionProps}
-              id={createItemId(value)}
-              isFocused={focusedItemIndex === index}
-              key={value}
-              value={value}
-            >
-              {children ?? label ?? value}
-            </SelectOption>
+        {(() => {
+          let optionIndex = 0;
+          const renderRow = (opt: SelectTypeaheadOptionProps) => {
+            const { label, optionProps, value } = opt;
+            const { children, ...otherOptionProps } = optionProps ?? {};
+            const index = optionIndex;
+            optionIndex += 1;
+            return (
+              <SelectOption
+                {...otherOptionProps}
+                id={createItemId(value)}
+                isFocused={focusedItemIndex === index}
+                key={value}
+                value={value}
+              >
+                {children ?? label ?? value}
+              </SelectOption>
+            );
+          };
+
+          const prefix = selectOptions.filter(
+            (o) => o.value === createActionId || o.value === invalidActionId,
           );
-        })}
+          const prefixNodes = prefix.map((opt) => renderRow(opt));
+
+          if (usesOptionGroups && filteredOptionGroups?.length) {
+            return (
+              <>
+                {prefixNodes}
+                {filteredOptionGroups.map((group, groupIndex) => (
+                  <React.Fragment key={group.groupLabel ?? `ungrouped-${groupIndex}`}>
+                    {dividerBetweenOptionGroups &&
+                      groupIndex > 0 &&
+                      (group.options.length > 0 || Boolean(group.groupLabel)) && (
+                        <Divider className="pf-v6-u-my-sm" component="div" />
+                      )}
+                    {group.groupLabel ? (
+                      <SelectGroup key={group.groupLabel} label={group.groupLabel}>
+                        {group.options.map((opt) => renderRow(opt))}
+                      </SelectGroup>
+                    ) : (
+                      group.options.map((opt) => renderRow(opt))
+                    )}
+                  </React.Fragment>
+                ))}
+              </>
+            );
+          }
+
+          return selectOptions.map((opt) => renderRow(opt));
+        })()}
       </SelectList>
     </Select>
   );

@@ -14,10 +14,6 @@ export type BulkVirtualMachineActionFactory = {
     createModal: (modal: ModalComponent) => void,
     isDisabled: boolean,
   ) => ActionDropdownItemType;
-  editLabels: (
-    vms: V1VirtualMachine[],
-    createModal: (modal: ModalComponent) => void,
-  ) => ActionDropdownItemType;
   migrateCompute: (
     vms: V1VirtualMachine[],
     createModal: (modal: ModalComponent) => void,

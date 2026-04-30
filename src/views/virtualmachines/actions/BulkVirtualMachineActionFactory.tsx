@@ -5,17 +5,11 @@ import { VirtualMachineInstanceMigrationModel } from '@kubevirt-ui-ext/kubevirt-
 import { VirtualMachineModel } from '@kubevirt-ui-ext/kubevirt-api/console';
 import { V1VirtualMachine } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
 import { ActionDropdownItemType } from '@kubevirt-utils/components/ActionsDropdown/constants';
-import { LabelsModal } from '@kubevirt-utils/components/LabelsModal/LabelsModal';
 import { ModalComponent } from '@kubevirt-utils/components/ModalProvider/ModalProvider';
 import MoveBulkVMToFolderModal from '@kubevirt-utils/components/MoveVMToFolderModal/MoveBulkVMsToFolderModal';
 import BulkSnapshotModal from '@kubevirt-utils/components/SnapshotModal/BulkSnapshotModal';
 import SnapshotModal from '@kubevirt-utils/components/SnapshotModal/SnapshotModal';
-import {
-  getLabels,
-  getNamespace,
-  haveSameCluster,
-  haveSameNamespace,
-} from '@kubevirt-utils/resources/shared';
+import { getNamespace, haveSameCluster, haveSameNamespace } from '@kubevirt-utils/resources/shared';
 import { getNoPermissionTooltipContent } from '@kubevirt-utils/utils/utils';
 import { isEmpty } from '@kubevirt-utils/utils/utils';
 import CrossClusterMigration from '@multicluster/components/CrossClusterMigration/CrossClusterMigration';
@@ -40,7 +34,6 @@ import {
   unpauseVM,
 } from './actions';
 import { BulkVirtualMachineActionFactory } from './types';
-import { getCommonLabels, getLabelsDiffPatch } from './utils';
 
 const { Paused, Stopped } = printableVMStatus;
 
@@ -93,37 +86,6 @@ export const createBulkVirtualMachineActionFactory = (
     disabled: isEmpty(vms) || isDisabled,
     id: ACTIONS_ID.DELETE,
     label: t('Delete'),
-  }),
-  editLabels: (
-    vms: V1VirtualMachine[],
-    createModal: (modal: ModalComponent) => void,
-  ): ActionDropdownItemType => ({
-    cta: () => {
-      const commonLabels = getCommonLabels(vms);
-
-      createModal(({ isOpen, onClose }) => (
-        <LabelsModal
-          onLabelsSubmit={(newLabels) => {
-            return Promise.all(
-              vms.map((vm) =>
-                kubevirtK8sPatch<V1VirtualMachine>({
-                  data: getLabelsDiffPatch(newLabels, commonLabels, getLabels(vm)),
-                  model: VirtualMachineModel,
-                  resource: vm,
-                }),
-              ),
-            );
-          }}
-          initialLabels={commonLabels}
-          isOpen={isOpen}
-          obj={vms?.[0]}
-          onClose={onClose}
-        />
-      ));
-    },
-    disabled: isEmpty(vms),
-    id: ACTIONS_ID.EDIT_LABELS,
-    label: t('Edit labels'),
   }),
   migrateCompute: (
     vms: V1VirtualMachine[],

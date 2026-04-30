@@ -26,6 +26,7 @@ import {
 import useActiveNamespace from '@kubevirt-utils/hooks/useActiveNamespace';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import useKubevirtUserSettings from '@kubevirt-utils/hooks/useKubevirtUserSettings/useKubevirtUserSettings';
+import { NamespaceModel } from '@kubevirt-utils/models';
 import { createSSHSecret } from '@kubevirt-utils/resources/secret/utils';
 import { getName } from '@kubevirt-utils/resources/shared';
 import useNamespaceUDN from '@kubevirt-utils/resources/udn/hooks/useNamespaceUDN';
@@ -33,8 +34,9 @@ import { useDriversImage } from '@kubevirt-utils/resources/vm/utils/disk/useDriv
 import { vmSignal } from '@kubevirt-utils/store/customizeInstanceType';
 import { createHeadlessService } from '@kubevirt-utils/utils/headless-service';
 import { getValidNamespace, isEmpty } from '@kubevirt-utils/utils/utils';
+import { getCluster } from '@multicluster/helpers/selectors';
 import useClusterParam from '@multicluster/hooks/useClusterParam';
-import { kubevirtK8sCreate } from '@multicluster/k8sRequests';
+import { kubevirtK8sCreate, kubevirtK8sGet } from '@multicluster/k8sRequests';
 import { getCatalogURL, getVMURL } from '@multicluster/urls';
 import { Checkbox, Stack, StackItem } from '@patternfly/react-core';
 
@@ -69,11 +71,40 @@ const CreateVMFooter: FC = () => {
 
   const generatedVM = useGeneratedVM();
 
+  const resolveVMWithInheritedMetadata = async () => {
+    if (!instanceTypeVMState.inheritNamespaceMetadata) {
+      return generatedVM;
+    }
+
+    const ns = await kubevirtK8sGet<{
+      metadata?: { annotations?: Record<string, string>; labels?: Record<string, string> };
+    }>({
+      cluster: getCluster(generatedVM),
+      model: NamespaceModel,
+      name: vmNamespaceTarget,
+    });
+
+    const namespaceLabels = ns?.metadata?.labels ?? {};
+    const namespaceAnnotations = ns?.metadata?.annotations ?? {};
+    const vmLabels = generatedVM?.metadata?.labels ?? {};
+    const vmAnnotations = generatedVM?.metadata?.annotations ?? {};
+
+    return {
+      ...generatedVM,
+      metadata: {
+        ...generatedVM.metadata,
+        annotations: { ...namespaceAnnotations, ...vmAnnotations },
+        labels: { ...namespaceLabels, ...vmLabels },
+      },
+    };
+  };
+
   const handleSubmit = async () => {
     setIsCreateLoading(true);
 
     setError(null);
-    logITFlowEvent(CREATE_VM_BUTTON_CLICKED, generatedVM);
+    const vmToCreate = await resolveVMWithInheritedMetadata();
+    logITFlowEvent(CREATE_VM_BUTTON_CLICKED, vmToCreate);
 
     if (
       applyKeyToProject &&
@@ -85,7 +116,7 @@ const CreateVMFooter: FC = () => {
 
     return kubevirtK8sCreate({
       cluster,
-      data: generatedVM,
+      data: vmToCreate,
       model: VirtualMachineModel,
     })
       .then(async (createdVM) => {
@@ -131,8 +162,9 @@ const CreateVMFooter: FC = () => {
     setError(null);
 
     try {
-      await setVM(generatedVM);
-      vmSignal.value = generatedVM;
+      const vmToCustomize = await resolveVMWithInheritedMetadata();
+      await setVM(vmToCustomize);
+      vmSignal.value = vmToCustomize;
 
       logITFlowEvent(CUSTOMIZE_VM_BUTTON_CLICKED, vmSignal.value);
 
@@ -166,9 +198,10 @@ const CreateVMFooter: FC = () => {
         </StackItem>
         <StackItem>
           <ActionButtons
-            onViewYAML={() => {
+            onViewYAML={async () => {
               logITFlowEvent(VIEW_YAML_AND_CLI_CLICKED, null, { vmName: vmName });
-              createModal((props) => <YamlAndCLIViewerModal vm={generatedVM} {...props} />);
+              const vmToView = await resolveVMWithInheritedMetadata();
+              createModal((props) => <YamlAndCLIViewerModal vm={vmToView} {...props} />);
             }}
             isCreateLoading={isCreateLoading || driversImageLoading}
             isCustomizeLoading={isCustomizeLoading || driversImageLoading}

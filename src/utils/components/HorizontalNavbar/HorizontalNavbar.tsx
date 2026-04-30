@@ -102,7 +102,7 @@ const HorizontalNavbar: FC<HorizontalNavbarProps> = ({
                   id={`horizontal-pageHeader-${item.name}`}
                   onClick={() => setActiveItem(item.name.toLowerCase())}
                 >
-                  {item.name}
+                  {item.title ?? item.name}
                 </NavLink>
               </li>
             );
