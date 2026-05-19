@@ -8,6 +8,7 @@ import {
   isShowingDevAnnotationSamples,
 } from '../utils/devSampleMetadata';
 import { getAnnotationSourceKind } from '../utils/labelMetadataUtils';
+import { sliceMetadataTablePage } from '../utils/metadataTablePagination';
 
 type UseMetadataAnnotationsStateArgs = {
   onAnnotationsChange: (annotations: Record<string, string>) => Promise<void>;
@@ -106,8 +107,7 @@ const useMetadataAnnotationsState = ({
   }, [entries, filter, showSystem]);
 
   const totalItems = filteredEntries.length;
-  const start = (page - 1) * perPage;
-  const pageRows = filteredEntries.slice(start, start + perPage);
+  const { pageRows, showPagination } = sliceMetadataTablePage(filteredEntries, page, perPage);
 
   const keysOnPage = useMemo(() => pageRows.map(([k]) => k), [pageRows]);
   const pageAllSelected = keysOnPage.length > 0 && keysOnPage.every((k) => selectedKeys.has(k));
@@ -216,7 +216,7 @@ const useMetadataAnnotationsState = ({
     selectedKeys,
     setPage,
     setPerPage,
-    start,
+    showPagination,
     systemAnnotationCount,
     toggleKey,
     toggleSelectAllPage,

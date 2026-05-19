@@ -1,5 +1,15 @@
+.kv-metadata-section-card {
+  &:not(:last-child) {
+    margin-bottom: var(--pf-t--global--spacer--2xl);
+  }
+}
+
+.kv-metadata-section-card__header {
+  padding-bottom: var(--pf-t--global--spacer--md);
+}
+
 .kv-metadata-section-heading {
-  margin-bottom: var(--pf-t--global--spacer--md);
+  margin-bottom: 0;
 }
 
 .kv-metadata-section-heading__title-row {
@@ -8,6 +18,10 @@
 
 .kv-metadata-section-heading__title {
   margin: 0;
+}
+
+.kv-metadata-section-heading__action {
+  margin-top: var(--pf-t--global--spacer--sm);
 }
 
 .kv-metadata-section-heading__badge-trigger {
@@ -27,7 +41,7 @@
 }
 
 .kv-metadata-section__body {
-  padding-left: var(--pf-t--global--spacer--lg);
+  padding: 0;
 }
 
 .kv-metadata-section__body--annotations-empty,
@@ -79,10 +93,6 @@
 
 .kv-metadata-top-switches {
   margin-bottom: var(--pf-t--global--spacer--md);
-}
-
-.kv-metadata-section-spacer {
-  margin-top: var(--pf-t--global--spacer--2xl);
 }
 
 .kv-metadata-table-pagination {

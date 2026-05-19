@@ -28,53 +28,26 @@ export const displayGroupIdForMetadataLabel = (key: string, peerKeys: string[]):
   return key;
 };
 
-const buildOtherLabelDisplayRows = (other: [string, string][]): DisplayRow[] => {
-  const peerKeys = other.map(([k]) => k);
-  const byGroup = new Map<string, [string, string][]>();
-  other.forEach(([k, v]) => {
-    const gid = displayGroupIdForMetadataLabel(k, peerKeys);
-    if (!byGroup.has(gid)) {
-      byGroup.set(gid, []);
-    }
-    byGroup.get(gid).push([k, v]);
-  });
-
-  const rows: DisplayRow[] = [];
-  [...byGroup.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .forEach(([, pairs]) => {
-      pairs.sort(([ka], [kb]) => ka.localeCompare(kb));
-      if (pairs.length === 1) {
-        rows.push({ entry: pairs[0], type: 'label' });
-      } else {
-        rows.push({
-          entries: pairs,
-          groupId: displayGroupIdForMetadataLabel(
-            pairs[0][0],
-            pairs.map(([pk]) => pk),
-          ),
-          type: 'label-group',
-        });
-      }
-    });
-  return rows;
-};
+const buildOtherLabelDisplayRows = (other: [string, string][]): DisplayRow[] =>
+  [...other]
+    .sort(([ka], [kb]) => ka.localeCompare(kb))
+    .map((entry) => ({ entry, type: 'label' as const }));
 
 /**
- * User (`other`) labels are grouped by the same rule as VM label search: group id is the full key
- * if there is no `/`, otherwise the substring before the first `/`. Multiple distinct keys that map
- * to the same group id (e.g. `application/foo` and `application/bar`, or `foo` and `foo/bar`) render
- * as one expandable row, similar to the single expandable system-managed block.
+ * User (`other`) labels and optional system labels are shown as flat table rows (no expand/collapse).
  */
 export const buildLabelDisplayRows = (
   system: [string, string][],
   other: [string, string][],
   showSystem: boolean,
 ): DisplayRow[] => {
-  const rows: DisplayRow[] = [];
-  rows.push(...buildOtherLabelDisplayRows(other));
-  if (showSystem && system.length > 0) {
-    rows.push({ keys: system, type: 'system' });
+  const rows: DisplayRow[] = buildOtherLabelDisplayRows(other);
+  if (showSystem) {
+    system
+      .sort(([ka], [kb]) => ka.localeCompare(kb))
+      .forEach((entry) => {
+        rows.push({ entry, type: 'system-label' });
+      });
   }
   return rows;
 };
@@ -85,14 +58,6 @@ export const filterLabelDisplayRows = (rows: DisplayRow[], filter: string): Disp
     return rows;
   }
   return rows.filter((row) => {
-    if (row.type === 'system') {
-      return row.keys.some(([k, v]) => k.toLowerCase().includes(q) || v.toLowerCase().includes(q));
-    }
-    if (row.type === 'label-group') {
-      return row.entries.some(
-        ([k, v]) => k.toLowerCase().includes(q) || v.toLowerCase().includes(q),
-      );
-    }
     const [k, v] = row.entry;
     return k.toLowerCase().includes(q) || v.toLowerCase().includes(q);
   });

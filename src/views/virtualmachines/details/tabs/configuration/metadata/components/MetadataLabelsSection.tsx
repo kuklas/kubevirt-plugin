@@ -7,7 +7,14 @@ import { documentationURL } from '@kubevirt-utils/constants/documentation';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { getNamespace } from '@kubevirt-utils/resources/shared';
 import { getCluster } from '@multicluster/helpers/selectors';
-import { Flex, FlexItem, Pagination, PerPageOptions } from '@patternfly/react-core';
+import {
+  Button,
+  ButtonVariant,
+  Flex,
+  FlexItem,
+  Pagination,
+  PerPageOptions,
+} from '@patternfly/react-core';
 import { buildVirtualMachineLabelSearchUrl } from '@virtualmachines/search/utils/buildVirtualMachineLabelSearchUrl';
 
 import useMetadataLabelsState from '../hooks/useMetadataLabelsState';
@@ -15,7 +22,7 @@ import useMetadataLabelsState from '../hooks/useMetadataLabelsState';
 import AddLabelsModal from './AddLabelsModal';
 import MetadataLabelsEmptyState from './MetadataLabelsEmptyState';
 import MetadataLabelsTable from './MetadataLabelsTable';
-import MetadataLabelsToolbar from './MetadataLabelsToolbar';
+import MetadataSectionCard from './MetadataSectionCard';
 import MetadataSectionHeading from './MetadataSectionHeading';
 
 import '../metadata-tab.scss';
@@ -29,7 +36,7 @@ const METADATA_TABLE_PER_PAGE_OPTIONS: PerPageOptions[] = [
 type MetadataLabelsSectionProps = {
   namespaceLabels?: Record<string, string>;
   onLabelsChange: (labels: Record<string, string>) => Promise<void>;
-  onShowSystemMetadata?: () => void;
+  onShowAdvancedView?: () => void;
   showHeadingCountBadge?: boolean;
   showLiteralRows: boolean;
   showSystem?: boolean;
@@ -39,7 +46,7 @@ type MetadataLabelsSectionProps = {
 const MetadataLabelsSection: FC<MetadataLabelsSectionProps> = ({
   namespaceLabels,
   onLabelsChange,
-  onShowSystemMetadata,
+  onShowAdvancedView,
   showHeadingCountBadge = false,
   showLiteralRows,
   showSystem = false,
@@ -79,90 +86,71 @@ const MetadataLabelsSection: FC<MetadataLabelsSectionProps> = ({
     state.userLabelCount === 0 && !(showSystem && state.systemLabelCount > 0);
 
   return (
-    <div className="kv-metadata-section">
-      <MetadataSectionHeading
-        description={t(
-          'Labels identify and filter resources. System labels are set by OpenShift Virtualization; other labels may come from the project or be added by you.',
-        )}
-        count={state.labelCount}
-        documentationHref={documentationURL.LABELS}
-        showCountBadge={showHeadingCountBadge}
-        systemCreatedCount={state.systemLabelCount}
-        title={t('Labels')}
-        userCreatedCount={state.userLabelCount}
-      />
-      <div
-        className={
-          showLabelsEmptyState
-            ? 'kv-metadata-section__body kv-metadata-section__body--labels-empty'
-            : 'kv-metadata-section__body'
-        }
-      >
-        {showLabelsEmptyState ? (
-          <MetadataLabelsEmptyState
-            onShowSystemLabels={
-              onShowSystemMetadata && state.systemLabelCount > 0 && !showSystem
-                ? onShowSystemMetadata
-                : undefined
-            }
-            onAddLabel={openAddModal}
-            systemLabelCount={state.systemLabelCount}
+    <MetadataSectionCard
+      bodyClassName={
+        showLabelsEmptyState
+          ? 'kv-metadata-section__body kv-metadata-section__body--labels-empty'
+          : 'kv-metadata-section__body'
+      }
+      heading={
+        <MetadataSectionHeading
+          action={
+            !showLabelsEmptyState ? (
+              <Button onClick={openAddModal} variant={ButtonVariant.primary}>
+                {t('Add label')}
+              </Button>
+            ) : undefined
+          }
+          count={state.labelCount}
+          description={t('Labels can be used to organize and categorize VMs.')}
+          documentationHref={documentationURL.LABELS}
+          showCountBadge={showHeadingCountBadge}
+          systemCreatedCount={state.systemLabelCount}
+          title={t('Labels')}
+          userCreatedCount={state.userLabelCount}
+        />
+      }
+    >
+      {showLabelsEmptyState ? (
+        <MetadataLabelsEmptyState
+          onShowAdvancedView={
+            onShowAdvancedView && state.actualSystemLabelCount > 0 ? onShowAdvancedView : undefined
+          }
+          onAddLabel={openAddModal}
+          systemLabelCount={state.actualSystemLabelCount}
+        />
+      ) : (
+        <>
+          <MetadataLabelsTable
+            onRemoveKeys={state.removeKeys}
+            onSearchForLabel={onSearchForLabel}
+            pageRows={state.pageRows}
+            showLiteralRows={showLiteralRows}
           />
-        ) : (
-          <>
-            <MetadataLabelsToolbar
-              filter={state.filter}
-              headerSelectRef={state.headerSelectRef}
-              onAddClick={openAddModal}
-              onFilterChange={state.handleFilterChange}
-              onRemoveSelected={() => state.removeKeys([...state.selectedKeys])}
-              onToggleSelectAllPage={state.toggleSelectAllPage}
-              page={state.page}
-              pageAllSelected={state.pageAllSelected}
-              pageSomeSelected={state.pageSomeSelected}
-              perPage={state.perPage}
-              selectedKeysCount={state.selectedKeys.size}
-              totalItems={state.totalItems}
-            />
-            <MetadataLabelsTable
-              isGroupExpanded={state.isGroupExpanded}
-              onRemoveKeys={state.removeKeys}
-              onSearchForLabel={onSearchForLabel}
-              onToggleKey={state.toggleKey}
-              onToggleLabelGroupKeys={state.toggleLabelGroupKeys}
-              pageRows={state.pageRows}
-              selectedKeys={state.selectedKeys}
-              setSystemExpanded={state.setSystemExpanded}
-              showLiteralRows={showLiteralRows}
-              start={state.start}
-              systemExpanded={state.systemExpanded}
-              toggleGroupExpanded={state.toggleGroupExpanded}
-            />
-            {state.totalItems > 0 && (
-              <Flex
-                className="kv-metadata-table-pagination"
-                justifyContent={{ default: 'justifyContentFlexEnd' }}
-              >
-                <FlexItem>
-                  <Pagination
-                    onPerPageSelect={(_e, nextPerPage) => {
-                      state.setPerPage(nextPerPage);
-                      state.setPage(1);
-                    }}
-                    isLastFullPageShown
-                    itemCount={state.totalItems}
-                    onSetPage={(_e, nextPage) => state.setPage(nextPage)}
-                    page={state.page}
-                    perPage={state.perPage}
-                    perPageOptions={METADATA_TABLE_PER_PAGE_OPTIONS}
-                  />
-                </FlexItem>
-              </Flex>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+          {state.showPagination && (
+            <Flex
+              className="kv-metadata-table-pagination"
+              justifyContent={{ default: 'justifyContentFlexEnd' }}
+            >
+              <FlexItem>
+                <Pagination
+                  onPerPageSelect={(_e, nextPerPage) => {
+                    state.setPerPage(nextPerPage);
+                    state.setPage(1);
+                  }}
+                  isLastFullPageShown
+                  itemCount={state.totalItems}
+                  onSetPage={(_e, nextPage) => state.setPage(nextPage)}
+                  page={state.page}
+                  perPage={state.perPage}
+                  perPageOptions={METADATA_TABLE_PER_PAGE_OPTIONS}
+                />
+              </FlexItem>
+            </Flex>
+          )}
+        </>
+      )}
+    </MetadataSectionCard>
   );
 };
 

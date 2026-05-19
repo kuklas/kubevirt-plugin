@@ -5,6 +5,7 @@ import { V1VirtualMachine } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
 import { getLabelsForMetadataTable, isShowingDevLabelSamples } from '../utils/devSampleMetadata';
 import { partitionVmLabels } from '../utils/labelMetadataUtils';
 import { buildLabelDisplayRows, filterLabelDisplayRows } from '../utils/metadataDisplayRows';
+import { sliceMetadataTablePage } from '../utils/metadataTablePagination';
 
 type UseMetadataLabelsStateArgs = {
   onLabelsChange: (labels: Record<string, string>) => Promise<void>;
@@ -39,16 +40,16 @@ const useMetadataLabelsState = ({ onLabelsChange, showSystem, vm }: UseMetadataL
     }
   }, [showingDevLabelSamples]);
   const { other, system } = useMemo(() => partitionVmLabels(labelsForTable), [labelsForTable]);
+  const { system: actualSystem } = useMemo(() => partitionVmLabels(actualLabels), [actualLabels]);
   const systemKeys = useMemo(() => new Set(system.map(([k]) => k)), [system]);
   const labelCount = system.length + other.length;
   const userLabelCount = other.length;
   const systemLabelCount = system.length;
+  const actualSystemLabelCount = actualSystem.length;
 
   const [filter, setFilter] = useState('');
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(5);
-  const [systemExpanded, setSystemExpanded] = useState(false);
-  const [groupExpanded, setGroupExpanded] = useState<Record<string, boolean>>({});
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const headerSelectRef = useRef<HTMLInputElement>(null);
 
@@ -60,23 +61,12 @@ const useMetadataLabelsState = ({ onLabelsChange, showSystem, vm }: UseMetadataL
   const filteredRows = useMemo(() => filterLabelDisplayRows(flatRows, filter), [filter, flatRows]);
 
   const totalItems = filteredRows.length;
-  const start = (page - 1) * perPage;
-  const pageRows = filteredRows.slice(start, start + perPage);
+  const { pageRows, showPagination } = sliceMetadataTablePage(filteredRows, page, perPage);
 
-  const keysOnPage = useMemo(() => {
-    const keys: string[] = [];
-    pageRows.forEach((row) => {
-      if (row.type === 'system') {
-        return;
-      }
-      if (row.type === 'label-group') {
-        row.entries.forEach(([k]) => keys.push(k));
-      } else {
-        keys.push(row.entry[0]);
-      }
-    });
-    return keys;
-  }, [pageRows]);
+  const keysOnPage = useMemo(
+    () => pageRows.filter((row) => row.type === 'label').map((row) => row.entry[0]),
+    [pageRows],
+  );
 
   const pageAllSelected = keysOnPage.length > 0 && keysOnPage.every((k) => selectedKeys.has(k));
   const pageSomeSelected = keysOnPage.some((k) => selectedKeys.has(k)) && !pageAllSelected;
@@ -100,10 +90,6 @@ const useMetadataLabelsState = ({ onLabelsChange, showSystem, vm }: UseMetadataL
     });
   }, [systemKeys]);
 
-  const isGroupExpanded = (groupId: string) => groupExpanded[groupId] ?? false;
-  const toggleGroupExpanded = (groupId: string) =>
-    setGroupExpanded((prev) => ({ ...prev, [groupId]: !(prev[groupId] ?? false) }));
-
   const toggleKey = (key: string, checked: boolean) => {
     setSelectedKeys((prev) => {
       const next = new Set(prev);
@@ -112,20 +98,6 @@ const useMetadataLabelsState = ({ onLabelsChange, showSystem, vm }: UseMetadataL
       } else {
         next.delete(key);
       }
-      return next;
-    });
-  };
-
-  const toggleLabelGroupKeys = (entries: [string, string][], checked: boolean) => {
-    setSelectedKeys((prev) => {
-      const next = new Set(prev);
-      entries.forEach(([k]) => {
-        if (checked) {
-          next.add(k);
-        } else {
-          next.delete(k);
-        }
-      });
       return next;
     });
   };
@@ -180,10 +152,10 @@ const useMetadataLabelsState = ({ onLabelsChange, showSystem, vm }: UseMetadataL
   };
 
   return {
+    actualSystemLabelCount,
     filter,
     handleFilterChange,
     headerSelectRef,
-    isGroupExpanded,
     labelCount,
     page,
     pageAllSelected,
@@ -194,13 +166,9 @@ const useMetadataLabelsState = ({ onLabelsChange, showSystem, vm }: UseMetadataL
     selectedKeys,
     setPage,
     setPerPage,
-    setSystemExpanded,
-    start,
-    systemExpanded,
+    showPagination,
     systemLabelCount,
-    toggleGroupExpanded,
     toggleKey,
-    toggleLabelGroupKeys,
     toggleSelectAllPage,
     totalItems,
     userLabelCount,

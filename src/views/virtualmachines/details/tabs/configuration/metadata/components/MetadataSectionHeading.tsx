@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import React, { FC, ReactNode } from 'react';
 
 import ExternalLink from '@kubevirt-utils/components/ExternalLink/ExternalLink';
 import HelpTextIcon from '@kubevirt-utils/components/HelpTextIcon/HelpTextIcon';
@@ -6,6 +6,7 @@ import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTransla
 import { Badge, Content, Flex, Stack, StackItem, Title, Tooltip } from '@patternfly/react-core';
 
 type MetadataSectionHeadingProps = {
+  action?: ReactNode;
   count?: number;
   description: string;
   documentationHref?: string;
@@ -16,6 +17,7 @@ type MetadataSectionHeadingProps = {
 };
 
 const MetadataSectionHeading: FC<MetadataSectionHeadingProps> = ({
+  action,
   count = 0,
   description,
   documentationHref,
@@ -53,18 +55,17 @@ const MetadataSectionHeading: FC<MetadataSectionHeadingProps> = ({
           )}
           <HelpTextIcon
             bodyContent={
-              <Stack hasGutter>
-                <StackItem>
-                  <Content className="kv-metadata-section-heading__help-body" component="p">
-                    {description}
-                  </Content>
-                </StackItem>
-                {documentationHref && (
-                  <StackItem>
-                    <ExternalLink href={documentationHref} text={t('Learn more')} />
-                  </StackItem>
-                )}
-              </Stack>
+              <>
+                <Content className="kv-metadata-section-heading__help-body" component="p">
+                  {description}
+                  {documentationHref && (
+                    <>
+                      {' '}
+                      <ExternalLink href={documentationHref} text={t('More info')} />
+                    </>
+                  )}
+                </Content>
+              </>
             }
             buttonAriaLabel={t('Help')}
             hasAutoWidth
@@ -72,6 +73,7 @@ const MetadataSectionHeading: FC<MetadataSectionHeadingProps> = ({
           />
         </Flex>
       </StackItem>
+      {action && <StackItem className="kv-metadata-section-heading__action">{action}</StackItem>}
     </Stack>
   );
 };

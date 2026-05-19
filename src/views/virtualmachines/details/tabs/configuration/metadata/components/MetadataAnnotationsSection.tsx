@@ -4,14 +4,21 @@ import { V1VirtualMachine } from '@kubevirt-ui-ext/kubevirt-api/kubevirt';
 import { useModal } from '@kubevirt-utils/components/ModalProvider/ModalProvider';
 import { documentationURL } from '@kubevirt-utils/constants/documentation';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Flex, FlexItem, Pagination, PerPageOptions } from '@patternfly/react-core';
+import {
+  Button,
+  ButtonVariant,
+  Flex,
+  FlexItem,
+  Pagination,
+  PerPageOptions,
+} from '@patternfly/react-core';
 
 import useMetadataAnnotationsState from '../hooks/useMetadataAnnotationsState';
 
 import AddAnnotationsModal from './AddAnnotationsModal';
 import MetadataAnnotationsEmptyState from './MetadataAnnotationsEmptyState';
 import MetadataAnnotationsTable from './MetadataAnnotationsTable';
-import MetadataAnnotationsToolbar from './MetadataAnnotationsToolbar';
+import MetadataSectionCard from './MetadataSectionCard';
 import MetadataSectionHeading from './MetadataSectionHeading';
 
 import '../metadata-tab.scss';
@@ -24,7 +31,7 @@ const METADATA_TABLE_PER_PAGE_OPTIONS: PerPageOptions[] = [
 
 type MetadataAnnotationsSectionProps = {
   onAnnotationsChange: (annotations: Record<string, string>) => Promise<void>;
-  onShowSystemMetadata?: () => void;
+  onShowAdvancedView?: () => void;
   showHeadingCountBadge?: boolean;
   showLiteralRows: boolean;
   showSystem?: boolean;
@@ -33,7 +40,7 @@ type MetadataAnnotationsSectionProps = {
 
 const MetadataAnnotationsSection: FC<MetadataAnnotationsSectionProps> = ({
   onAnnotationsChange,
-  onShowSystemMetadata,
+  onShowAdvancedView,
   showHeadingCountBadge = false,
   showLiteralRows,
   showSystem = false,
@@ -58,84 +65,74 @@ const MetadataAnnotationsSection: FC<MetadataAnnotationsSectionProps> = ({
     !(showSystem && state.clusterSystemAnnotationCount > 0);
 
   return (
-    <div className="kv-metadata-section">
-      <MetadataSectionHeading
-        description={t(
-          'Annotations store extra metadata that is not used to select resources. Large values are often stored here.',
-        )}
-        count={state.clusterAnnotationCount}
-        documentationHref={documentationURL.ANNOTATIONS}
-        showCountBadge={showHeadingCountBadge}
-        systemCreatedCount={state.clusterSystemAnnotationCount}
-        title={t('Annotations')}
-        userCreatedCount={state.clusterUserAnnotationCount}
-      />
-      <div
-        className={
-          showAnnotationsEmptyState
-            ? 'kv-metadata-section__body kv-metadata-section__body--annotations-empty'
-            : 'kv-metadata-section__body'
-        }
-      >
-        {showAnnotationsEmptyState ? (
-          <MetadataAnnotationsEmptyState
-            onShowSystemAnnotations={
-              onShowSystemMetadata && state.clusterSystemAnnotationCount > 0 && !showSystem
-                ? onShowSystemMetadata
-                : undefined
-            }
-            onAddAnnotation={openAddModal}
-            systemAnnotationCount={state.clusterSystemAnnotationCount}
+    <MetadataSectionCard
+      bodyClassName={
+        showAnnotationsEmptyState
+          ? 'kv-metadata-section__body kv-metadata-section__body--annotations-empty'
+          : 'kv-metadata-section__body'
+      }
+      heading={
+        <MetadataSectionHeading
+          action={
+            !showAnnotationsEmptyState ? (
+              <Button onClick={openAddModal} variant={ButtonVariant.primary}>
+                {t('Add annotation')}
+              </Button>
+            ) : undefined
+          }
+          description={t(
+            'Annotations store extra metadata. Unlike labels, they cannot select resources and suit larger values or configuration details.',
+          )}
+          count={state.clusterAnnotationCount}
+          documentationHref={documentationURL.ANNOTATIONS}
+          showCountBadge={showHeadingCountBadge}
+          systemCreatedCount={state.clusterSystemAnnotationCount}
+          title={t('Annotations')}
+          userCreatedCount={state.clusterUserAnnotationCount}
+        />
+      }
+    >
+      {showAnnotationsEmptyState ? (
+        <MetadataAnnotationsEmptyState
+          onShowAdvancedView={
+            onShowAdvancedView && state.clusterSystemAnnotationCount > 0
+              ? onShowAdvancedView
+              : undefined
+          }
+          onAddAnnotation={openAddModal}
+          systemAnnotationCount={state.clusterSystemAnnotationCount}
+        />
+      ) : (
+        <>
+          <MetadataAnnotationsTable
+            onRemoveKeys={state.removeKeys}
+            pageRows={state.pageRows}
+            showLiteralRows={showLiteralRows}
           />
-        ) : (
-          <>
-            <MetadataAnnotationsToolbar
-              filter={state.filter}
-              headerSelectRef={state.headerSelectRef}
-              onAddClick={openAddModal}
-              onFilterChange={state.handleFilterChange}
-              onRemoveSelected={() => state.removeKeys([...state.selectedKeys])}
-              onToggleSelectAllPage={state.toggleSelectAllPage}
-              page={state.page}
-              pageAllSelected={state.pageAllSelected}
-              pageSomeSelected={state.pageSomeSelected}
-              perPage={state.perPage}
-              selectedKeysCount={state.selectedKeys.size}
-              totalItems={state.totalItems}
-            />
-            <MetadataAnnotationsTable
-              onRemoveKeys={state.removeKeys}
-              onToggleKey={state.toggleKey}
-              pageRows={state.pageRows}
-              selectedKeys={state.selectedKeys}
-              showLiteralRows={showLiteralRows}
-              start={state.start}
-            />
-            {state.totalItems > 0 && (
-              <Flex
-                className="kv-metadata-table-pagination"
-                justifyContent={{ default: 'justifyContentFlexEnd' }}
-              >
-                <FlexItem>
-                  <Pagination
-                    onPerPageSelect={(_e, nextPerPage) => {
-                      state.setPerPage(nextPerPage);
-                      state.setPage(1);
-                    }}
-                    isLastFullPageShown
-                    itemCount={state.totalItems}
-                    onSetPage={(_e, nextPage) => state.setPage(nextPage)}
-                    page={state.page}
-                    perPage={state.perPage}
-                    perPageOptions={METADATA_TABLE_PER_PAGE_OPTIONS}
-                  />
-                </FlexItem>
-              </Flex>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+          {state.showPagination && (
+            <Flex
+              className="kv-metadata-table-pagination"
+              justifyContent={{ default: 'justifyContentFlexEnd' }}
+            >
+              <FlexItem>
+                <Pagination
+                  onPerPageSelect={(_e, nextPerPage) => {
+                    state.setPerPage(nextPerPage);
+                    state.setPage(1);
+                  }}
+                  isLastFullPageShown
+                  itemCount={state.totalItems}
+                  onSetPage={(_e, nextPage) => state.setPage(nextPage)}
+                  page={state.page}
+                  perPage={state.perPage}
+                  perPageOptions={METADATA_TABLE_PER_PAGE_OPTIONS}
+                />
+              </FlexItem>
+            </Flex>
+          )}
+        </>
+      )}
+    </MetadataSectionCard>
   );
 };
 

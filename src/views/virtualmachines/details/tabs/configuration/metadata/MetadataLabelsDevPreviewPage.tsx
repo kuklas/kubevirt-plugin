@@ -104,7 +104,6 @@ const MetadataLabelsDevPreviewPage: FC = () => {
           <MetadataLabelsSection
             namespaceLabels={undefined}
             onLabelsChange={onLabelsChange}
-            onShowSystemMetadata={() => setShowSystem(true)}
             showHeadingCountBadge
             showLiteralRows={showLiteralRows}
             showSystem={showSystem}

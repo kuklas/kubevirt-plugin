@@ -92,7 +92,7 @@ export const createVirtualMachineActionFactory = (t: TFunction) => ({
       ));
     },
     id: ACTIONS_ID.ADD_LABEL,
-    label: t('Add labels'),
+    label: t('Edit labels'),
   }),
   cancelComputeMigration: (
     vm: V1VirtualMachine,

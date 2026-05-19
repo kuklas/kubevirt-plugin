@@ -14,25 +14,23 @@ import {
 
 type MetadataLabelsEmptyStateProps = {
   onAddLabel: () => void;
-  onShowSystemLabels?: () => void;
+  onShowAdvancedView?: () => void;
   systemLabelCount: number;
 };
 
 const MetadataLabelsEmptyState: FC<MetadataLabelsEmptyStateProps> = ({
   onAddLabel,
-  onShowSystemLabels,
+  onShowAdvancedView,
   systemLabelCount,
 }) => {
   const { t } = useKubevirtTranslation();
-  const showSystemLink = systemLabelCount > 0 && onShowSystemLabels;
+  const showAdvancedViewLink = systemLabelCount > 0 && onShowAdvancedView;
 
   return (
     <Bullseye className="kv-metadata-labels-empty-wrap">
       <EmptyState className="kv-metadata-labels-empty" variant={EmptyStateVariant.sm}>
         <EmptyStateBody>
-          <span className="kv-metadata-labels-empty__message">
-            {t('No user created labels yet.')}
-          </span>
+          <span className="kv-metadata-labels-empty__message">{t('No labels yet.')}</span>
         </EmptyStateBody>
         <EmptyStateFooter>
           <EmptyStateActions>
@@ -40,10 +38,10 @@ const MetadataLabelsEmptyState: FC<MetadataLabelsEmptyStateProps> = ({
               {t('Add label')}
             </Button>
           </EmptyStateActions>
-          {showSystemLink && (
+          {showAdvancedViewLink && (
             <EmptyStateActions>
-              <Button onClick={onShowSystemLabels} variant={ButtonVariant.link}>
-                {t('Show system-created labels ({{count}})', { count: systemLabelCount })}
+              <Button onClick={onShowAdvancedView} variant={ButtonVariant.link}>
+                {t('Show advanced view for system labels ({{count}})', { count: systemLabelCount })}
               </Button>
             </EmptyStateActions>
           )}

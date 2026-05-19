@@ -40,7 +40,7 @@ const getSharedSections = (t: TFunction): OverviewSectionConfig[] => [
   {
     Component: MetadataWidget,
     id: SECTION_ID_METADATA,
-    title: t('Labels and Annotations'),
+    title: t('Labels and annotations'),
   },
 ];
 

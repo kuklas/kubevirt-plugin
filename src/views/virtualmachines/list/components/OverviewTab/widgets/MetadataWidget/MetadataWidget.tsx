@@ -48,7 +48,7 @@ const MetadataWidget: FC<OverviewSectionData> = ({ title, vms }) => {
         <Card data-test="overview-metadata-widget-card">
           <CardTitle className="pf-v6-u-text-color-subtle">
             <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }}>
-              <span>{title ?? t('Labels and Annotations')}</span>
+              <span>{title ?? t('Labels and annotations')}</span>
             </Flex>
           </CardTitle>
           <Divider />

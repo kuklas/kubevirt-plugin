@@ -45,7 +45,7 @@ const VirtualMachinesOverviewTabMetadata: FC<VirtualMachinesOverviewTabMetadataP
       <Card data-test="overview-metadata-card">
         <CardTitle className="pf-v6-u-text-color-subtle">
           <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }}>
-            <Link to={metadataHref}>{t('Labels and Annotations')}</Link>
+            <Link to={metadataHref}>{t('Labels and annotations')}</Link>
             <Button
               component={(props) => <Link {...props} to={metadataHref} />}
               isInline

@@ -14,36 +14,36 @@ import {
 
 type MetadataAnnotationsEmptyStateProps = {
   onAddAnnotation: () => void;
-  onShowSystemAnnotations?: () => void;
+  onShowAdvancedView?: () => void;
   systemAnnotationCount: number;
 };
 
 const MetadataAnnotationsEmptyState: FC<MetadataAnnotationsEmptyStateProps> = ({
   onAddAnnotation,
-  onShowSystemAnnotations,
+  onShowAdvancedView,
   systemAnnotationCount,
 }) => {
   const { t } = useKubevirtTranslation();
-  const showSystemLink = systemAnnotationCount > 0 && onShowSystemAnnotations;
+  const showAdvancedViewLink = systemAnnotationCount > 0 && onShowAdvancedView;
 
   return (
     <Bullseye className="kv-metadata-annotations-empty-wrap">
       <EmptyState className="kv-metadata-annotations-empty" variant={EmptyStateVariant.sm}>
         <EmptyStateBody>
-          <span className="kv-metadata-annotations-empty__message">
-            {t('No user created annotations yet.')}
-          </span>
+          <span className="kv-metadata-annotations-empty__message">{t('No annotations yet.')}</span>
         </EmptyStateBody>
         <EmptyStateFooter>
           <EmptyStateActions>
             <Button onClick={onAddAnnotation} variant={ButtonVariant.primary}>
-              {t('Add annotations')}
+              {t('Add annotation')}
             </Button>
           </EmptyStateActions>
-          {showSystemLink && (
+          {showAdvancedViewLink && (
             <EmptyStateActions>
-              <Button onClick={onShowSystemAnnotations} variant={ButtonVariant.link}>
-                {t('Show system-created annotations ({{count}})', { count: systemAnnotationCount })}
+              <Button onClick={onShowAdvancedView} variant={ButtonVariant.link}>
+                {t('Show advanced view for system annotations ({{count}})', {
+                  count: systemAnnotationCount,
+                })}
               </Button>
             </EmptyStateActions>
           )}

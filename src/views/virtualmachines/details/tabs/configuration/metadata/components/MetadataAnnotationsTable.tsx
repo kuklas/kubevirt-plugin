@@ -10,20 +10,14 @@ import MetadataAnnotationRowActions from './MetadataAnnotationRowActions';
 
 type MetadataAnnotationsTableProps = {
   onRemoveKeys: (keys: string[]) => void;
-  onToggleKey: (key: string, checked: boolean) => void;
   pageRows: [string, string][];
-  selectedKeys: Set<string>;
   showLiteralRows: boolean;
-  start: number;
 };
 
 const MetadataAnnotationsTable: FC<MetadataAnnotationsTableProps> = ({
   onRemoveKeys,
-  onToggleKey,
   pageRows,
-  selectedKeys,
   showLiteralRows,
-  start,
 }) => {
   const { t } = useKubevirtTranslation();
 
@@ -31,7 +25,6 @@ const MetadataAnnotationsTable: FC<MetadataAnnotationsTableProps> = ({
     <Table aria-label={t('Virtual machine annotations')} borders>
       <Thead>
         <Tr>
-          <Th screenReaderText={t('Select row')} />
           {showLiteralRows ? (
             <Th>{t('As in YAML')}</Th>
           ) : (
@@ -43,22 +36,13 @@ const MetadataAnnotationsTable: FC<MetadataAnnotationsTableProps> = ({
           <Th screenReaderText={t('Actions')} />
         </Tr>
       </Thead>
-      {pageRows.map(([key, val], idx) => {
-        const rowIndex = start + idx;
+      {pageRows.map(([key, val]) => {
         const kind = getAnnotationSourceKind(key);
         const isSystem = kind === 'system';
 
         return (
           <Tbody key={key}>
             <Tr>
-              <Td
-                select={{
-                  isDisabled: isSystem,
-                  isSelected: selectedKeys.has(key),
-                  onSelect: (_event, isSelecting) => onToggleKey(key, isSelecting),
-                  rowIndex,
-                }}
-              />
               {showLiteralRows ? (
                 <Td
                   className="kv-metadata-annotation-value kv-metadata-literal-line"

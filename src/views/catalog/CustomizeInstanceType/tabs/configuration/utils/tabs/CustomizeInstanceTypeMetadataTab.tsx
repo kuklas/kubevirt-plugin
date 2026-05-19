@@ -30,7 +30,7 @@ const CustomizeInstanceTypeMetadataTab = () => {
   return (
     <PageSection>
       <Title headingLevel="h2">
-        <SearchItem id="metadata">{t('Labels and Annotations')}</SearchItem>
+        <SearchItem id="metadata">{t('Labels and annotations')}</SearchItem>
       </Title>
       <Grid span={6}>
         <DescriptionList>

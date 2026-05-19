@@ -23,7 +23,7 @@ const Wizard: FC = () => {
   const wizardPages = useMemo(
     () =>
       wizardNavPages.map((page) =>
-        page.href === 'metadata' ? { ...page, title: t('Labels and Annotations') } : page,
+        page.href === 'metadata' ? { ...page, title: t('Labels and annotations') } : page,
       ),
     [t],
   );

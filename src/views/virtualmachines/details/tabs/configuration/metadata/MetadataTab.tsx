@@ -12,11 +12,12 @@ import {
   getGroupVersionKindForModel,
   K8sResourceCommon,
 } from '@openshift-console/dynamic-plugin-sdk';
-import { PageSection, Switch, Title } from '@patternfly/react-core';
+import { Flex, FlexItem, PageSection, Switch, Title } from '@patternfly/react-core';
 
 import { onSubmitYAML, updateAnnotation, updateLabels } from '../details/utils/utils';
 import { ConfigurationInnerTabProps } from '../utils/types';
 
+import MetadataAdvancedViewHelpIcon from './components/MetadataAdvancedViewHelpIcon';
 import MetadataAnnotationsSection from './components/MetadataAnnotationsSection';
 import MetadataLabelsSection from './components/MetadataLabelsSection';
 import MetadataSimpleMetadataView from './components/MetadataSimpleMetadataView';
@@ -54,16 +55,25 @@ const MetadataTab: FC<ConfigurationInnerTabProps> = ({ vm }) => {
       {(resource) => (
         <PageSection>
           <Title headingLevel="h2">
-            <SearchItem id="metadata">{t('Labels and Annotations')}</SearchItem>
+            <SearchItem id="metadata">{t('Labels and annotations')}</SearchItem>
           </Title>
-          <div className="kv-metadata-top-switches">
-            <Switch
-              id="kv-metadata-show-advanced"
-              isChecked={showLegacyMetadataEditor}
-              label={t('Show advanced view (including system-managed)')}
-              onChange={(_event, checked) => setShowLegacyMetadataEditor(checked)}
-            />
-          </div>
+          <Flex
+            alignItems={{ default: 'alignItemsCenter' }}
+            className="kv-metadata-top-switches"
+            gap={{ default: 'gapSm' }}
+          >
+            <FlexItem>
+              <Switch
+                id="kv-metadata-show-advanced"
+                isChecked={showLegacyMetadataEditor}
+                label={t('Show advanced view')}
+                onChange={(_event, checked) => setShowLegacyMetadataEditor(checked)}
+              />
+            </FlexItem>
+            <FlexItem>
+              <MetadataAdvancedViewHelpIcon />
+            </FlexItem>
+          </Flex>
           {showLegacyMetadataEditor ? (
             <MetadataSimpleMetadataView vm={resource} />
           ) : (
@@ -73,14 +83,15 @@ const MetadataTab: FC<ConfigurationInnerTabProps> = ({ vm }) => {
                   updateLabels(resource, nextLabels).then(() => undefined)
                 }
                 namespaceLabels={namespaceLabels}
+                onShowAdvancedView={() => setShowLegacyMetadataEditor(true)}
                 showLiteralRows={false}
                 vm={resource}
               />
-              <div className="kv-metadata-section-spacer" />
               <MetadataAnnotationsSection
                 onAnnotationsChange={(nextAnn) =>
                   updateAnnotation(resource, nextAnn).then(() => undefined)
                 }
+                onShowAdvancedView={() => setShowLegacyMetadataEditor(true)}
                 showLiteralRows={false}
                 vm={resource}
               />

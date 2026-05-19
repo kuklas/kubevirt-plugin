@@ -86,9 +86,20 @@ const AddAnnotationsModal: FC<AddAnnotationsModalProps> = ({ isOpen, onClose, on
       ? annotationsPreview.overwrites
       : [];
 
+  const isSubmitDisabled = useMemo(() => {
+    const hasCompleteRow = rows.some((row) => row.key.trim() !== '' && row.value.trim() !== '');
+    const hasPartialRow = rows.some((row) => {
+      const hasKey = row.key.trim() !== '';
+      const hasValue = row.value.trim() !== '';
+      return (hasKey || hasValue) && !(hasKey && hasValue);
+    });
+    return !hasCompleteRow || hasPartialRow;
+  }, [rows]);
+
   return (
     <TabModal
       headerText={t('Add annotations')}
+      isDisabled={isSubmitDisabled}
       isOpen={isOpen}
       obj={vm}
       onClose={handleClose}

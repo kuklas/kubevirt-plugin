@@ -26,18 +26,18 @@ describe('displayGroupIdForMetadataLabel', () => {
 });
 
 describe('buildLabelDisplayRows', () => {
-  it('groups multiple user labels that share the same group id into one expandable label-group row', () => {
+  it('renders multiple user labels as flat label rows', () => {
     const other: [string, string][] = [
       ['application/part-of', 'store'],
       ['application/component', 'frontend'],
     ];
     const rows = buildLabelDisplayRows([], other, false);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
-      groupId: 'application',
-      type: 'label-group',
-    });
-    expect((rows[0] as { entries: [string, string][] }).entries).toHaveLength(2);
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.type === 'label')).toBe(true);
+    expect(rows.map((row) => row.entry[0])).toEqual([
+      'application/component',
+      'application/part-of',
+    ]);
   });
 
   it('keeps a single user label as a flat label row', () => {
@@ -46,32 +46,22 @@ describe('buildLabelDisplayRows', () => {
     expect(rows).toEqual([{ entry: ['team', 'alpha'], type: 'label' }]);
   });
 
-  it('groups bare key with subkeys under the same prefix (e.g. foo and foo/bar)', () => {
+  it('renders bare key and subkeys as separate flat rows', () => {
     const other: [string, string][] = [
       ['foo', 'root'],
       ['foo/bar', 'nested'],
     ];
     const rows = buildLabelDisplayRows([], other, false);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ groupId: 'foo', type: 'label-group' });
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.type === 'label')).toBe(true);
   });
 
-  it('groups Owner with owner/yifat multi-value style keys', () => {
-    const other: [string, string][] = [
-      ['Owner', 'Stefan'],
-      ['owner/yifat', 'Yifat'],
-    ];
-    const rows = buildLabelDisplayRows([], other, false);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ groupId: 'owner', type: 'label-group' });
-  });
-
-  it('appends the system row when showSystem is true', () => {
+  it('appends flat system-label rows when showSystem is true', () => {
     const system: [string, string][] = [['vm.kubevirt.io/name', 'vm1']];
     const other: [string, string][] = [['app', 'web']];
     const rows = buildLabelDisplayRows(system, other, true);
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({ type: 'label' });
-    expect(rows[1]).toMatchObject({ keys: system, type: 'system' });
+    expect(rows[0]).toMatchObject({ entry: ['app', 'web'], type: 'label' });
+    expect(rows[1]).toMatchObject({ entry: system[0], type: 'system-label' });
   });
 });

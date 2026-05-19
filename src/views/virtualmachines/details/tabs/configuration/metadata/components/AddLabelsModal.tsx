@@ -152,13 +152,13 @@ const AddLabelsModal: FC<AddLabelsModalProps> = ({
 
   return (
     <TabModal
-      headerText={t('Add labels')}
+      headerText={t('Edit labels')}
       isDisabled={!canSubmit}
       isOpen={isOpen}
       obj={vm}
       onClose={handleClose}
       onSubmit={handleModalSubmit}
-      submitBtnText={t('Add labels')}
+      submitBtnText={t('Edit labels')}
       submitBtnVariant={ButtonVariant.primary}
     >
       <Stack hasGutter>
