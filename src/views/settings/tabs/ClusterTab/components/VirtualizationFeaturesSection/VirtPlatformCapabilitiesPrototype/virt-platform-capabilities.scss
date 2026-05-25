@@ -1,0 +1,97 @@
+// Prototype: use full main-section width (default settings column is max 52.25rem)
+.settings-tab__content:has(.virt-platform-capabilities-section) {
+  max-width: none;
+  width: 100%;
+}
+
+.virt-platform-capabilities-section {
+  width: 100%;
+
+  // ExpandSectionWithCustomToggle defaults to 90% width — blocks the card grid
+  &.expand-section-custom-toggle .expand-section-custom-toggle__expandable-section {
+    width: 100%;
+  }
+
+  .pf-v6-c-expandable-section__content {
+    width: 100%;
+  }
+
+  .virt-platform-capabilities-grid {
+    display: grid;
+    gap: var(--pf-t--global--spacer--lg);
+    grid-template-columns: 1fr;
+    width: 100%;
+
+    @media (min-width: 30rem) {
+      grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    }
+  }
+
+  .virt-platform-capability-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 10rem;
+
+    .pf-v6-c-card__footer {
+      margin-top: auto;
+      padding-block-start: var(--pf-t--global--spacer--sm);
+    }
+
+    &__title {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--pf-t--global--spacer--sm);
+    }
+
+    &__title-row {
+      width: 100%;
+    }
+
+    &__title-text {
+      font-size: var(--pf-t--global--font--size--heading--sm);
+      font-weight: var(--pf-t--global--font--weight--heading--heading);
+      hyphens: auto;
+      line-height: var(--pf-t--global--font--line-height--heading);
+    }
+
+    &__help {
+      flex-shrink: 0;
+    }
+
+    &__help-content {
+      max-width: 18rem;
+    }
+
+    &__body {
+      flex-grow: 1;
+      font-size: var(--pf-t--global--font--size--body--sm);
+      line-height: var(--pf-t--global--font--line-height--body);
+    }
+
+    &__status-explanation {
+      color: var(--pf-t--global--text--color--subtle);
+    }
+  }
+
+  .virt-platform-management-mode {
+    margin-inline-start: auto;
+    width: 100%;
+  }
+
+  .expand-section-custom-toggle__custom-content:has(.virt-platform-management-mode) {
+    flex-grow: 1;
+    justify-content: flex-end;
+  }
+
+  .virt-platform-autopilot-help {
+    margin-inline-start: var(--pf-t--global--spacer--xs);
+  }
+
+  .virt-platform-capabilities-summary {
+    color: var(--pf-t--global--text--color--subtle);
+    margin: 0;
+  }
+}

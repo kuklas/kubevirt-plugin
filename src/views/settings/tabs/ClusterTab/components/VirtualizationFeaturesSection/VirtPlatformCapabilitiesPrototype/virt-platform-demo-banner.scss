@@ -1,0 +1,30 @@
+.virt-platform-demo-banner-root {
+  flex-shrink: 0;
+  position: relative;
+  width: 100%;
+  z-index: calc(var(--pf-t--global--z-index--2xl, 600) + 1);
+}
+
+.virt-platform-demo-banner {
+  background-color: var(--pf-t--global--background--color--secondary--default);
+  border-block-end: var(--pf-t--global--border--width--regular) solid
+    var(--pf-t--global--border--color--default);
+  padding-block: var(--pf-t--global--spacer--sm);
+  padding-inline: var(
+    --pf-v6-c-page__main-section--PaddingInlineStart,
+    var(--pf-t--global--spacer--lg)
+  );
+  width: 100%;
+
+  &__inner {
+    max-width: 100%;
+  }
+
+  &__description {
+    color: var(--pf-t--global--text--color--subtle);
+    flex: 1;
+    font-size: var(--pf-t--global--font--size--body--sm);
+    line-height: var(--pf-t--global--font--line-height--body);
+    min-width: 12rem;
+  }
+}

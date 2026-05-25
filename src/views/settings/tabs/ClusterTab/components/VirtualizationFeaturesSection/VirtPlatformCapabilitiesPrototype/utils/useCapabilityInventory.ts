@@ -1,0 +1,93 @@
+import { useMemo } from 'react';
+
+import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
+
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+
+import { getPlatformCapabilityDefinitions } from './capabilities';
+import { getCapabilityInstallStatus } from './getCapabilityInstallStatus';
+import { CapabilityId, CapabilityInventoryItem } from './types';
+
+export const useCapabilityInventory = () => {
+  const { t } = useKubevirtTranslation();
+  const { activeScenario, scenarioId } = useVirtCapabilityDemo();
+  const { operatorDetailsMap, operatorResourcesLoaded } = useVirtualizationFeaturesContext();
+  const definitions = useMemo(() => getPlatformCapabilityDefinitions(t), [t]);
+  const isLiveScenario = scenarioId === 'live';
+
+  const autopilotPreferences = useVirtPlatformCapabilitiesAutopilot();
+
+  const items: CapabilityInventoryItem[] = useMemo(() => {
+    const getAutopilotEnabled = (
+      id: CapabilityId,
+      installStatus: CapabilityInventoryItem['installStatus'],
+    ) => {
+      if (installStatus === 'installing' || installStatus === 'degraded') {
+        return false;
+      }
+
+      return autopilotPreferences.autopilotById[id] ?? true;
+    };
+
+    if (isLiveScenario) {
+      return definitions.map((definition) => {
+        const installStatus = getCapabilityInstallStatus(definition, operatorDetailsMap);
+        return {
+          ...definition,
+          autopilotEnabled: getAutopilotEnabled(definition.id, installStatus),
+          installStatus,
+        };
+      });
+    }
+
+    return definitions.map((definition) => {
+      const installStatus = activeScenario.statusByCapability[definition.id] ?? 'missing';
+
+      return {
+        ...definition,
+        autopilotEnabled: getAutopilotEnabled(definition.id, installStatus),
+        installStatus,
+      };
+    });
+  }, [
+    activeScenario.statusByCapability,
+    autopilotPreferences.autopilotById,
+    definitions,
+    isLiveScenario,
+    operatorDetailsMap,
+  ]);
+
+  const counts = useMemo(() => {
+    const healthy = items.filter((item) => item.installStatus === 'healthy').length;
+    const missing = items.filter((item) => item.installStatus === 'missing').length;
+    const degraded = items.filter((item) => item.installStatus === 'degraded').length;
+    const installing = items.filter((item) => item.installStatus === 'installing').length;
+    return {
+      degraded,
+      healthy,
+      installing,
+      missing,
+      total: items.length,
+    };
+  }, [items]);
+
+  const hasMissingCapabilities = counts.missing > 0;
+  const hasDegradedCapabilities = counts.degraded > 0;
+  const hasInstallingCapabilities = counts.installing > 0;
+  const allHealthy = counts.healthy === counts.total && counts.total > 0;
+
+  const loaded = isLiveScenario ? operatorResourcesLoaded : activeScenario.loaded;
+
+  return {
+    allHealthy,
+    counts,
+    hasDegradedCapabilities,
+    hasInstallingCapabilities,
+    hasMissingCapabilities,
+    items,
+    loaded,
+    ...autopilotPreferences,
+  };
+};

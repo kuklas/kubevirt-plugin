@@ -24,6 +24,8 @@ import { useFleetClusterNames, useHubClusterName } from '@stolostron/multicluste
 
 import { SettingsClusterProvider } from './context/SettingsClusterContext';
 import { createSettingsSearchURL, SEARCH_ITEMS } from './search/search';
+import ScenarioDemoBannerPortal from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/components/ScenarioDemoBannerPortal';
+import { VirtCapabilityDemoProvider } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
 import SettingsTab from './SettingsTab';
 
 import './SettingsPage.scss';
@@ -52,7 +54,8 @@ const SettingsPage: FC = () => {
   }
 
   return (
-    <>
+    <VirtCapabilityDemoProvider>
+      <ScenarioDemoBannerPortal />
       <DocumentTitle>{t('Settings')}</DocumentTitle>
       <div className="settings-page__layout">
         <div className="settings-page__sticky-header">
@@ -105,7 +108,7 @@ const SettingsPage: FC = () => {
         </PageSection>
         <GuidedTour />
       </div>
-    </>
+    </VirtCapabilityDemoProvider>
   );
 };
 
