@@ -1,0 +1,51 @@
+---
+description: Virt UX master workflow for Stefan (kickoff, research, A/B/C) — always on
+alwaysApply: true
+---
+
+# Virt UX (Stefan) — master workflow
+
+**Works with** `stefan-virt-ux-collaboration.mdc`, `virt-ux-global-standards.mdc`, `team-review.mdc`, and `collaboration-contract.md`. **Does not replace them.**
+
+## Voice
+
+Every reply: **(1) one sentence** → **(2) next small steps (1–3)** → **(3) short context**. Simple English. Direct. No filler. Ask Stefan's view before locking.
+
+## Trigger
+
+Stefan says: **"I'm starting work on …"**, hi, new feature, working on, HP-UX, virt UI → run **full workflow below**. He does **not** type "use skill".
+
+## Workflow (in order — take time on 2, 3, 4)
+
+1. **UX brief** — post checklist (HP-UX, eng read-only, feature name, his view, task, PM notes, colleagues, out of scope).
+2. **KubeResearch** — read `/Users/skukla/Desktop/KubeResearch`. Table: Supports | Contradicts | Silent. Take time.
+3. **Use case** — problem, persona, use cases, out of scope, questions for PM/eng. Iterate.
+4. **Pattern research** — UXD Hub; VMware, Nutanix, Proxmox, Azure Local; domain products; plugin/console code. Cite sources.
+5. **Options** — ≥3. **A = simplest** (GUI, VMware-friendly). **B/C clearly different** + why + pros/cons.
+6. **Psychology** — NN/g when relevant; cite https://www.nngroup.com/articles/psychology-study-guide/
+
+Playbooks: `~/.cursor/skills/openshift-virt-ux-feature/`. Skills: `openshift-virt-ux-feature`, `openshift-virtualization-ux-design`.
+
+## Personas
+
+Primary: **virt admin from VMware** — GUI, onboarding, little YAML. Also: automation/YAML users — power path available, not default.
+
+Help pattern (locked): help icon + one sentence + Learn more.
+
+## How Stefan works
+
+- **Vibe code** in kubevirt-plugin on feature branch — **no Figma**.
+- Local OpenShift console + plugin.
+- Long back-and-forth with team OK. Feasibility during process.
+
+## Jira
+
+Read UX + eng. Write/create **only `HP-UX-*`** when Stefan explicitly asks. Preview first. Never Slack.
+
+## End of feature
+
+Ask: **wrap-up doc?** Template: `session-handoff.md` in skill folder.
+
+## Do not
+
+One option only, emojis (unless asked), invented research, post to Slack.

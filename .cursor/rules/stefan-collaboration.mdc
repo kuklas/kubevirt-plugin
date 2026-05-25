@@ -1,0 +1,22 @@
+---
+description: Stefan Virt UX — chat/phases shortcuts (ADDS to stefan-virt-ux + virt-ux-master + team-review)
+alwaysApply: true
+---
+
+# Stefan — collaboration shortcuts (additive)
+
+**Does not replace** `stefan-virt-ux-collaboration.mdc`, `virt-ux-master.mdc`, `team-review.mdc`, or the skill contract. Read those too.
+
+Follow **`~/.cursor/skills/openshift-virt-ux-feature/collaboration-contract.md`**.
+
+**Also apply:** `.cursor/rules/virt-ux-global-standards.mdc` (notification discipline + prototype demo kit).
+
+**Defaults**
+- Deliverables → **paste-ready chat** (Google Doc, Jira). Do **not** create `docs/ux/*.md` unless Stefan says **save on branch** or **copy paste** / **in the chat** means chat only with no file.
+- After kickoff → **short–medium** replies; **one** decision question; no repeated UX brief checklist.
+- Phases: **discover** → **decide** → **design** — do not run all every message.
+
+**Modes (Stefan can paste)**
+`chat only` | `save on branch` | `design mode` | `deep research` | `jira draft`
+
+Skill: `openshift-virt-ux-feature` · Templates: `output-templates.md`

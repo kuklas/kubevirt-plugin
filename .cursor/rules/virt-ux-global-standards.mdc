@@ -1,0 +1,40 @@
+---
+description: ADDITIVE global Virt UX standards — notifications + prototype demo kit (Stefan, locked)
+alwaysApply: true
+---
+
+# Virt UX — global standards (locked, **additive**)
+
+**These two standards are added on top of all existing rules.** They do **not** replace, override, or shorten:
+
+| Keep applying as before |
+|------------------------|
+| `.cursor/rules/team-review.mdc` |
+| `.cursor/rules/stefan-virt-ux-collaboration.mdc` |
+| `.cursor/rules/virt-ux-master.mdc` |
+| `.cursor/rules/stefan-collaboration.mdc` |
+| `.cursor/rules/project-context.mdc` + coding / i18n / react / agents / workflows |
+| `~/.cursor/skills/openshift-virt-ux-feature/collaboration-contract.md` |
+| `~/.cursor/rules/openshift-virt-ux-always.mdc` (all workspaces) |
+
+---
+
+## 1. Notification discipline
+
+Do **not** add in-page notifications (toasts, stacked alerts, success banners) when the UI already communicates the state.
+
+**Prefer first:** summary line, card badge, label, empty state, disabled control + tooltip. Inline **Alert** only when it adds a **next action** (install link, fix degraded) or blocks progress. Steady success: often **no alert**.
+
+**Before adding an alert:** *Is this already visible in the header, cards, or counts?* If yes → skip.
+
+---
+
+## 2. Prototype demo kit (required in design / vibe code)
+
+Every feature slice must include: **loading**, **empty**, **error/degraded**, **steady success**, **named scenario list**, **internal-only scenario switcher** (demo banner; not production).
+
+Isolate demo code (`*DemoContext`, `ScenarioDemoBanner`). Prefer **instant apply** for preferences in prototypes unless a real API exists.
+
+---
+
+Skill: `openshift-virt-ux-feature` · Collaboration: `stefan-collaboration.mdc`
