@@ -76,14 +76,20 @@
     }
   }
 
-  .virt-platform-management-mode {
-    margin-inline-start: auto;
-    width: 100%;
+  .virt-platform-capabilities-section__toggle-content {
+    flex-wrap: wrap;
   }
 
-  .expand-section-custom-toggle__custom-content:has(.virt-platform-management-mode) {
-    flex-grow: 1;
-    justify-content: flex-end;
+  .virt-platform-management-mode-expanded {
+    padding-block-end: var(--pf-t--global--spacer--sm);
+  }
+
+  .virt-platform-management-mode__helper {
+    color: var(--pf-t--global--text--color--subtle);
+    font-size: var(--pf-t--global--font--size--body--sm);
+    line-height: var(--pf-t--global--font--line-height--body);
+    margin: 0;
+    padding-inline-start: 0;
   }
 
   .virt-platform-autopilot-help {

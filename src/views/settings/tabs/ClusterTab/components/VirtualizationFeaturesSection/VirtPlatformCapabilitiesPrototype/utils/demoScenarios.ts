@@ -4,17 +4,17 @@ import { CapabilityId, CapabilityInstallStatus } from './types';
 
 export type DemoScenarioId =
   | 'all-healthy-autopilot-off'
-  | 'all-healthy'
-  | 'all-missing-autopilot-on'
-  | 'all-missing'
-  | 'degraded-mixed'
+  | 'all-healthy-autopilot-on'
+  | 'all-missing-autopilot-off'
+  | 'degraded-autopilot-off'
+  | 'degraded-autopilot-on'
   | 'installing'
   | 'live'
   | 'loading'
+  | 'no-permissions-autopilot-off'
+  | 'no-permissions-autopilot-on'
   | 'partial-autopilot-off'
-  | 'partial'
-  | 'permissions-all'
-  | 'permissions-none';
+  | 'partial-autopilot-on-no-permissions';
 
 export type DemoScenario = {
   autopilotById?: Partial<Record<CapabilityId, boolean>>;
@@ -22,6 +22,8 @@ export type DemoScenario = {
   canManageAutopilot?: boolean;
   description: string;
   id: DemoScenarioId;
+  /** Platform-level autopilot switch — independent of per-card toggle values. */
+  isGlobalAutopilotEnabled?: boolean;
   label: string;
   loaded: boolean;
   savedAutopilotById?: Partial<Record<CapabilityId, boolean>>;
@@ -42,9 +44,18 @@ const allMissing = (): Record<CapabilityId, CapabilityInstallStatus> =>
     {} as Record<CapabilityId, CapabilityInstallStatus>,
   );
 
-const partialInstallStatus = (): Record<CapabilityId, CapabilityInstallStatus> => ({
-  ...allMissing(),
+const allHealthy = (): Record<CapabilityId, CapabilityInstallStatus> =>
+  allCapabilityIds.reduce(
+    (acc, id) => ({ ...acc, [id]: 'healthy' }),
+    {} as Record<CapabilityId, CapabilityInstallStatus>,
+  );
+
+/** Three capabilities active, two not installed (for partial-install demos). */
+const threeHealthyTwoMissing = (): Record<CapabilityId, CapabilityInstallStatus> => ({
+  'high-availability': 'missing',
   'host-network': 'healthy',
+  'load-balancing': 'missing',
+  'network-observability': 'healthy',
   observability: 'healthy',
 });
 
@@ -62,8 +73,9 @@ const allAutopilotOff = (): Record<CapabilityId, boolean> =>
 
 export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
   {
-    description: t('Uses real operator state from your cluster.'),
+    description: t('Uses real operator install state and autopilot preferences from your cluster.'),
     id: 'live',
+    isGlobalAutopilotEnabled: false,
     label: t('Live cluster data'),
     loaded: true,
     statusByCapability: allMissing(),
@@ -71,70 +83,112 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
   {
     autopilotById: allAutopilotOff(),
     description: t(
-      'Greenfield: all missing, autopilot off — turn on autopilot next to Platform capabilities or per card, then Install all.',
+      'Nothing installed, autopilot off — install manually per card, or turn autopilot on to install all recommended capabilities.',
     ),
-    id: 'all-missing',
-    label: t('All not installed'),
+    id: 'all-missing-autopilot-off',
+    isGlobalAutopilotEnabled: false,
+    label: t('Nothing is installed (Autopilot off)'),
     loaded: true,
     statusByCapability: allMissing(),
   },
   {
     autopilotById: allAutopilotOn(),
     description: t(
-      'Greenfield install path: autopilot on next to Platform capabilities, then Install all.',
+      'All capabilities active; platform autopilot off — everything was installed and configured manually.',
     ),
-    id: 'all-missing-autopilot-on',
-    label: t('All missing, autopilot on'),
+    id: 'all-healthy-autopilot-off',
+    isGlobalAutopilotEnabled: false,
+    label: t('Everything is installed manually (Autopilot off)'),
     loaded: true,
-    statusByCapability: allMissing(),
+    statusByCapability: allHealthy(),
+  },
+  {
+    autopilotById: {
+      'high-availability': false,
+      'host-network': true,
+      'load-balancing': false,
+      'network-observability': true,
+      observability: true,
+    },
+    description: t(
+      'Three active, two missing, autopilot off — install the rest manually or turn on platform autopilot.',
+    ),
+    id: 'partial-autopilot-off',
+    isGlobalAutopilotEnabled: false,
+    label: t('Partially installed (Autopilot off)'),
+    loaded: true,
+    statusByCapability: threeHealthyTwoMissing(),
+  },
+  {
+    autopilotById: {
+      'high-availability': false,
+      'host-network': true,
+      'load-balancing': false,
+      'network-observability': true,
+      observability: true,
+    },
+    canManageAutopilot: false,
+    description: t(
+      'Autopilot off and insufficient permissions — active capabilities show enabled manually but controls are disabled.',
+    ),
+    id: 'no-permissions-autopilot-off',
+    isGlobalAutopilotEnabled: false,
+    label: t('Autopilot off (No permissions)'),
+    loaded: true,
+    statusByCapability: threeHealthyTwoMissing(),
   },
   {
     autopilotById: allAutopilotOn(),
-    description: t('Migration: two active, three missing — autopilot on, then Install missing.'),
-    id: 'partial',
-    label: t('Partially installed'),
+    description: t(
+      'All capabilities active, autopilot on — card toggles read-only; platform manages recommended capabilities.',
+    ),
+    id: 'all-healthy-autopilot-on',
+    isGlobalAutopilotEnabled: true,
+    label: t('Autopilot on, all active'),
     loaded: true,
-    statusByCapability: partialInstallStatus(),
+    statusByCapability: allHealthy(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    canManageAutopilot: false,
+    description: t(
+      'Autopilot on but only part of the bundle is active and you lack permissions — managed state, no install or preference changes.',
+    ),
+    id: 'partial-autopilot-on-no-permissions',
+    isGlobalAutopilotEnabled: true,
+    label: t('Autopilot on, partially active'),
+    loaded: true,
+    statusByCapability: threeHealthyTwoMissing(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    canManageAutopilot: false,
+    description: t(
+      'Autopilot on, all active, but insufficient permissions — toggles disabled; illustrates read-only managed state without edit rights.',
+    ),
+    id: 'no-permissions-autopilot-on',
+    isGlobalAutopilotEnabled: true,
+    label: t('No permissions (Autopilot on)'),
+    loaded: true,
+    statusByCapability: allHealthy(),
   },
   {
     autopilotById: allAutopilotOff(),
-    description: t('Partial bundle with manual control: autopilot off for all capabilities.'),
-    id: 'partial-autopilot-off',
-    label: t('Partial, autopilot off'),
-    loaded: true,
-    statusByCapability: partialInstallStatus(),
+    description: t('Resources still loading — skeleton placeholder.'),
+    id: 'loading',
+    isGlobalAutopilotEnabled: false,
+    label: t('Loading'),
+    loaded: false,
+    statusByCapability: allMissing(),
   },
   {
     autopilotById: allAutopilotOn(),
     description: t(
-      'Steady state: all active, autopilot on — card toggles read-only; success alert only.',
+      'Autopilot on with degraded operators — header shows Needs attention; fix degraded cards before installing more.',
     ),
-    id: 'all-healthy',
-    label: t('All active'),
-    loaded: true,
-    statusByCapability: allCapabilityIds.reduce(
-      (acc, id) => ({ ...acc, [id]: 'healthy' }),
-      {} as Record<CapabilityId, CapabilityInstallStatus>,
-    ),
-  },
-  {
-    description: t(
-      'Bundle install running — installing cards show Autopilot unavailable; no install alert.',
-    ),
-    id: 'installing',
-    label: t('Installing in progress'),
-    loaded: true,
-    statusByCapability: {
-      ...allMissing(),
-      'host-network': 'healthy',
-      'network-observability': 'installing',
-      observability: 'installing',
-    },
-  },
-  {
-    description: t('Section alert + card badges when operators fail or need attention.'),
-    id: 'degraded-mixed',
-    label: t('Needs attention'),
+    id: 'degraded-autopilot-on',
+    isGlobalAutopilotEnabled: true,
+    label: t('Autopilot on: Needs attention'),
     loaded: true,
     statusByCapability: {
       ...allMissing(),
@@ -145,42 +199,43 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
     },
   },
   {
-    autopilotById: allAutopilotOff(),
-    description: t('Steady state with manual control: autopilot off.'),
-    id: 'all-healthy-autopilot-off',
-    label: t('All active, autopilot off'),
-    loaded: true,
-    statusByCapability: allCapabilityIds.reduce(
-      (acc, id) => ({ ...acc, [id]: 'healthy' }),
-      {} as Record<CapabilityId, CapabilityInstallStatus>,
-    ),
-  },
-  {
-    description: t('Resources still loading — skeleton placeholder.'),
-    id: 'loading',
-    label: t('Loading'),
-    loaded: false,
-    statusByCapability: allMissing(),
-  },
-  {
-    canManageAutopilot: true,
+    autopilotById: {
+      'high-availability': false,
+      'host-network': true,
+      'load-balancing': false,
+      'network-observability': false,
+      observability: true,
+    },
     description: t(
-      'Partially installed inventory with autopilot controls enabled (simulates full RBAC).',
+      'Autopilot off with degraded operators — header shows Needs attention; remediate before installing more.',
     ),
-    id: 'permissions-all',
-    label: t('All permissions (demo)'),
+    id: 'degraded-autopilot-off',
+    isGlobalAutopilotEnabled: false,
+    label: t('Autopilot off: Needs attention'),
     loaded: true,
-    statusByCapability: partialInstallStatus(),
+    statusByCapability: {
+      ...allMissing(),
+      'high-availability': 'degraded',
+      'host-network': 'healthy',
+      'network-observability': 'degraded',
+      observability: 'healthy',
+    },
   },
   {
-    canManageAutopilot: false,
+    autopilotById: allAutopilotOn(),
     description: t(
-      'Partially installed inventory with autopilot controls disabled and Insufficient permissions tooltips.',
+      'Bundle install in progress — installing cards show Autopilot unavailable; active cards managed by autopilot.',
     ),
-    id: 'permissions-none',
-    label: t('No permissions (demo)'),
+    id: 'installing',
+    isGlobalAutopilotEnabled: true,
+    label: t('Installing in progress'),
     loaded: true,
-    statusByCapability: partialInstallStatus(),
+    statusByCapability: {
+      ...allMissing(),
+      'host-network': 'healthy',
+      'network-observability': 'installing',
+      observability: 'installing',
+    },
   },
 ];
 

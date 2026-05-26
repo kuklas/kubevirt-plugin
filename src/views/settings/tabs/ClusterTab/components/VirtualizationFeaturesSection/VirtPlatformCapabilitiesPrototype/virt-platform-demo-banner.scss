@@ -1,8 +1,12 @@
-.virt-platform-demo-banner-root {
+.virt-platform-demo-banner-root--masthead {
+  align-items: center;
+  align-self: center;
+  color: #fff;
+  display: flex;
   flex-shrink: 0;
-  position: relative;
-  width: 100%;
-  z-index: calc(var(--pf-t--global--z-index--2xl, 600) + 1);
+  margin-inline: var(--pf-t--global--spacer--md);
+  max-width: min(40rem, 50vw);
+  z-index: var(--pf-t--global--z-index--2xl, 600);
 }
 
 .virt-platform-demo-banner {
@@ -26,5 +30,65 @@
     font-size: var(--pf-t--global--font--size--body--sm);
     line-height: var(--pf-t--global--font--line-height--body);
     min-width: 12rem;
+  }
+
+  &--compact {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    padding: 0;
+    width: auto;
+
+    .virt-platform-demo-banner__inner {
+      flex-wrap: nowrap;
+      gap: var(--pf-t--global--spacer--sm);
+    }
+
+    .virt-platform-demo-banner__description {
+      color: #fff;
+      flex: 1;
+      font-size: var(--pf-t--global--font--size--body--sm);
+      line-height: var(--pf-t--global--font--line-height--body);
+      min-width: 8rem;
+      opacity: 0.92;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .virt-platform-demo-banner__scenario-toggle {
+      max-width: 14rem;
+
+      .pf-v6-c-menu-toggle__text {
+        color: #fff;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+// Console masthead uses a dark bar — force light text on demo controls.
+.pf-v6-c-masthead,
+.co-masthead,
+.co-global-header,
+.virt-platform-demo-banner-root--masthead {
+  .virt-platform-demo-banner--compact {
+    color: #fff;
+
+    .pf-v6-c-menu-toggle {
+      --pf-v6-c-menu-toggle--BackgroundColor: transparent;
+      --pf-v6-c-menu-toggle--Color: #fff;
+      --pf-v6-c-menu-toggle--BorderColor: rgb(255 255 255 / 0.5);
+      --pf-v6-c-menu-toggle--hover--BackgroundColor: rgb(255 255 255 / 0.08);
+      --pf-v6-c-menu-toggle--hover--BorderColor: #fff;
+      --pf-v6-c-menu-toggle--hover--Color: #fff;
+      color: #fff;
+    }
+
+    .pf-v6-c-menu-toggle__toggle-icon {
+      color: #fff;
+    }
   }
 }

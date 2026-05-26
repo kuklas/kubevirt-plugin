@@ -16,7 +16,12 @@ import { DemoScenarioId } from '../utils/demoScenarios';
 
 import '../virt-platform-demo-banner.scss';
 
-const ScenarioDemoBanner: FC = () => {
+type ScenarioDemoBannerProps = {
+  /** Masthead placement: inline layout with light text on the dark masthead. */
+  isCompact?: boolean;
+};
+
+const ScenarioDemoBanner: FC<ScenarioDemoBannerProps> = ({ isCompact = false }) => {
   const { t } = useKubevirtTranslation();
   const { activeScenario, scenarioId, scenarios, setScenarioId } = useVirtCapabilityDemo();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -27,7 +32,12 @@ const ScenarioDemoBanner: FC = () => {
   };
 
   return (
-    <div className="virt-platform-demo-banner" data-test="virt-platform-demo-banner">
+    <div
+      className={`virt-platform-demo-banner${
+        isCompact ? ' virt-platform-demo-banner--compact' : ''
+      }`}
+      data-test="virt-platform-demo-banner"
+    >
       <Flex
         alignItems={{ default: 'alignItemsCenter' }}
         className="virt-platform-demo-banner__inner"
@@ -43,11 +53,14 @@ const ScenarioDemoBanner: FC = () => {
           <Dropdown
             toggle={(toggleRef) => (
               <MenuToggle
+                aria-describedby={isCompact ? 'virt-platform-demo-scenario-description' : undefined}
                 aria-label={t('Platform capabilities demo scenario')}
+                className="virt-platform-demo-banner__scenario-toggle"
                 data-test="virt-platform-demo-scenario"
                 isExpanded={isMenuOpen}
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 ref={toggleRef}
+                title={isCompact ? activeScenario.description : undefined}
               >
                 {activeScenario.label}
               </MenuToggle>
@@ -71,7 +84,7 @@ const ScenarioDemoBanner: FC = () => {
           </Dropdown>
         </FlexItem>
         <FlexItem className="virt-platform-demo-banner__description">
-          {activeScenario.description}
+          <span id="virt-platform-demo-scenario-description">{activeScenario.description}</span>
         </FlexItem>
       </Flex>
     </div>

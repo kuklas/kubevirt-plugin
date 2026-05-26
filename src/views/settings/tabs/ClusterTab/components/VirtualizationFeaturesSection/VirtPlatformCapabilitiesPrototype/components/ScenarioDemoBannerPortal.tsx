@@ -6,11 +6,18 @@ import ScenarioDemoBanner from './ScenarioDemoBanner';
 const BANNER_ROOT_ID = 'virt-platform-demo-banner-root';
 
 const MASTHEAD_SELECTORS = [
+  'header.pf-v6-c-masthead',
   '.pf-v6-c-masthead',
   '.co-masthead',
-  'header.pf-v6-c-masthead',
   '#page-main-header',
   '.co-global-header',
+];
+
+const MASTHEAD_BRAND_SELECTORS = [
+  '.pf-v6-c-masthead__brand',
+  '.co-masthead-brand',
+  'a.pf-v6-c-masthead__brand',
+  '.co-brand',
 ];
 
 const findMasthead = (): HTMLElement | null => {
@@ -23,45 +30,48 @@ const findMasthead = (): HTMLElement | null => {
   return null;
 };
 
-const getBannerMountParent = (): { insertBefore: Node | null; parent: HTMLElement } | null => {
-  const masthead = findMasthead();
-  if (masthead?.parentElement) {
-    return { insertBefore: masthead, parent: masthead.parentElement };
+const findElementAfterLogo = (masthead: HTMLElement): HTMLElement | null => {
+  for (const selector of MASTHEAD_BRAND_SELECTORS) {
+    const element = masthead.querySelector<HTMLElement>(selector);
+    if (element) {
+      return element;
+    }
   }
 
-  if (document.body) {
-    return { insertBefore: document.body.firstChild, parent: document.body };
-  }
-
-  return null;
+  return (
+    masthead.querySelector<HTMLElement>('.pf-v6-c-masthead__main > :first-child') ??
+    masthead.querySelector<HTMLElement>('.co-header > :first-child')
+  );
 };
 
-/** Renders the demo banner in the console shell, directly above the masthead. */
+const insertBannerRootAfter = (anchor: HTMLElement): HTMLElement => {
+  const parent = anchor.parentElement ?? anchor;
+  let root = document.getElementById(BANNER_ROOT_ID);
+
+  if (!root) {
+    root = document.createElement('div');
+    root.id = BANNER_ROOT_ID;
+    root.className = 'virt-platform-demo-banner-root virt-platform-demo-banner-root--masthead';
+    parent.insertBefore(root, anchor.nextSibling);
+  }
+
+  return root;
+};
+
+/** Renders the demo scenario switcher in the console masthead, to the right of the logo. */
 const ScenarioDemoBannerPortal: FC = () => {
   const [bannerRoot, setBannerRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     const attachBannerRoot = (): boolean => {
-      const mountTarget = getBannerMountParent();
-      if (!mountTarget) {
+      const masthead = findMasthead();
+      const logoAnchor = masthead ? findElementAfterLogo(masthead) : null;
+
+      if (!logoAnchor) {
         return false;
       }
 
-      const { insertBefore, parent } = mountTarget;
-      let root = document.getElementById(BANNER_ROOT_ID);
-
-      if (!root) {
-        root = document.createElement('div');
-        root.id = BANNER_ROOT_ID;
-        root.className = 'virt-platform-demo-banner-root';
-        if (insertBefore) {
-          parent.insertBefore(root, insertBefore);
-        } else {
-          parent.appendChild(root);
-        }
-      }
-
-      setBannerRoot(root);
+      setBannerRoot(insertBannerRootAfter(logoAnchor));
       return true;
     };
 
@@ -91,7 +101,7 @@ const ScenarioDemoBannerPortal: FC = () => {
     return null;
   }
 
-  return createPortal(<ScenarioDemoBanner />, bannerRoot);
+  return createPortal(<ScenarioDemoBanner isCompact />, bannerRoot);
 };
 
 export default ScenarioDemoBannerPortal;

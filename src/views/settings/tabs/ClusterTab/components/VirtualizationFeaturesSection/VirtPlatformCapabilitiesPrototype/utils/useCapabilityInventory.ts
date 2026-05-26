@@ -8,6 +8,7 @@ import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCap
 
 import { getPlatformCapabilityDefinitions } from './capabilities';
 import { getCapabilityInstallStatus } from './getCapabilityInstallStatus';
+import { resolveCapabilityAutopilotEnabled } from './resolveCapabilityAutopilotEnabled';
 import { CapabilityId, CapabilityInventoryItem } from './types';
 
 export const useCapabilityInventory = () => {
@@ -23,13 +24,7 @@ export const useCapabilityInventory = () => {
     const getAutopilotEnabled = (
       id: CapabilityId,
       installStatus: CapabilityInventoryItem['installStatus'],
-    ) => {
-      if (installStatus === 'installing' || installStatus === 'degraded') {
-        return false;
-      }
-
-      return autopilotPreferences.autopilotById[id] ?? true;
-    };
+    ) => resolveCapabilityAutopilotEnabled(installStatus, autopilotPreferences.autopilotById, id);
 
     if (isLiveScenario) {
       return definitions.map((definition) => {

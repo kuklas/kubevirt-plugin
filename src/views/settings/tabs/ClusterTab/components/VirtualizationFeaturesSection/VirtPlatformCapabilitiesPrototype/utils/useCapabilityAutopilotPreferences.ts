@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { KUBEVIRT_HYPERCONVERGED, OPENSHIFT_CNV } from '@kubevirt-utils/constants/constants';
 import { HyperConvergedModel } from '@kubevirt-utils/models';
@@ -6,17 +6,21 @@ import { useAccessReview } from '@openshift-console/dynamic-plugin-sdk';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 
-import { DEFAULT_AUTOPILOT_BY_ID, getDefaultAutopilotById } from './getDefaultAutopilotById';
+import { getDefaultAutopilotById } from './getDefaultAutopilotById';
+import { resolveScenarioAutopilotById } from './resolveScenarioAutopilotById';
 import { CapabilityId } from './types';
+
+const getAllAutopilotOff = (capabilityIds: CapabilityId[]): Record<CapabilityId, boolean> =>
+  capabilityIds.reduce((acc, id) => ({ ...acc, [id]: false }), {} as Record<CapabilityId, boolean>);
 
 export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[]) => {
   const { activeScenario, scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
-  const defaultAutopilotById = DEFAULT_AUTOPILOT_BY_ID;
-  const previousScenarioIdRef = useRef(scenarioId);
+  const previousScenarioIdRef = useRef<null | string>(null);
 
   const [autopilotById, setAutopilotById] =
     useState<Record<CapabilityId, boolean>>(getDefaultAutopilotById);
+  const [isGlobalAutopilotEnabled, setIsGlobalAutopilotEnabled] = useState(false);
 
   useAccessReview({
     group: HyperConvergedModel.apiGroup,
@@ -39,7 +43,8 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
 
     if (isLiveScenario) {
       if (scenarioChanged) {
-        setAutopilotById(defaultAutopilotById);
+        setIsGlobalAutopilotEnabled(false);
+        setAutopilotById(getAllAutopilotOff(capabilityIds));
       }
       return;
     }
@@ -48,37 +53,9 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
       return;
     }
 
-    const resolvePreferences = (
-      scenarioValues?: Partial<Record<CapabilityId, boolean>>,
-    ): Record<CapabilityId, boolean> =>
-      capabilityIds.reduce(
-        (acc, id) => ({
-          ...acc,
-          [id]:
-            scenarioValues?.[id] ??
-            activeScenario.autopilotById?.[id] ??
-            defaultAutopilotById[id] ??
-            true,
-        }),
-        {} as Record<CapabilityId, boolean>,
-      );
-
-    setAutopilotById(
-      resolvePreferences(activeScenario.savedAutopilotById ?? activeScenario.autopilotById),
-    );
-  }, [
-    activeScenario.autopilotById,
-    activeScenario.savedAutopilotById,
-    capabilityIds,
-    defaultAutopilotById,
-    isLiveScenario,
-    scenarioId,
-  ]);
-
-  const isGlobalAutopilotEnabled = useMemo(
-    () => capabilityIds.every((id) => autopilotById[id]),
-    [autopilotById, capabilityIds],
-  );
+    setIsGlobalAutopilotEnabled(activeScenario.isGlobalAutopilotEnabled ?? false);
+    setAutopilotById(resolveScenarioAutopilotById(activeScenario));
+  }, [activeScenario, capabilityIds, isLiveScenario, scenarioId]);
 
   const setAutopilotEnabled = useCallback((id: CapabilityId, enabled: boolean) => {
     setAutopilotById((prev) => ({ ...prev, [id]: enabled }));
@@ -86,6 +63,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
 
   const setGlobalAutopilotEnabled = useCallback(
     (enabled: boolean) => {
+      setIsGlobalAutopilotEnabled(enabled);
       setAutopilotById(
         capabilityIds.reduce(
           (acc, id) => ({ ...acc, [id]: enabled }),
