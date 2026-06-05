@@ -3,15 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { KUBEVIRT_HYPERCONVERGED, OPENSHIFT_CNV } from '@kubevirt-utils/constants/constants';
 import { HyperConvergedModel } from '@kubevirt-utils/models';
 import { useAccessReview } from '@openshift-console/dynamic-plugin-sdk';
+import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 
 import { getDefaultAutopilotById } from './getDefaultAutopilotById';
 import { resolveScenarioAutopilotById } from './resolveScenarioAutopilotById';
 import { CapabilityId } from './types';
-
-const getAllAutopilotOff = (capabilityIds: CapabilityId[]): Record<CapabilityId, boolean> =>
-  capabilityIds.reduce((acc, id) => ({ ...acc, [id]: false }), {} as Record<CapabilityId, boolean>);
 
 export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[]) => {
   const { activeScenario, scenarioId } = useVirtCapabilityDemo();
@@ -20,7 +18,13 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
 
   const [autopilotById, setAutopilotById] =
     useState<Record<CapabilityId, boolean>>(getDefaultAutopilotById);
-  const [isGlobalAutopilotEnabled, setIsGlobalAutopilotEnabled] = useState(false);
+  const [disabledAssetsById, setDisabledAssetsById] = useState<
+    Partial<Record<CapabilityId, Record<string, boolean>>>
+  >({});
+  const [disabledOperatorsById, setDisabledOperatorsById] = useState<
+    Partial<Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>>
+  >({});
+  const [isGlobalAutopilotEnabled, setIsGlobalAutopilotEnabled] = useState(true);
 
   useAccessReview({
     group: HyperConvergedModel.apiGroup,
@@ -43,8 +47,10 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
 
     if (isLiveScenario) {
       if (scenarioChanged) {
-        setIsGlobalAutopilotEnabled(false);
-        setAutopilotById(getAllAutopilotOff(capabilityIds));
+        setIsGlobalAutopilotEnabled(true);
+        setAutopilotById(getDefaultAutopilotById());
+        setDisabledAssetsById({});
+        setDisabledOperatorsById({});
       }
       return;
     }
@@ -53,20 +59,74 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
       return;
     }
 
-    setIsGlobalAutopilotEnabled(activeScenario.isGlobalAutopilotEnabled ?? false);
+    setIsGlobalAutopilotEnabled(activeScenario.isGlobalAutopilotEnabled ?? true);
     setAutopilotById(resolveScenarioAutopilotById(activeScenario));
+    setDisabledAssetsById({});
+    setDisabledOperatorsById({});
   }, [activeScenario, capabilityIds, isLiveScenario, scenarioId]);
 
   const setAutopilotEnabled = useCallback((id: CapabilityId, enabled: boolean) => {
     setAutopilotById((prev) => ({ ...prev, [id]: enabled }));
   }, []);
 
+  const setAssetAutopilotEnabled = useCallback(
+    (id: CapabilityId, assetName: string, enabled: boolean) => {
+      setDisabledAssetsById((prev) => {
+        const next = { ...prev };
+        const current = { ...(next[id] ?? {}) };
+        if (enabled) {
+          delete current[assetName];
+        } else {
+          current[assetName] = true;
+        }
+        next[id] = current;
+        return next;
+      });
+    },
+    [],
+  );
+
+  const setOperatorAutopilotEnabled = useCallback(
+    (id: CapabilityId, operatorName: VirtualizationFeatureOperators, enabled: boolean) => {
+      if (enabled && !isGlobalAutopilotEnabled) {
+        setAutopilotById((prev) => ({ ...prev, [id]: true }));
+      }
+
+      setDisabledOperatorsById((prev) => {
+        const next = { ...prev };
+        const current = { ...(next[id] ?? {}) };
+        if (enabled) {
+          delete current[operatorName];
+        } else {
+          current[operatorName] = true;
+        }
+        if (Object.keys(current).length === 0) {
+          delete next[id];
+        } else {
+          next[id] = current;
+        }
+        return next;
+      });
+    },
+    [isGlobalAutopilotEnabled],
+  );
+
   const setGlobalAutopilotEnabled = useCallback(
     (enabled: boolean) => {
       setIsGlobalAutopilotEnabled(enabled);
+      if (enabled) {
+        setAutopilotById(
+          capabilityIds.reduce(
+            (acc, id) => ({ ...acc, [id]: true }),
+            {} as Record<CapabilityId, boolean>,
+          ),
+        );
+        return;
+      }
+
       setAutopilotById(
         capabilityIds.reduce(
-          (acc, id) => ({ ...acc, [id]: enabled }),
+          (acc, id) => ({ ...acc, [id]: false }),
           {} as Record<CapabilityId, boolean>,
         ),
       );
@@ -80,8 +140,12 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     autopilotById,
     canManageAutopilot: canManageAutopilotResolved,
     canManageAutopilotLoaded,
+    disabledAssetsById,
+    disabledOperatorsById,
     isGlobalAutopilotEnabled,
+    setAssetAutopilotEnabled,
     setAutopilotEnabled,
     setGlobalAutopilotEnabled,
+    setOperatorAutopilotEnabled,
   };
 };

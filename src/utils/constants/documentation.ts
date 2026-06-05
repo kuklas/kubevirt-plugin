@@ -63,6 +63,8 @@ export const documentationURL = {
   TAINTS_TOLERATION: `${REDHAT_DOC_URL}/html/virtualization/postinstallation-configuration#virt-node-placement-virt-components`,
   TECH_PREVIEW: `${RH_ACCESS_URL}/support/offerings/techpreview`,
   vCPU_LINK: `${REDHAT_DOC_URL}/html/virtualization/monitoring#virt-promql-vcpu-metrics_virt-prometheus-queries`,
+  /** Prototype anchor — replace when tech writing publishes Autopilot topic (CNV-85794). */
+  VIRT_AUTOPILOT_MANAGING: `${REDHAT_DOC_URL}/html/virtualization/postinstallation-configuration`,
   VIRT_MANAGER_DOWNLOAD: 'https://virt-manager.org/download.html',
   VIRT_SECONDARY_NETWORK: `${REDHAT_DOC_URL}/html/virtualization/networking#secondary-network-config`,
   VIRTCTL_CLI: `${REDHAT_DOC_URL}/html/virtualization/getting-started#virt-using-the-cli-tools`,

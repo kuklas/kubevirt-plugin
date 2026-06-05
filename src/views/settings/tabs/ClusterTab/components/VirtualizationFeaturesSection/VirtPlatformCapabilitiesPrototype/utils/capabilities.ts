@@ -1,78 +1,153 @@
 import { TFunction } from 'i18next';
 
 import {
+  CLUSTER_LOGGING_OPERATOR_NAME,
   CLUSTER_OBSERVABILITY_OPERATOR_NAME,
   DESCHEDULER_OPERATOR_NAME,
   FENCE_AGENTS_OPERATOR_NAME,
+  LOCAL_STORAGE_OPERATOR_NAME,
+  LOKI_OPERATOR_NAME,
+  METALLB_OPERATOR_NAME,
+  MTV_OPERATOR_NAME,
+  MULTICLUSTER_ENGINE_OPERATOR_NAME,
   NETOBSERV_OPERATOR_NAME,
   NMSTATE_OPERATOR_NAME,
+  NODE_FEATURE_DISCOVERY_OPERATOR_NAME,
   NODE_HEALTH_OPERATOR_NAME,
+  NODE_MAINTENANCE_OPERATOR_NAME,
+  NUMARESOURCES_OPERATOR_NAME,
+  OADP_OPERATOR_NAME,
+  SANDBOXED_CONTAINERS_OPERATOR_NAME,
 } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
 
-import { CapabilityId, PlatformCapabilityDefinition } from './types';
-
-const capabilityIds: CapabilityId[] = [
-  'observability',
-  'network-observability',
-  'host-network',
-  'high-availability',
-  'load-balancing',
-];
+import { CapabilityId, PLATFORM_CAPABILITY_IDS } from './capabilityIds';
+import { PlatformCapabilityDefinition } from './types';
 
 const operatorsById: Record<CapabilityId, PlatformCapabilityDefinition['operators']> = {
-  'high-availability': [NODE_HEALTH_OPERATOR_NAME, FENCE_AGENTS_OPERATOR_NAME],
+  'backup-restore': [OADP_OPERATOR_NAME],
+  'high-availability': [
+    NODE_HEALTH_OPERATOR_NAME,
+    FENCE_AGENTS_OPERATOR_NAME,
+    NODE_MAINTENANCE_OPERATOR_NAME,
+  ],
   'host-network': [NMSTATE_OPERATOR_NAME],
-  'load-balancing': [DESCHEDULER_OPERATOR_NAME],
-  'network-observability': [NETOBSERV_OPERATOR_NAME],
-  observability: [CLUSTER_OBSERVABILITY_OPERATOR_NAME],
+  'load-balancing': [DESCHEDULER_OPERATOR_NAME, METALLB_OPERATOR_NAME],
+  'local-storage': [LOCAL_STORAGE_OPERATOR_NAME],
+  'multicluster-engine': [MULTICLUSTER_ENGINE_OPERATOR_NAME],
+  'node-feature-discovery': [NODE_FEATURE_DISCOVERY_OPERATOR_NAME],
+  numa: [NUMARESOURCES_OPERATOR_NAME],
+  'sandboxed-containers': [SANDBOXED_CONTAINERS_OPERATOR_NAME],
+  'virtualization-dashboards': [
+    CLUSTER_OBSERVABILITY_OPERATOR_NAME,
+    LOKI_OPERATOR_NAME,
+    CLUSTER_LOGGING_OPERATOR_NAME,
+    NETOBSERV_OPERATOR_NAME,
+  ],
+  'vm-migration': [MTV_OPERATOR_NAME],
 };
 
-export const getPlatformCapabilityDefinitions = (t: TFunction): PlatformCapabilityDefinition[] =>
-  capabilityIds.map((id) => {
-    const copy = {
-      'high-availability': {
-        description: t(
-          'Keeps workloads available when nodes or infrastructure fail. Autopilot manages required operators.',
-        ),
-        helpBody: t(
-          "The feature's availability is dependent on two required operators to be installed and enabled.",
-        ),
-        title: t('High availability'),
-      },
-      'host-network': {
-        description: t('Consistent host networking configuration across cluster nodes (NMState).'),
-        helpBody: t(
-          'OpenShift Container Platform uses nmstate to report on and configure the state of the node network.',
-        ),
-        title: t('Host network management'),
-      },
-      'load-balancing': {
-        advancedSettingsLabel: t('Load balancing settings'),
-        description: t('Optimizes VM placement across nodes using the descheduler.'),
-        helpBody: t(
-          'The Descheduler evicts pods based on policies so they can be rescheduled onto more suitable nodes.',
-        ),
-        title: t('Load balancing'),
-      },
-      'network-observability': {
-        description: t('Network flows and traffic monitoring for virtualized workloads.'),
-        helpBody: t('Network flows collector and monitoring solution.'),
-        title: t('Network observability'),
-      },
-      observability: {
-        description: t(
-          'Metrics and health visibility for your virtualization platform (Cluster Observability).',
-        ),
-        helpBody: t(
-          'Delivers real-time, in-depth metrics and a fully functional Cluster Health Dashboard.',
-        ),
-        title: t('Platform observability'),
-      },
-    }[id];
+const capabilityCopy = (
+  t: TFunction,
+): Record<
+  CapabilityId,
+  Pick<PlatformCapabilityDefinition, 'advancedSettingsLabel' | 'description' | 'helpBody' | 'title'>
+> => ({
+  'backup-restore': {
+    description: t(
+      'Backup and restore cluster resources and persistent volumes (optional; not selected in the Assisted Installer virtualization bundle by default).',
+    ),
+    helpBody: t(
+      'The OpenShift API for Data Protection (OADP) Operator enables backup and recovery. Install separately if needed.',
+    ),
+    title: t('Backup and recovery'),
+  },
+  'high-availability': {
+    description: t(
+      'Keeps workloads available when nodes fail using health checks, fencing, and maintenance mode.',
+    ),
+    helpBody: t(
+      'Includes Node Health Check, Fence Agents Remediation, and Node Maintenance Operators from the virtualization bundle.',
+    ),
+    title: t('High availability'),
+  },
+  'host-network': {
+    description: t('Consistent host networking configuration across cluster nodes (NMState).'),
+    helpBody: t(
+      'OpenShift Container Platform uses nmstate to report on and configure the state of the node network.',
+    ),
+    title: t('Host network management'),
+  },
+  'load-balancing': {
+    advancedSettingsLabel: t('Load balancing settings'),
+    description: t(
+      'Optimizes VM placement and provides load balancer services for bare-metal clusters.',
+    ),
+    helpBody: t(
+      'Includes Kube Descheduler and MetalLB Operators installed with the Assisted Installer virtualization bundle.',
+    ),
+    title: t('Load balancing'),
+  },
+  'local-storage': {
+    description: t('Persistent storage using local volumes on cluster nodes.'),
+    helpBody: t(
+      'The Local Storage Operator allows provisioning persistent volumes from local disks. Often activated with OpenShift Virtualization.',
+    ),
+    title: t('Local storage'),
+  },
+  'multicluster-engine': {
+    description: t('Create, import, and manage multiple OpenShift clusters from this hub cluster.'),
+    helpBody: t(
+      'Multicluster engine is included when you select the Virtualization bundle in the Assisted Installer on console.redhat.com.',
+    ),
+    title: t('Multicluster engine'),
+  },
+  'node-feature-discovery': {
+    description: t(
+      'Detects hardware features on nodes for scheduling (Developer Preview in Assisted Installer).',
+    ),
+    helpBody: t(
+      'Node Feature Discovery Operator labels nodes with hardware capabilities. Bundled with virtualization on console.redhat.com.',
+    ),
+    title: t('Node feature discovery'),
+  },
+  numa: {
+    description: t('NUMA-aware scheduling to improve workload performance on NUMA systems.'),
+    helpBody: t(
+      'The NUMA Resources Operator configures topology-aware scheduling for virtualization workloads.',
+    ),
+    title: t('NUMA-aware scheduling'),
+  },
+  'sandboxed-containers': {
+    description: t('Run workloads in lightweight virtual machines using Kata Containers.'),
+    helpBody: t(
+      'OpenShift sandboxed containers Operator is selected with the Virtualization bundle in the Assisted Installer.',
+    ),
+    title: t('Sandboxed containers'),
+  },
+  'virtualization-dashboards': {
+    description: t(
+      'Metrics, logging, network flows, and virtualization dashboards for monitoring workloads.',
+    ),
+    helpBody: t(
+      'Groups Cluster Observability, Loki, OpenShift Logging, and Network Observability Operators as one virtualization dashboards feature.',
+    ),
+    title: t('Virtualization dashboards'),
+  },
+  'vm-migration': {
+    description: t('Migrate VMs from VMware, Red Hat Virtualization, or OpenStack.'),
+    helpBody: t(
+      'The Migration Toolkit for Virtualization Operator is included in the virtualization bundle on console.redhat.com.',
+    ),
+    title: t('Migration Toolkit for Virtualization'),
+  },
+});
 
-    return {
-      ...copy,
-      id,
-      operators: operatorsById[id],
-    };
-  });
+export const getPlatformCapabilityDefinitions = (t: TFunction): PlatformCapabilityDefinition[] => {
+  const copy = capabilityCopy(t);
+
+  return PLATFORM_CAPABILITY_IDS.map((id) => ({
+    ...copy[id],
+    id,
+    operators: operatorsById[id],
+  }));
+};

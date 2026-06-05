@@ -9,15 +9,16 @@ type CapabilityStatusLabelProps = {
   status: CapabilityInstallStatus;
 };
 
+/** Operator install state on the cluster (Operators column). */
 const CapabilityStatusLabel: FC<CapabilityStatusLabelProps> = ({ status }) => {
   const { t } = useKubevirtTranslation();
 
   const config: Record<
     CapabilityInstallStatus,
-    { color: 'blue' | 'green' | 'grey' | 'orange' | 'red'; text: string }
+    { color: 'blue' | 'green' | 'orange' | 'red'; text: string }
   > = {
-    degraded: { color: 'red', text: t('Needs attention') },
-    healthy: { color: 'green', text: t('Active') },
+    degraded: { color: 'red', text: t('Failed') },
+    healthy: { color: 'green', text: t('Installed') },
     installing: { color: 'blue', text: t('Installing') },
     missing: { color: 'orange', text: t('Not installed') },
   };

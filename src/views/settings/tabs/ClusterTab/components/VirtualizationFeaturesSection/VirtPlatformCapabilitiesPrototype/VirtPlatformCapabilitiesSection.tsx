@@ -2,13 +2,12 @@ import React, { FC } from 'react';
 
 import ExpandSectionWithCustomToggle from '@kubevirt-utils/components/ExpandSectionWithCustomToggle/ExpandSectionWithCustomToggle';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Flex, FlexItem, Label, Stack, StackItem } from '@patternfly/react-core';
+import { Flex, FlexItem, Tooltip } from '@patternfly/react-core';
+import { WarningTriangleIcon } from '@patternfly/react-icons';
 import useIsExpandedAndHighlighted from '@settings/ExpandSection/hooks/useIsExpandedAndHighlighted';
 import { CLUSTER_TAB_IDS } from '@settings/search/constants';
 
 import CapabilityInventory from './components/CapabilityInventory';
-import PlatformManagementMode from './components/PlatformManagementMode';
-import PlatformManagementModeSummary from './components/PlatformManagementModeSummary';
 import { VirtPlatformCapabilitiesAutopilotProvider } from './context/VirtPlatformCapabilitiesAutopilotContext';
 import { useCapabilityInventory } from './utils/useCapabilityInventory';
 
@@ -19,7 +18,11 @@ const VirtPlatformCapabilitiesSectionContent: FC = () => {
   const { isExpanded, setIsExpanded } = useIsExpandedAndHighlighted(
     CLUSTER_TAB_IDS.virtualizationFeatures,
   );
-  const { hasDegradedCapabilities, loaded } = useCapabilityInventory();
+  const { hasCapabilityErrors, loaded } = useCapabilityInventory();
+
+  const sectionErrorTooltip = t(
+    'One or more operators failed or autopilot could not apply managed assets. Expand the section for details.',
+  );
 
   return (
     <ExpandSectionWithCustomToggle
@@ -29,17 +32,16 @@ const VirtPlatformCapabilitiesSectionContent: FC = () => {
           className="virt-platform-capabilities-section__toggle-content"
           gap={{ default: 'gapMd' }}
         >
-          <FlexItem>{t('Platform capabilities')}</FlexItem>
-          {loaded && hasDegradedCapabilities && (
+          <FlexItem>{t('Virtualization features')}</FlexItem>
+          {loaded && hasCapabilityErrors && (
             <FlexItem>
-              <Label color="red" isCompact>
-                {t('Needs attention')}
-              </Label>
-            </FlexItem>
-          )}
-          {!isExpanded && (
-            <FlexItem>
-              <PlatformManagementModeSummary />
+              <Tooltip content={sectionErrorTooltip}>
+                <WarningTriangleIcon
+                  aria-label={sectionErrorTooltip}
+                  className="virt-platform-capabilities-section__error-icon"
+                  color="var(--pf-t--global--icon--color--status--warning--default)"
+                />
+              </Tooltip>
             </FlexItem>
           )}
         </Flex>
@@ -52,16 +54,7 @@ const VirtPlatformCapabilitiesSectionContent: FC = () => {
       searchItemId={CLUSTER_TAB_IDS.virtualizationFeatures}
       toggleClassname="ExpandSection"
     >
-      <Stack hasGutter>
-        {isExpanded && (
-          <StackItem className="virt-platform-management-mode-expanded">
-            <PlatformManagementMode />
-          </StackItem>
-        )}
-        <StackItem>
-          <CapabilityInventory />
-        </StackItem>
-      </Stack>
+      <CapabilityInventory />
     </ExpandSectionWithCustomToggle>
   );
 };

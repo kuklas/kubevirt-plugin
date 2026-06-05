@@ -10,15 +10,7 @@ import {
   PackageManifestKind,
   SubscriptionKind,
 } from '@overview/utils/types';
-import {
-  CLUSTER_OBSERVABILITY_OPERATOR_NAME,
-  DESCHEDULER_OPERATOR_NAME,
-  FENCE_AGENTS_OPERATOR_NAME,
-  NETOBSERV_OPERATOR_NAME,
-  NMSTATE_OPERATOR_NAME,
-  NODE_HEALTH_OPERATOR_NAME,
-  operatorPackageNames,
-} from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
+import { operatorPackageNames } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
 import {
   InstallState,
   OperatorsToInstall,
@@ -109,14 +101,13 @@ const defaultOperatorData: OperatorDetails = {
   operatorHubURL: undefined,
 };
 
-export const defaultVirtFeatureOperatorItemsMap = {
-  [CLUSTER_OBSERVABILITY_OPERATOR_NAME]: defaultOperatorData,
-  [DESCHEDULER_OPERATOR_NAME]: defaultOperatorData,
-  [FENCE_AGENTS_OPERATOR_NAME]: defaultOperatorData,
-  [NETOBSERV_OPERATOR_NAME]: defaultOperatorData,
-  [NMSTATE_OPERATOR_NAME]: defaultOperatorData,
-  [NODE_HEALTH_OPERATOR_NAME]: defaultOperatorData,
-};
+export const defaultVirtFeatureOperatorItemsMap = operatorPackageNames.reduce(
+  (acc, operatorName) => {
+    acc[operatorName] = defaultOperatorData;
+    return acc;
+  },
+  {} as OperatorDetailsMap,
+);
 
 export const getPackageUID = (pkg: PackageManifestKind) =>
   `${pkg.metadata.name}-${pkg.status.catalogSource}-${pkg.status.catalogSourceNamespace}`;

@@ -1,23 +1,24 @@
 import React, { FC } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Label } from '@patternfly/react-core';
+import { Label, Tooltip } from '@patternfly/react-core';
+import { LockIcon } from '@patternfly/react-icons';
 
-import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
-
-/** Shown in the section header when Platform capabilities is collapsed. */
+/** Shown in the section header when Virtualization features is collapsed. */
 const PlatformManagementModeSummary: FC = () => {
   const { t } = useKubevirtTranslation();
-  const { isGlobalAutopilotEnabled } = useVirtPlatformCapabilitiesAutopilot();
 
   return (
-    <Label
-      className="virt-platform-management-mode-summary"
-      color={isGlobalAutopilotEnabled ? 'green' : 'grey'}
-      isCompact
-    >
-      {isGlobalAutopilotEnabled ? t('Autopilot managed') : t('Manual configuration')}
-    </Label>
+    <Tooltip content={t('Autopilot is always on for this cluster')}>
+      <Label
+        className="virt-platform-management-mode-summary"
+        color="green"
+        icon={<LockIcon />}
+        isCompact
+      >
+        {t('Autopilot on')}
+      </Label>
+    </Tooltip>
   );
 };
 

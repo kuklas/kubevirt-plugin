@@ -12,6 +12,7 @@ import GeneralSettings from './components/GeneralSettings/GeneralSettings';
 import GuestManagementSection from './components/GuestManagmentSection/GuestManagementSection';
 import PersistentReservationSection from './components/PersistentReservationSection/PersistentReservationSection';
 import ResourceManagementSection from './components/ResourceManagementSection/ResourceManagementSection';
+import { VirtualizationFeaturesContextProvider } from './components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 import VirtualizationFeaturesList from './components/VirtualizationFeaturesSection/VirtualizationFeaturesList/VirtualizationFeaturesList';
 
 const ClusterTab: FC = () => {
@@ -22,11 +23,13 @@ const ClusterTab: FC = () => {
   const newBadge = isNewBadgeNeeded(installedCSV);
   return (
     <>
-      <Card variant="secondary">
-        <GeneralInformation {...CSVDetails} />
-      </Card>
-      <Divider className="settings-tab__section-divider" />
-      <VirtualizationFeaturesList />
+      <VirtualizationFeaturesContextProvider>
+        <Card variant="secondary">
+          <GeneralInformation {...CSVDetails} />
+        </Card>
+        <Divider className="settings-tab__section-divider" />
+        <VirtualizationFeaturesList />
+      </VirtualizationFeaturesContextProvider>
       <Divider className="settings-tab__section-divider" />
       <GeneralSettings
         hyperConvergeConfiguration={hyperConvergeConfiguration}

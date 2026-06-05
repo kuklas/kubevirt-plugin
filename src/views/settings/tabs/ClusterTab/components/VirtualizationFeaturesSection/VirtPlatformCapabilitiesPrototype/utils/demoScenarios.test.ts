@@ -1,36 +1,27 @@
 import { TFunction } from 'i18next';
 
+import { CapabilityId, PLATFORM_CAPABILITY_IDS } from './capabilityIds';
 import { DemoScenario, DemoScenarioId, getDemoScenarios } from './demoScenarios';
 import { getCapabilitySummaryText } from './getCapabilitySummaryText';
 import { resolveCapabilityAutopilotEnabled } from './resolveCapabilityAutopilotEnabled';
 import { resolveScenarioAutopilotById } from './resolveScenarioAutopilotById';
-import { CapabilityId, CapabilityInstallStatus, CapabilityInventoryItem } from './types';
+import { CapabilityInstallStatus, CapabilityInventoryItem } from './types';
 
 const t = ((key: string) => key) as TFunction;
 
-const CAPABILITY_IDS: CapabilityId[] = [
-  'observability',
-  'network-observability',
-  'host-network',
-  'high-availability',
-  'load-balancing',
-];
+const CAPABILITY_IDS: CapabilityId[] = [...PLATFORM_CAPABILITY_IDS];
+const CAPABILITY_TOTAL = CAPABILITY_IDS.length;
 
-type CardAutopilotUi = 'managed' | 'manual-off' | 'manual-on' | 'unavailable';
+type CardAutopilotUi = 'managed' | 'opted-out' | 'unavailable';
 
 const getCardAutopilotUi = (
   installStatus: CapabilityInstallStatus,
   autopilotEnabled: boolean,
-  isGlobalAutopilotEnabled: boolean,
-  canManageAutopilot: boolean,
 ): CardAutopilotUi => {
   if (installStatus === 'installing' || installStatus === 'degraded') {
     return 'unavailable';
   }
-  if (isGlobalAutopilotEnabled) {
-    return 'managed';
-  }
-  return autopilotEnabled ? 'manual-on' : 'manual-off';
+  return autopilotEnabled ? 'managed' : 'opted-out';
 };
 
 const buildInventoryItems = (
@@ -40,7 +31,12 @@ const buildInventoryItems = (
   CAPABILITY_IDS.map((id) => {
     const installStatus = scenario.statusByCapability[id];
     return {
-      autopilotEnabled: resolveCapabilityAutopilotEnabled(installStatus, autopilotById, id),
+      autopilotEnabled: resolveCapabilityAutopilotEnabled(
+        installStatus,
+        autopilotById,
+        id,
+        scenario.isGlobalAutopilotEnabled ?? true,
+      ),
       description: '',
       helpBody: '',
       id,
@@ -52,9 +48,7 @@ const buildInventoryItems = (
 
 type ScenarioExpectation = {
   cardUiById?: Partial<Record<CapabilityId, CardAutopilotUi>>;
-  collapsedBadge: 'Autopilot managed' | 'Manual configuration';
   degradedCount: number;
-  globalAutopilot: boolean;
   healthyCount: number;
   preferenceOnCount: number;
   summaryIncludes: string;
@@ -71,12 +65,9 @@ const getScenario = (id: DemoScenarioId): DemoScenario => {
 const assertScenario = (id: DemoScenarioId, expected: ScenarioExpectation) => {
   const scenario = getScenario(id);
   const autopilotById = resolveScenarioAutopilotById(scenario);
-  const isGlobalAutopilotEnabled = scenario.isGlobalAutopilotEnabled ?? false;
-  const canManageAutopilot = scenario.canManageAutopilot !== false;
   const items = buildInventoryItems(scenario, autopilotById);
-  const summary = getCapabilitySummaryText(items, isGlobalAutopilotEnabled, t);
+  const summary = getCapabilitySummaryText(items, t);
 
-  expect(isGlobalAutopilotEnabled).toBe(expected.globalAutopilot);
   expect(items.filter((item) => item.installStatus === 'healthy').length).toBe(
     expected.healthyCount,
   );
@@ -92,18 +83,8 @@ const assertScenario = (id: DemoScenarioId, expected: ScenarioExpectation) => {
     if (!item || !expectedCardUi) {
       return;
     }
-    expect(
-      getCardAutopilotUi(
-        item.installStatus,
-        item.autopilotEnabled,
-        isGlobalAutopilotEnabled,
-        canManageAutopilot,
-      ),
-    ).toBe(expectedCardUi);
+    expect(getCardAutopilotUi(item.installStatus, item.autopilotEnabled)).toBe(expectedCardUi);
   });
-
-  const collapsedBadge = isGlobalAutopilotEnabled ? 'Autopilot managed' : 'Manual configuration';
-  expect(collapsedBadge).toBe(expected.collapsedBadge);
 };
 
 describe('demoScenarios', () => {
@@ -111,137 +92,79 @@ describe('demoScenarios', () => {
     [
       'live',
       {
-        collapsedBadge: 'Manual configuration',
         degradedCount: 0,
-        globalAutopilot: false,
         healthyCount: 0,
-        preferenceOnCount: 0,
-        summaryIncludes: 'No capabilities are active yet',
+        preferenceOnCount: CAPABILITY_TOTAL,
+        summaryIncludes: 'managed by autopilot',
       },
     ],
     [
       'all-missing-autopilot-off',
       {
-        cardUiById: {
-          'high-availability': 'manual-off',
-          'host-network': 'manual-off',
-          'load-balancing': 'manual-off',
-          'network-observability': 'manual-off',
-          observability: 'manual-off',
-        },
-        collapsedBadge: 'Manual configuration',
         degradedCount: 0,
-        globalAutopilot: false,
         healthyCount: 0,
-        preferenceOnCount: 0,
-        summaryIncludes: 'No capabilities are active yet',
+        preferenceOnCount: CAPABILITY_TOTAL,
+        summaryIncludes: 'managed by autopilot',
       },
     ],
     [
       'all-healthy-autopilot-off',
       {
-        cardUiById: {
-          'high-availability': 'manual-on',
-          'host-network': 'manual-on',
-          'load-balancing': 'manual-on',
-          'network-observability': 'manual-on',
-          observability: 'manual-on',
-        },
-        collapsedBadge: 'Manual configuration',
+        cardUiById: { 'vm-migration': 'opted-out' },
         degradedCount: 0,
-        globalAutopilot: false,
-        healthyCount: 5,
-        preferenceOnCount: 5,
-        summaryIncludes: 'All {{total}} capabilities are active',
+        healthyCount: CAPABILITY_TOTAL,
+        preferenceOnCount: 0,
+        summaryIncludes: 'opted out',
       },
     ],
     [
       'partial-autopilot-off',
       {
         cardUiById: {
-          'high-availability': 'manual-off',
-          'host-network': 'manual-on',
-          'load-balancing': 'manual-off',
-          'network-observability': 'manual-on',
-          observability: 'manual-on',
+          'host-network': 'managed',
+          'local-storage': 'managed',
+          'sandboxed-containers': 'opted-out',
         },
-        collapsedBadge: 'Manual configuration',
         degradedCount: 0,
-        globalAutopilot: false,
-        healthyCount: 3,
-        preferenceOnCount: 3,
+        healthyCount: 7,
+        preferenceOnCount: 8,
         summaryIncludes: '{{active}} of {{total}} capabilities are active',
       },
     ],
     [
       'no-permissions-autopilot-off',
       {
-        cardUiById: {
-          'high-availability': 'manual-off',
-          'host-network': 'manual-on',
-          'load-balancing': 'manual-off',
-          'network-observability': 'manual-on',
-          observability: 'manual-on',
-        },
-        collapsedBadge: 'Manual configuration',
         degradedCount: 0,
-        globalAutopilot: false,
-        healthyCount: 3,
-        preferenceOnCount: 3,
+        healthyCount: 7,
+        preferenceOnCount: 8,
         summaryIncludes: '{{active}} of {{total}} capabilities are active',
       },
     ],
     [
       'all-healthy-autopilot-on',
       {
-        cardUiById: {
-          'high-availability': 'managed',
-          'host-network': 'managed',
-          'load-balancing': 'managed',
-          'network-observability': 'managed',
-          observability: 'managed',
-        },
-        collapsedBadge: 'Autopilot managed',
+        cardUiById: { 'vm-migration': 'managed' },
         degradedCount: 0,
-        globalAutopilot: true,
-        healthyCount: 5,
-        preferenceOnCount: 5,
+        healthyCount: CAPABILITY_TOTAL,
+        preferenceOnCount: CAPABILITY_TOTAL,
         summaryIncludes: 'All {{total}} capabilities are active',
       },
     ],
     [
       'partial-autopilot-on-no-permissions',
       {
-        cardUiById: {
-          'high-availability': 'managed',
-          'host-network': 'managed',
-          'load-balancing': 'managed',
-          'network-observability': 'managed',
-          observability: 'managed',
-        },
-        collapsedBadge: 'Autopilot managed',
         degradedCount: 0,
-        globalAutopilot: true,
-        healthyCount: 3,
-        preferenceOnCount: 5,
+        healthyCount: 7,
+        preferenceOnCount: CAPABILITY_TOTAL,
         summaryIncludes: '{{active}} of {{total}} capabilities are active',
       },
     ],
     [
       'no-permissions-autopilot-on',
       {
-        cardUiById: {
-          'high-availability': 'managed',
-          'host-network': 'managed',
-          'load-balancing': 'managed',
-          'network-observability': 'managed',
-          observability: 'managed',
-        },
-        collapsedBadge: 'Autopilot managed',
         degradedCount: 0,
-        globalAutopilot: true,
-        healthyCount: 5,
-        preferenceOnCount: 5,
+        healthyCount: CAPABILITY_TOTAL,
+        preferenceOnCount: CAPABILITY_TOTAL,
         summaryIncludes: 'All {{total}} capabilities are active',
       },
     ],
@@ -251,15 +174,12 @@ describe('demoScenarios', () => {
         cardUiById: {
           'high-availability': 'unavailable',
           'host-network': 'managed',
-          'load-balancing': 'managed',
-          'network-observability': 'unavailable',
-          observability: 'managed',
+          'virtualization-dashboards': 'unavailable',
+          'vm-migration': 'managed',
         },
-        collapsedBadge: 'Autopilot managed',
         degradedCount: 2,
-        globalAutopilot: true,
-        healthyCount: 2,
-        preferenceOnCount: 3,
+        healthyCount: 1,
+        preferenceOnCount: 9,
         summaryIncludes: '{{active}} of {{total}} capabilities are active',
       },
     ],
@@ -267,17 +187,13 @@ describe('demoScenarios', () => {
       'degraded-autopilot-off',
       {
         cardUiById: {
-          'high-availability': 'unavailable',
-          'host-network': 'manual-on',
-          'load-balancing': 'manual-off',
-          'network-observability': 'unavailable',
-          observability: 'manual-on',
+          'host-network': 'managed',
+          'virtualization-dashboards': 'unavailable',
+          'vm-migration': 'opted-out',
         },
-        collapsedBadge: 'Manual configuration',
         degradedCount: 2,
-        globalAutopilot: false,
-        healthyCount: 2,
-        preferenceOnCount: 2,
+        healthyCount: 1,
+        preferenceOnCount: 1,
         summaryIncludes: '{{active}} of {{total}} capabilities are active',
       },
     ],
@@ -285,17 +201,13 @@ describe('demoScenarios', () => {
       'installing',
       {
         cardUiById: {
-          'high-availability': 'managed',
           'host-network': 'managed',
-          'load-balancing': 'managed',
-          'network-observability': 'unavailable',
-          observability: 'unavailable',
+          'virtualization-dashboards': 'unavailable',
+          'vm-migration': 'unavailable',
         },
-        collapsedBadge: 'Autopilot managed',
         degradedCount: 0,
-        globalAutopilot: true,
         healthyCount: 1,
-        preferenceOnCount: 3,
+        preferenceOnCount: 9,
         summaryIncludes: '{{active}} of {{total}} capabilities are active',
       },
     ],
@@ -303,12 +215,14 @@ describe('demoScenarios', () => {
     assertScenario(id, expected);
   });
 
-  it('does not treat all manual card toggles as global autopilot on', () => {
+  it('keeps cluster autopilot on while allowing per-capability opt-out', () => {
     const scenario = getScenario('all-healthy-autopilot-off');
     const autopilotById = resolveScenarioAutopilotById(scenario);
 
-    expect(autopilotById.observability).toBe(true);
-    expect(scenario.isGlobalAutopilotEnabled).toBe(false);
-    expect(CAPABILITY_IDS.every((id) => autopilotById[id])).toBe(true);
+    expect(autopilotById['virtualization-dashboards']).toBe(false);
+    expect(scenario.isGlobalAutopilotEnabled).toBe(true);
+    expect(CAPABILITY_IDS.every((capabilityId) => autopilotById[capabilityId] === false)).toBe(
+      true,
+    );
   });
 });

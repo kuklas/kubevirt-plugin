@@ -98,6 +98,8 @@ done
 
 CONSOLE_IMAGE=${CONSOLE_IMAGE:-"quay.io/openshift/origin-console:4.22"}
 CONSOLE_PORT=${CONSOLE_PORT:-9000}
+# Use local image when present; avoids start failures when quay.io is unavailable.
+CONSOLE_PULL_POLICY=${CONSOLE_PULL_POLICY:-missing}
 
 echo "Starting local OpenShift console..."
 
@@ -137,16 +139,16 @@ done
 if command -v podman >/dev/null; then
     if [ "$(uname -s)" = "Linux" ]; then
         env_args="$env_args --env BRIDGE_PLUGINS=$running_podman_linux"
-        sh -c "podman run --pull=always --rm --network=host $env_args \"$CONSOLE_IMAGE\""
+        sh -c "podman run --pull=$CONSOLE_PULL_POLICY --rm --network=host $env_args \"$CONSOLE_IMAGE\""
     else
         env_args="$env_args --env BRIDGE_PLUGINS=$running_podman"
-        sh -c "podman run --platform=linux/x86_64 --pull=always --rm -p \"$CONSOLE_PORT\":9000 $env_args \"$CONSOLE_IMAGE\""
+        sh -c "podman run --platform=linux/x86_64 --pull=$CONSOLE_PULL_POLICY --rm -p \"$CONSOLE_PORT\":9000 $env_args \"$CONSOLE_IMAGE\""
     fi
 else
     env_args="$env_args --env BRIDGE_PLUGINS=$running_docker"
     if [ "$(uname)" = "Darwin" ]; then
-        sh -c "docker run --platform=linux/x86_64 --pull=always --rm -p \"$CONSOLE_PORT\":9000 $env_args \"$CONSOLE_IMAGE\""
+        sh -c "docker run --platform=linux/x86_64 --pull=$CONSOLE_PULL_POLICY --rm -p \"$CONSOLE_PORT\":9000 $env_args \"$CONSOLE_IMAGE\""
     else
-        sh -c "docker run --pull=always --rm -p \"$CONSOLE_PORT\":9000 $env_args \"$CONSOLE_IMAGE\""
+        sh -c "docker run --pull=$CONSOLE_PULL_POLICY --rm -p \"$CONSOLE_PORT\":9000 $env_args \"$CONSOLE_IMAGE\""
     fi
 fi

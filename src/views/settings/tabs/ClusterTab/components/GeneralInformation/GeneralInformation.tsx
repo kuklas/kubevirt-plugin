@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import React, { FC, useCallback } from 'react';
 
 import DescriptionItem from '@kubevirt-utils/components/DescriptionItem/DescriptionItem';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
@@ -7,13 +7,18 @@ import { SubscriptionKind } from '@overview/utils/types';
 import {
   Alert,
   AlertVariant,
+  Button,
   DescriptionList,
   Divider,
+  Label,
   Skeleton,
   Split,
   SplitItem,
 } from '@patternfly/react-core';
 import SettingsLink from '@settings/context/SettingsLink';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
+
+import { useCapabilityInstallCounts } from '../VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/useCapabilityInstallCounts';
 
 import SourceMissingStatus from './components/SourceMissingStatus';
 import SubscriptionStatus from './components/SubscriptionStatus';
@@ -40,6 +45,15 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
   version,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { operatorResourcesLoaded } = useVirtualizationFeaturesContext();
+
+  const capabilityInstallCounts = useCapabilityInstallCounts();
+
+  const onJumpToCapabilities = useCallback(() => {
+    document
+      .getElementById('virt-platform-capability-table')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
 
   const getUpdateStatusContent = () => {
     if (!loaded) return <Skeleton />;
@@ -83,6 +97,39 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
             }
             bodyContent={t('The channel to track and receive the updates from.')}
             descriptionHeader={t('Channel')}
+            isPopover
+          />
+        </DescriptionList>
+      </SplitItem>
+      <Divider orientation={{ default: 'vertical' }} />
+      <SplitItem>
+        <DescriptionList>
+          <DescriptionItem
+            bodyContent={t(
+              'Recommended capabilities are based on the Assisted Installer virtualization bundle.',
+            )}
+            descriptionData={
+              operatorResourcesLoaded ? (
+                <Button isInline onClick={onJumpToCapabilities} variant="link">
+                  <Label
+                    color={
+                      capabilityInstallCounts.healthy === capabilityInstallCounts.total
+                        ? 'green'
+                        : 'orange'
+                    }
+                    isCompact
+                  >
+                    {t('{{active}}/{{total}} active', {
+                      active: capabilityInstallCounts.healthy,
+                      total: capabilityInstallCounts.total,
+                    })}
+                  </Label>
+                </Button>
+              ) : (
+                <Skeleton />
+              )
+            }
+            descriptionHeader={t('Recommended capabilities')}
             isPopover
           />
         </DescriptionList>

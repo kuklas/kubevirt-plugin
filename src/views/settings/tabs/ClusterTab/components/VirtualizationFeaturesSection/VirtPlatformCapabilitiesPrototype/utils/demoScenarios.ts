@@ -1,6 +1,7 @@
 import { TFunction } from 'i18next';
 
-import { CapabilityId, CapabilityInstallStatus } from './types';
+import { CapabilityId, PLATFORM_CAPABILITY_IDS } from './capabilityIds';
+import { CapabilityInstallStatus } from './types';
 
 export type DemoScenarioId =
   | 'all-healthy-autopilot-off'
@@ -8,6 +9,7 @@ export type DemoScenarioId =
   | 'all-missing-autopilot-off'
   | 'degraded-autopilot-off'
   | 'degraded-autopilot-on'
+  | 'global-autopilot-off'
   | 'installing'
   | 'live'
   | 'loading'
@@ -30,13 +32,7 @@ export type DemoScenario = {
   statusByCapability: Record<CapabilityId, CapabilityInstallStatus>;
 };
 
-const allCapabilityIds: CapabilityId[] = [
-  'observability',
-  'network-observability',
-  'host-network',
-  'high-availability',
-  'load-balancing',
-];
+const allCapabilityIds: CapabilityId[] = [...PLATFORM_CAPABILITY_IDS];
 
 const allMissing = (): Record<CapabilityId, CapabilityInstallStatus> =>
   allCapabilityIds.reduce(
@@ -50,13 +46,19 @@ const allHealthy = (): Record<CapabilityId, CapabilityInstallStatus> =>
     {} as Record<CapabilityId, CapabilityInstallStatus>,
   );
 
-/** Three capabilities active, two not installed (for partial-install demos). */
-const threeHealthyTwoMissing = (): Record<CapabilityId, CapabilityInstallStatus> => ({
-  'high-availability': 'missing',
+/** Most bundle capabilities active; a few not installed (partial-install demos). */
+const mostlyHealthyPartialMissing = (): Record<CapabilityId, CapabilityInstallStatus> => ({
+  'backup-restore': 'missing',
+  'high-availability': 'healthy',
   'host-network': 'healthy',
-  'load-balancing': 'missing',
-  'network-observability': 'healthy',
-  observability: 'healthy',
+  'load-balancing': 'healthy',
+  'local-storage': 'healthy',
+  'multicluster-engine': 'healthy',
+  'node-feature-discovery': 'missing',
+  numa: 'healthy',
+  'sandboxed-containers': 'missing',
+  'virtualization-dashboards': 'missing',
+  'vm-migration': 'healthy',
 });
 
 const allAutopilotOn = (): Record<CapabilityId, boolean> =>
@@ -73,74 +75,100 @@ const allAutopilotOff = (): Record<CapabilityId, boolean> =>
 
 export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
   {
-    description: t('Uses real operator install state and autopilot preferences from your cluster.'),
+    autopilotById: allAutopilotOn(),
+    description: t(
+      'Uses real operator install state. Autopilot on by default; table shows managed capabilities and opt-out actions.',
+    ),
     id: 'live',
-    isGlobalAutopilotEnabled: false,
+    isGlobalAutopilotEnabled: true,
     label: t('Live cluster data'),
+    loaded: true,
+    statusByCapability: allMissing(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    description: t(
+      'Nothing installed yet — autopilot is on and will install capabilities when prerequisites are met.',
+    ),
+    id: 'all-missing-autopilot-off',
+    isGlobalAutopilotEnabled: true,
+    label: t('Nothing is installed'),
     loaded: true,
     statusByCapability: allMissing(),
   },
   {
     autopilotById: allAutopilotOff(),
     description: t(
-      'Nothing installed, autopilot off — install manually per card, or turn autopilot on to install all recommended capabilities.',
-    ),
-    id: 'all-missing-autopilot-off',
-    isGlobalAutopilotEnabled: false,
-    label: t('Nothing is installed (Autopilot off)'),
-    loaded: true,
-    statusByCapability: allMissing(),
-  },
-  {
-    autopilotById: allAutopilotOn(),
-    description: t(
-      'All capabilities active; platform autopilot off — everything was installed and configured manually.',
+      'All capabilities active but opted out via annotation — Management column shows Opted out; use Allow autopilot to re-enable.',
     ),
     id: 'all-healthy-autopilot-off',
-    isGlobalAutopilotEnabled: false,
-    label: t('Everything is installed manually (Autopilot off)'),
+    isGlobalAutopilotEnabled: true,
+    label: t('All active, all opted out'),
     loaded: true,
     statusByCapability: allHealthy(),
   },
   {
     autopilotById: {
-      'high-availability': false,
+      'backup-restore': false,
+      'high-availability': true,
       'host-network': true,
-      'load-balancing': false,
-      'network-observability': true,
-      observability: true,
+      'load-balancing': true,
+      'local-storage': true,
+      'multicluster-engine': true,
+      'node-feature-discovery': false,
+      numa: true,
+      'sandboxed-containers': false,
+      'virtualization-dashboards': true,
+      'vm-migration': true,
     },
     description: t(
-      'Three active, two missing, autopilot off — install the rest manually or turn on platform autopilot.',
+      'Most bundle capabilities active; some missing and some opted out — autopilot remains on for the cluster.',
     ),
     id: 'partial-autopilot-off',
-    isGlobalAutopilotEnabled: false,
-    label: t('Partially installed (Autopilot off)'),
+    isGlobalAutopilotEnabled: true,
+    label: t('Partially installed, some opted out'),
     loaded: true,
-    statusByCapability: threeHealthyTwoMissing(),
+    statusByCapability: mostlyHealthyPartialMissing(),
   },
   {
     autopilotById: {
-      'high-availability': false,
+      'backup-restore': false,
+      'high-availability': true,
       'host-network': true,
-      'load-balancing': false,
-      'network-observability': true,
-      observability: true,
+      'load-balancing': true,
+      'local-storage': true,
+      'multicluster-engine': true,
+      'node-feature-discovery': false,
+      numa: true,
+      'sandboxed-containers': false,
+      'virtualization-dashboards': true,
+      'vm-migration': true,
     },
     canManageAutopilot: false,
     description: t(
-      'Autopilot off and insufficient permissions — active capabilities show enabled manually but controls are disabled.',
+      'Autopilot on; insufficient permissions — opt-out actions disabled on active capabilities.',
     ),
     id: 'no-permissions-autopilot-off',
-    isGlobalAutopilotEnabled: false,
-    label: t('Autopilot off (No permissions)'),
+    isGlobalAutopilotEnabled: true,
+    label: t('No permissions (some opted out)'),
     loaded: true,
-    statusByCapability: threeHealthyTwoMissing(),
+    statusByCapability: mostlyHealthyPartialMissing(),
+  },
+  {
+    autopilotById: allAutopilotOff(),
+    description: t(
+      'Cluster autopilot off — use per-feature switches to enable autopilot for individual capabilities.',
+    ),
+    id: 'global-autopilot-off',
+    isGlobalAutopilotEnabled: false,
+    label: t('Global autopilot off'),
+    loaded: true,
+    statusByCapability: allHealthy(),
   },
   {
     autopilotById: allAutopilotOn(),
     description: t(
-      'All capabilities active, autopilot on — card toggles read-only; platform manages recommended capabilities.',
+      'All capabilities active, autopilot on — overview panel and table; use Opt out per row to simulate annotation opt-out.',
     ),
     id: 'all-healthy-autopilot-on',
     isGlobalAutopilotEnabled: true,
@@ -158,7 +186,7 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
     isGlobalAutopilotEnabled: true,
     label: t('Autopilot on, partially active'),
     loaded: true,
-    statusByCapability: threeHealthyTwoMissing(),
+    statusByCapability: mostlyHealthyPartialMissing(),
   },
   {
     autopilotById: allAutopilotOn(),
@@ -176,7 +204,7 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
     autopilotById: allAutopilotOff(),
     description: t('Resources still loading — skeleton placeholder.'),
     id: 'loading',
-    isGlobalAutopilotEnabled: false,
+    isGlobalAutopilotEnabled: true,
     label: t('Loading'),
     loaded: false,
     statusByCapability: allMissing(),
@@ -194,37 +222,41 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
       ...allMissing(),
       'high-availability': 'degraded',
       'host-network': 'healthy',
-      'network-observability': 'degraded',
-      observability: 'healthy',
+      'virtualization-dashboards': 'degraded',
     },
   },
   {
     autopilotById: {
+      'backup-restore': false,
       'high-availability': false,
       'host-network': true,
       'load-balancing': false,
-      'network-observability': false,
-      observability: true,
+      'local-storage': false,
+      'multicluster-engine': false,
+      'node-feature-discovery': false,
+      numa: false,
+      'sandboxed-containers': false,
+      'virtualization-dashboards': true,
+      'vm-migration': false,
     },
     description: t(
-      'Autopilot off with degraded operators — header shows Needs attention; remediate before installing more.',
+      'Degraded operators with some capabilities opted out — autopilot on; issues panel links to failing resources.',
     ),
     id: 'degraded-autopilot-off',
-    isGlobalAutopilotEnabled: false,
-    label: t('Autopilot off: Needs attention'),
+    isGlobalAutopilotEnabled: true,
+    label: t('Needs attention, some opted out'),
     loaded: true,
     statusByCapability: {
       ...allMissing(),
       'high-availability': 'degraded',
       'host-network': 'healthy',
-      'network-observability': 'degraded',
-      observability: 'healthy',
+      'virtualization-dashboards': 'degraded',
     },
   },
   {
     autopilotById: allAutopilotOn(),
     description: t(
-      'Bundle install in progress — installing cards show Autopilot unavailable; active cards managed by autopilot.',
+      'Bundle install in progress — installing capabilities show unavailable actions; active rows managed by autopilot.',
     ),
     id: 'installing',
     isGlobalAutopilotEnabled: true,
@@ -233,8 +265,8 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
     statusByCapability: {
       ...allMissing(),
       'host-network': 'healthy',
-      'network-observability': 'installing',
-      observability: 'installing',
+      'virtualization-dashboards': 'installing',
+      'vm-migration': 'installing',
     },
   },
 ];

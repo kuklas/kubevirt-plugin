@@ -43,17 +43,22 @@ export const useInstallPlatformBundle = () => {
   const demoInstallPermissionOverride = activeScenario.canManageAutopilot;
 
   const canInstallOperators = !isLiveScenario
-    ? (demoInstallPermissionOverride ?? true) && createOperatorsResourcesLoaded
+    ? demoInstallPermissionOverride ?? true
     : canPatchConsoleOperatorConfigLoaded &&
       canPatchConsoleOperatorConfig &&
       createOperatorsResourcesLoaded;
 
   const canInstallOperatorsLoaded = !isLiveScenario
-    ? createOperatorsResourcesLoaded
+    ? true
     : canPatchConsoleOperatorConfigLoaded && createOperatorsResourcesLoaded;
 
   const installBundle = useCallback(
     (toInstall: OperatorsToInstall) => {
+      if (!isLiveScenario) {
+        kubevirtConsole.log('Demo: install platform bundle', toInstall);
+        return;
+      }
+
       Object.entries(toInstall)?.forEach(([operatorName, installOperator]) => {
         if (!installOperator) {
           return;
@@ -79,6 +84,7 @@ export const useInstallPlatformBundle = () => {
       canPatchConsoleOperatorConfig,
       cluster,
       consoleOperatorConfig,
+      isLiveScenario,
       namespaceNames,
       operatorGroups,
       operatorItemsMap,

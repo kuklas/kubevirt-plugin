@@ -6,11 +6,23 @@ import { VirtFeatureOperatorItemsMap } from '../../utils/VirtualizationFeaturesC
 
 const operatorCatalogKeywords: Record<VirtualizationFeatureOperators, string> = {
   'cluster-kube-descheduler-operator': 'descheduler',
+  'cluster-logging': 'logging',
   'cluster-observability-operator': 'observability',
   'fence-agents-remediation': 'fence-agents',
   'kubernetes-nmstate-operator': 'nmstate',
+  'kubevirt-hyperconverged': 'kubevirt',
+  'local-storage-operator': 'local-storage',
+  'loki-operator': 'loki',
+  'metallb-operator': 'metallb',
+  'mtv-operator': 'migration-toolkit',
+  'multicluster-engine': 'multicluster-engine',
   'netobserv-operator': 'netobserv',
+  'node-feature-discovery': 'node-feature-discovery',
   'node-healthcheck-operator': 'node-health',
+  'node-maintenance-operator': 'node-maintenance',
+  'numaresources-operator': 'numa',
+  'oadp-operator': 'oadp',
+  'openshift-sandboxed-containers-operator': 'sandboxed-containers',
 };
 
 const getOperatorHubURL = (uid: string, namespace: string) =>

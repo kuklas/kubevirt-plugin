@@ -1,0 +1,131 @@
+import React, { FC, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
+
+import KebabToggle from '@kubevirt-utils/components/toggles/KebabToggle';
+import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { useActiveNamespace } from '@openshift-console/dynamic-plugin-sdk';
+import { Dropdown, DropdownItem, DropdownList, Tooltip } from '@patternfly/react-core';
+import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
+
+import { getOperatorSubscription } from '../utils/getCapabilityOperatorSubscriptions';
+import { getOperatorNavigationUrl } from '../utils/getOperatorNavigationUrl';
+import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
+import { useUninstallCapabilityOperators } from '../utils/useUninstallCapabilityOperators';
+
+type CapabilityOperatorExpandedActionsMenuProps = {
+  capability: CapabilityInventoryItem;
+  onRequestUninstall: (target: OperatorUninstallTarget) => void;
+  operatorLabel: string;
+  operatorName: VirtualizationFeatureOperators;
+  operatorStatus: CapabilityInventoryItem['installStatus'];
+};
+
+const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedActionsMenuProps> = ({
+  capability,
+  onRequestUninstall,
+  operatorLabel,
+  operatorName,
+  operatorStatus,
+}) => {
+  const { t } = useKubevirtTranslation();
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeNamespace] = useActiveNamespace();
+  const { operatorDetailsMap, operatorItemsMap, operatorResources } =
+    useVirtualizationFeaturesContext();
+  const { canUninstallOperators, canUninstallOperatorsLoaded } = useUninstallCapabilityOperators();
+
+  const viewUrl = useMemo(
+    () =>
+      getOperatorNavigationUrl(
+        operatorName,
+        operatorStatus,
+        operatorItemsMap,
+        operatorResources,
+        operatorDetailsMap,
+        activeNamespace,
+      ),
+    [
+      activeNamespace,
+      operatorDetailsMap,
+      operatorItemsMap,
+      operatorName,
+      operatorResources,
+      operatorStatus,
+    ],
+  );
+
+  const hasSubscription = Boolean(getOperatorSubscription(operatorName, operatorItemsMap));
+  const canShowUninstall =
+    (operatorStatus === 'healthy' || operatorStatus === 'degraded') && hasSubscription;
+  const isUninstallBlocked = operatorStatus === 'installing';
+
+  const uninstallItem = (() => {
+    if (!canShowUninstall) {
+      return null;
+    }
+
+    const disabledUninstallItem = (tooltip: string) => (
+      <Tooltip content={tooltip} key="uninstall">
+        <div>
+          <DropdownItem isAriaDisabled>{t('Uninstall operator')}</DropdownItem>
+        </div>
+      </Tooltip>
+    );
+
+    if (!canUninstallOperatorsLoaded) {
+      return disabledUninstallItem(t('Loading permissions'));
+    }
+
+    if (!canUninstallOperators) {
+      return disabledUninstallItem(t('Insufficient permissions'));
+    }
+
+    if (isUninstallBlocked) {
+      return disabledUninstallItem(
+        t('Wait for installation to finish before uninstalling the operator.'),
+      );
+    }
+
+    return (
+      <DropdownItem
+        onClick={() => {
+          setIsOpen(false);
+          onRequestUninstall({ capability, operatorLabel, operatorName });
+        }}
+        key="uninstall"
+      >
+        {t('Uninstall operator')}
+      </DropdownItem>
+    );
+  })();
+
+  return (
+    <Dropdown
+      toggle={KebabToggle({
+        'aria-label': t('Actions for {{operator}}', { operator: operatorLabel }),
+        isExpanded: isOpen,
+        onClick: () => setIsOpen((prev) => !prev),
+      })}
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      popperProps={{ position: 'right' }}
+    >
+      <DropdownList>
+        <DropdownItem
+          onClick={() => {
+            setIsOpen(false);
+            navigate(viewUrl);
+          }}
+          key="view"
+        >
+          {operatorStatus === 'missing' ? t('View in catalog') : t('View operator')}
+        </DropdownItem>
+        {uninstallItem}
+      </DropdownList>
+    </Dropdown>
+  );
+};
+
+export default CapabilityOperatorExpandedActionsMenu;

@@ -9,7 +9,7 @@ export const getCapabilityStatusExplanation = (
   switch (status) {
     case 'degraded':
       return t(
-        'An operator for this capability failed to install or is not healthy. Use Learn more to open the operator in Software Catalog and review its status.',
+        'An operator for this capability failed to install or is not healthy. Open the ClusterServiceVersion link below to inspect the failing resource.',
       );
     case 'installing':
       return t('Operators for this capability are being installed.');

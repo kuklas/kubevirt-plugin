@@ -17,8 +17,8 @@ const item = (
 describe('areMissingCapabilitiesAutopilotEnabled', () => {
   it('returns false when no missing capabilities', () => {
     expect(
-      areMissingCapabilitiesAutopilotEnabled([item('observability', 'healthy')], {
-        observability: true,
+      areMissingCapabilitiesAutopilotEnabled([item('virtualization-dashboards', 'healthy')], {
+        'virtualization-dashboards': true,
       } as never),
     ).toBe(false);
   });
@@ -26,8 +26,8 @@ describe('areMissingCapabilitiesAutopilotEnabled', () => {
   it('returns false when a missing capability has autopilot off', () => {
     expect(
       areMissingCapabilitiesAutopilotEnabled(
-        [item('observability', 'missing'), item('host-network', 'healthy')],
-        { 'host-network': true, observability: false } as never,
+        [item('virtualization-dashboards', 'missing'), item('host-network', 'healthy')],
+        { 'host-network': true, 'virtualization-dashboards': false } as never,
       ),
     ).toBe(false);
   });
@@ -35,8 +35,8 @@ describe('areMissingCapabilitiesAutopilotEnabled', () => {
   it('returns true when every missing capability has autopilot on', () => {
     expect(
       areMissingCapabilitiesAutopilotEnabled(
-        [item('observability', 'missing'), item('host-network', 'healthy')],
-        { 'host-network': false, 'network-observability': true, observability: true } as never,
+        [item('virtualization-dashboards', 'missing'), item('host-network', 'healthy')],
+        { 'host-network': false, 'virtualization-dashboards': true } as never,
       ),
     ).toBe(true);
   });

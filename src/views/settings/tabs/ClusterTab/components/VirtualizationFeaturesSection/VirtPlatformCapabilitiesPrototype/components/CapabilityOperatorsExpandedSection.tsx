@@ -1,0 +1,101 @@
+import React, { FC, useCallback, useMemo, useState } from 'react';
+
+import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { Table, TableVariant, Th, Thead, Tr } from '@patternfly/react-table';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
+
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import { getCapabilityOperatorRows } from '../utils/getCapabilityOperatorOverview';
+import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
+
+import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
+import CapabilityOperatorExpandableRow from './CapabilityOperatorExpandableRow';
+import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+
+type CapabilityOperatorsExpandedSectionProps = {
+  canManageAutopilot: boolean;
+  capability: CapabilityInventoryItem;
+  disabledAssets: Record<string, boolean>;
+  onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
+  onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
+  onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
+  onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
+};
+
+const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionProps> = ({
+  canManageAutopilot,
+  capability,
+  disabledAssets,
+  onRequestAssetOptOut,
+  onRequestOperatorOptOut,
+  onRequestOperatorUninstall,
+  onToggleAssetAutopilot,
+}) => {
+  const { t } = useKubevirtTranslation();
+  const { scenarioId } = useVirtCapabilityDemo();
+  const isLiveScenario = scenarioId === 'live';
+  const { operatorDetailsMap } = useVirtualizationFeaturesContext();
+  const { disabledOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
+  const disabledOperators = disabledOperatorsById?.[capability.id];
+  const [expandedOperatorIds, setExpandedOperatorIds] = useState<Set<string>>(() => new Set());
+
+  const operatorRows = useMemo(
+    () => getCapabilityOperatorRows(capability, operatorDetailsMap, isLiveScenario, t),
+    [capability, isLiveScenario, operatorDetailsMap, t],
+  );
+
+  const toggleOperatorExpanded = useCallback((operatorId: string) => {
+    setExpandedOperatorIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(operatorId)) {
+        next.delete(operatorId);
+      } else {
+        next.add(operatorId);
+      }
+      return next;
+    });
+  }, []);
+
+  if (operatorRows.length === 0) {
+    return null;
+  }
+
+  return (
+    <Table
+      aria-label={t('Operators for {{capability}}', { capability: capability.title })}
+      className="virt-platform-capability-operators-panel__table"
+      isExpandable
+      variant={TableVariant.compact}
+    >
+      <Thead>
+        <Tr>
+          <Th />
+          <Th>{t('Operator')}</Th>
+          <Th>{t('Status')}</Th>
+          <Th>{t('Autopilot')}</Th>
+          <Th screenReaderText={t('Actions')} />
+        </Tr>
+      </Thead>
+      {operatorRows.map((operatorRow, index) => (
+        <CapabilityOperatorExpandableRow
+          canManageAutopilot={canManageAutopilot}
+          capability={capability}
+          disabledAssets={disabledAssets}
+          disabledOperators={disabledOperators}
+          isExpanded={expandedOperatorIds.has(operatorRow.operatorName)}
+          key={operatorRow.operatorName}
+          onRequestAssetOptOut={onRequestAssetOptOut}
+          onRequestOperatorOptOut={onRequestOperatorOptOut}
+          onRequestOperatorUninstall={onRequestOperatorUninstall}
+          onToggleAssetAutopilot={onToggleAssetAutopilot}
+          onToggleExpand={() => toggleOperatorExpanded(operatorRow.operatorName)}
+          operatorRow={operatorRow}
+          rowIndex={index}
+        />
+      ))}
+    </Table>
+  );
+};
+
+export default CapabilityOperatorsExpandedSection;

@@ -1,6 +1,9 @@
 import { TFunction } from 'i18next';
 
-import { getCapabilitySummaryText } from './getCapabilitySummaryText';
+import {
+  getCapabilityInstallSummaryHint,
+  getCapabilitySummaryText,
+} from './getCapabilitySummaryText';
 import { CapabilityInventoryItem } from './types';
 
 const t = ((key: string, options?: Record<string, number>) => {
@@ -17,61 +20,92 @@ const createItem = (overrides: Partial<CapabilityInventoryItem> = {}): Capabilit
   autopilotEnabled: true,
   description: 'description',
   helpBody: 'help',
-  id: 'observability',
+  id: 'virtualization-dashboards',
   installStatus: 'missing',
   operators: ['cluster-observability-operator'],
-  title: 'Platform observability',
+  title: 'Virtualization dashboards',
   ...overrides,
+});
+
+describe('getCapabilityInstallSummaryHint', () => {
+  it('returns partial active count for the install toolbar', () => {
+    const items = [
+      createItem({ installStatus: 'healthy' }),
+      createItem({ id: 'host-network', installStatus: 'missing' }),
+    ];
+
+    expect(getCapabilityInstallSummaryHint(items, t)).toBe('1 of 2 active');
+  });
+
+  it('returns null when all features are active', () => {
+    const items = [
+      createItem({ installStatus: 'healthy' }),
+      createItem({ id: 'host-network', installStatus: 'healthy' }),
+    ];
+
+    expect(getCapabilityInstallSummaryHint(items, t)).toBeNull();
+  });
+
+  it('prompts to install when no features are active yet', () => {
+    const items = [
+      createItem({ installStatus: 'missing' }),
+      createItem({ installStatus: 'missing' }),
+    ];
+
+    expect(getCapabilityInstallSummaryHint(items, t)).toBe('No features active yet');
+  });
 });
 
 describe('getCapabilitySummaryText', () => {
   it('reports all active when every capability is healthy', () => {
-    const items = Array.from({ length: 5 }, (_, index) =>
-      createItem({ id: `cap-${index}` as CapabilityInventoryItem['id'], installStatus: 'healthy' }),
+    const items = Array.from({ length: 11 }, (_, index) =>
+      createItem({
+        id: `cap-${index}` as CapabilityInventoryItem['id'],
+        installStatus: 'healthy',
+      }),
     );
 
-    expect(getCapabilitySummaryText(items, false, t)).toBe('All 5 capabilities are active');
+    expect(getCapabilitySummaryText(items, t)).toBe('All 11 capabilities are active');
   });
 
   it('reports partial active when some capabilities are healthy', () => {
     const items = [
       createItem({ installStatus: 'healthy' }),
-      createItem({ id: 'network-observability', installStatus: 'healthy' }),
+      createItem({ id: 'vm-migration', installStatus: 'healthy' }),
       createItem({ id: 'host-network', installStatus: 'missing' }),
     ];
 
-    expect(getCapabilitySummaryText(items, false, t)).toBe('2 of 3 capabilities are active');
+    expect(getCapabilitySummaryText(items, t)).toBe('2 of 3 capabilities are active');
   });
 
-  it('uses manual wording when global autopilot is off', () => {
-    const items = [
-      createItem({ autopilotEnabled: true }),
-      createItem({ autopilotEnabled: true }),
-      createItem({ autopilotEnabled: false }),
-    ];
-
-    expect(getCapabilitySummaryText(items, false, t)).toBe(
-      '2 of 3 capabilities are enabled manually',
-    );
-  });
-
-  it('uses managed-by-autopilot wording when global autopilot is on', () => {
-    const items = Array.from({ length: 5 }, (_, index) =>
+  it('uses managed-by-autopilot wording when nothing is installed yet', () => {
+    const items = Array.from({ length: 11 }, (_, index) =>
       createItem({ id: `cap-${index}` as CapabilityInventoryItem['id'], installStatus: 'missing' }),
     );
 
-    expect(getCapabilitySummaryText(items, true, t)).toBe(
-      'All 5 capabilities are managed by autopilot',
-    );
-    expect(getCapabilitySummaryText(items, true, t)).not.toContain('enabled for autopilot');
+    expect(getCapabilitySummaryText(items, t)).toBe('All 11 capabilities are managed by autopilot');
   });
 
-  it('says none active when nothing is installed or configured', () => {
+  it('reports opted-out capabilities when all are healthy', () => {
+    const items = [
+      createItem({ autopilotEnabled: true, installStatus: 'healthy' }),
+      createItem({ autopilotEnabled: true, id: 'host-network', installStatus: 'healthy' }),
+      createItem({ autopilotEnabled: false, id: 'load-balancing', installStatus: 'healthy' }),
+    ];
+
+    expect(getCapabilitySummaryText(items, t)).toBe(
+      '3 of 3 capabilities are active; 1 opted out of autopilot',
+    );
+  });
+
+  it('reports opted out when nothing is installed', () => {
     const items = [
       createItem({ autopilotEnabled: false }),
       createItem({ autopilotEnabled: false }),
     ];
 
-    expect(getCapabilitySummaryText(items, false, t)).toBe('No capabilities are active yet');
+    expect(getCapabilitySummaryText(items, t)).toBe(
+      '0 of 2 capabilities are managed by autopilot; 2 opted out',
+    );
   });
 });
