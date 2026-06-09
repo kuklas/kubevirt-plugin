@@ -5,6 +5,11 @@
 
   &__subtabs {
     margin-bottom: 0;
+
+    .pf-v6-c-tabs__list {
+      flex-wrap: wrap;
+      row-gap: var(--pf-t--global--spacer--xs);
+    }
   }
 
   &__content {
@@ -14,4 +19,18 @@
 
 .settings-tab__content:has(.features-configuration-tab .virt-platform-capabilities-section) {
   max-width: none;
+}
+
+.features-configuration-tab__section-divider {
+  margin-block: var(--pf-t--global--spacer--md);
+}
+
+.features-configuration-tab__section-title {
+  margin-block-end: 0;
+}
+
+.features-configuration-tab__feature-enablement {
+  .preview-features-tab__features {
+    max-width: none;
+  }
 }

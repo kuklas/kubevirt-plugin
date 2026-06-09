@@ -1,14 +1,11 @@
 import React, { FC } from 'react';
 
 import SearchItem from '@kubevirt-utils/components/SearchItem/SearchItem';
-import SectionWithSwitch from '@kubevirt-utils/components/SectionWithSwitch/SectionWithSwitch';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { OLSPromptType } from '@lightspeed/utils/prompts';
-import { Content, ContentVariants, Title } from '@patternfly/react-core';
-import { useSettingsCluster } from '@settings/context/SettingsClusterContext';
+import { Title } from '@patternfly/react-core';
 import { PREVIEW_FEATURES_TAB_IDS } from '@settings/search/constants';
 
-import usePreviewFeaturesData from './hooks/usePreviewFeaturesData';
+import PreviewFeaturesList from './components/PreviewFeaturesList';
 import PreviewFeaturesPopover from './PreviewFeaturesPopover';
 
 import './PreviewFeatures.scss';
@@ -19,8 +16,6 @@ type PreviewFeaturesTabProps = {
 
 const PreviewFeaturesTab: FC<PreviewFeaturesTabProps> = ({ embedded = false }) => {
   const { t } = useKubevirtTranslation();
-  const cluster = useSettingsCluster();
-  const { features } = usePreviewFeaturesData(cluster);
 
   return (
     <div className="preview-features-tab">
@@ -40,36 +35,7 @@ const PreviewFeaturesTab: FC<PreviewFeaturesTabProps> = ({ embedded = false }) =
           <PreviewFeaturesPopover />
         </div>
       )}
-      {embedded && (
-        <div className="preview-features-tab__embedded-intro">
-          <PreviewFeaturesPopover />
-        </div>
-      )}
-      <Content component={ContentVariants.p}>
-        <div>
-          {t(
-            'Preview features are for testing purposes and should not be used in production environments.',
-          )}
-        </div>
-        <div>{t('Preview features apply to the entire cluster.')}</div>
-      </Content>
-      <div className="preview-features-tab__features">
-        {features.map((feature) => (
-          <SectionWithSwitch
-            dataTestID={feature.id}
-            externalLink={feature.externalLink}
-            helpTextIconContent={feature?.helpPopoverContent}
-            id={feature.searchItemId}
-            isDisabled={!feature.canEdit}
-            isLoading={feature.loading}
-            key={feature.id}
-            olsPromptType={OLSPromptType.PREVIEW_FEATURES}
-            switchIsOn={feature.featureEnabled}
-            title={<SearchItem id={feature.searchItemId}>{feature.label}</SearchItem>}
-            turnOnSwitch={feature.toggleFeature}
-          />
-        ))}
-      </div>
+      <PreviewFeaturesList showHelpIcon={embedded} />
     </div>
   );
 };

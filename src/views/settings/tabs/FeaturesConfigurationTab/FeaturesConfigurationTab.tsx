@@ -3,38 +3,41 @@ import React, { FC } from 'react';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Tab, Tabs, TabTitleText } from '@patternfly/react-core';
 import { VirtualizationFeaturesContextProvider } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
-import VirtPlatformCapabilitiesSection from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/VirtPlatformCapabilitiesSection';
-import PreviewFeaturesTab from '@settings/tabs/PreviewFeaturesTab/PreviewFeaturesTab';
 
+import FeaturesConfigurationFeatureEnablementContent from './components/FeaturesConfigurationFeatureEnablementContent';
+import FeaturesConfigurationRecommendedContent from './components/FeaturesConfigurationRecommendedContent';
 import { useFeaturesConfigurationSubtabs } from './hooks/useFeaturesConfigurationSubtabs';
 
 import './features-configuration-tab.scss';
 
 const FeaturesConfigurationTab: FC = () => {
   const { t } = useKubevirtTranslation();
-  const { activeSubtab, previewSubtabKey, recommendedSubtabKey, setSubtab } =
+  const { activeSubtab, featureEnablementSubtabKey, recommendedSubtabKey, setSubtab } =
     useFeaturesConfigurationSubtabs();
 
   return (
     <div className="features-configuration-tab" data-test="features-configuration">
       <Tabs activeKey={activeSubtab} className="features-configuration-tab__subtabs" role="region">
         <Tab
-          eventKey={previewSubtabKey}
-          onClick={() => setSubtab(previewSubtabKey)}
-          title={<TabTitleText>{t('Preview features')}</TabTitleText>}
-        />
-        <Tab
           eventKey={recommendedSubtabKey}
           onClick={() => setSubtab(recommendedSubtabKey)}
-          title={<TabTitleText>{t('Recommended virtualization features')}</TabTitleText>}
+          title={<TabTitleText>{t('Recommended features')}</TabTitleText>}
+        />
+        <Tab
+          data-test="features-configuration-feature-enablement-subtab"
+          eventKey={featureEnablementSubtabKey}
+          onClick={() => setSubtab(featureEnablementSubtabKey)}
+          title={<TabTitleText>{t('Feature enablement')}</TabTitleText>}
         />
       </Tabs>
       <div className="features-configuration-tab__content">
-        {activeSubtab === previewSubtabKey && <PreviewFeaturesTab embedded />}
         {activeSubtab === recommendedSubtabKey && (
           <VirtualizationFeaturesContextProvider>
-            <VirtPlatformCapabilitiesSection variant="standalone" />
+            <FeaturesConfigurationRecommendedContent />
           </VirtualizationFeaturesContextProvider>
+        )}
+        {activeSubtab === featureEnablementSubtabKey && (
+          <FeaturesConfigurationFeatureEnablementContent />
         )}
       </div>
     </div>

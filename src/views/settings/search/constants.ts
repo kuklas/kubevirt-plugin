@@ -33,6 +33,7 @@ export const PREVIEW_FEATURES_TAB_IDS = {
 };
 
 export const FEATURES_CONFIGURATION_TAB_IDS = {
+  featureEnablement: 'feature-enablement',
   recommendedVirtualizationFeatures: 'recommended-virtualization-features',
 };
 
@@ -53,11 +54,14 @@ export const SEARCH_ITEM_CHILDREN_TREE = {
     CLUSTER_TAB_IDS.templatesProject,
   ],
   [CLUSTER_TAB_IDS.virtualizationFeatures]: [CLUSTER_TAB_IDS.loadBalance],
-  [FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures]: [CLUSTER_TAB_IDS.loadBalance],
-  [PREVIEW_FEATURES_TAB_IDS.previewFeatures]: [
+  [FEATURES_CONFIGURATION_TAB_IDS.featureEnablement]: [
+    CLUSTER_TAB_IDS.advancedCDROMFeatures,
+    CLUSTER_TAB_IDS.persistentReservation,
+    PREVIEW_FEATURES_TAB_IDS.previewFeatures,
     PREVIEW_FEATURES_TAB_IDS.treeViewFolders,
     PREVIEW_FEATURES_TAB_IDS.passtUDNNetwork,
     PREVIEW_FEATURES_TAB_IDS.vmTemplates,
     PREVIEW_FEATURES_TAB_IDS.vsockGuestCommands,
   ],
+  [FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures]: [CLUSTER_TAB_IDS.loadBalance],
 };

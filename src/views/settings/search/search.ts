@@ -65,15 +65,15 @@ const getPreviewFeaturesTabIds: SearchItemGetter = () => [
 ];
 
 const getFeaturesConfigurationTabIds: SearchItemGetter = () => [
-  { id: PREVIEW_FEATURES_TAB_IDS.previewFeatures, title: t('Preview features') },
   {
     id: FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures,
     title: t('Recommended virtualization features'),
   },
+  { id: FEATURES_CONFIGURATION_TAB_IDS.featureEnablement, title: t('Feature enablement') },
   { id: CLUSTER_TAB_IDS.loadBalance, title: t('Load balance') },
-  ...getPreviewFeaturesTabIds().filter(
-    (item) => item.id !== PREVIEW_FEATURES_TAB_IDS.previewFeatures,
-  ),
+  { id: CLUSTER_TAB_IDS.advancedCDROMFeatures, title: t('Advanced CD-ROM features') },
+  { id: CLUSTER_TAB_IDS.persistentReservation, title: t('SCSI persistent reservation') },
+  ...getPreviewFeaturesTabIds(),
 ];
 
 export const getSettingsSearchItems = (
@@ -84,7 +84,9 @@ export const getSettingsSearchItems = (
         cluster: getClusterTabIds().filter(
           (item) =>
             item.id !== CLUSTER_TAB_IDS.virtualizationFeatures &&
-            item.id !== CLUSTER_TAB_IDS.loadBalance,
+            item.id !== CLUSTER_TAB_IDS.loadBalance &&
+            item.id !== CLUSTER_TAB_IDS.advancedCDROMFeatures &&
+            item.id !== CLUSTER_TAB_IDS.persistentReservation,
         ),
         'features-configuration': getFeaturesConfigurationTabIds(),
         user: getUserTabIds(),

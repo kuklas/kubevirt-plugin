@@ -15,11 +15,16 @@ import MemoryDensity from './MemoryDensity/MemoryDensity';
 import SSHConfiguration from './SSHConfiguration/SSHConfiguration';
 
 type GeneralSettingsProps = {
+  hideAdvancedCDROMFeatures?: boolean;
   hyperConvergeConfiguration: [hyperConvergeConfig: HyperConverged, loaded: boolean, error: any];
   newBadge?: boolean;
 };
 
-const GeneralSettings: FC<GeneralSettingsProps> = ({ hyperConvergeConfiguration, newBadge }) => {
+const GeneralSettings: FC<GeneralSettingsProps> = ({
+  hideAdvancedCDROMFeatures = false,
+  hyperConvergeConfiguration,
+  newBadge,
+}) => {
   const { t } = useKubevirtTranslation();
 
   return (
@@ -52,9 +57,11 @@ const GeneralSettings: FC<GeneralSettingsProps> = ({ hyperConvergeConfiguration,
         <StackItem isFilled>
           <HideYamlTab newBadge={newBadge} />
         </StackItem>
-        <StackItem isFilled>
-          <AdvancedCDROMFeatures newBadge={newBadge} />
-        </StackItem>
+        {!hideAdvancedCDROMFeatures && (
+          <StackItem isFilled>
+            <AdvancedCDROMFeatures newBadge={newBadge} />
+          </StackItem>
+        )}
       </Stack>
     </ExpandSection>
   );

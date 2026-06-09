@@ -24,7 +24,7 @@ export const useFeaturesConfigurationSubtabs = () => {
 
   return {
     activeSubtab,
-    previewSubtabKey: FEATURES_CONFIGURATION_SUBTAB_KEYS.PREVIEW,
+    featureEnablementSubtabKey: FEATURES_CONFIGURATION_SUBTAB_KEYS.FEATURE_ENABLEMENT,
     recommendedSubtabKey: FEATURES_CONFIGURATION_SUBTAB_KEYS.RECOMMENDED,
     setSubtab,
   };

@@ -41,6 +41,7 @@ const ClusterTab: FC = () => {
       </VirtualizationFeaturesContextProvider>
       <Divider className="settings-tab__section-divider" />
       <GeneralSettings
+        hideAdvancedCDROMFeatures={useFeaturesConfigurationTabLayout}
         hyperConvergeConfiguration={hyperConvergeConfiguration}
         newBadge={newBadge}
       />
@@ -54,8 +55,12 @@ const ClusterTab: FC = () => {
         hyperConvergeConfiguration={hyperConvergeConfiguration}
         newBadge={newBadge}
       />
-      <Divider className="settings-tab__section-divider" />
-      <PersistentReservationSection hyperConvergeConfiguration={hyperConvergeConfiguration} />
+      {!useFeaturesConfigurationTabLayout && (
+        <>
+          <Divider className="settings-tab__section-divider" />
+          <PersistentReservationSection hyperConvergeConfiguration={hyperConvergeConfiguration} />
+        </>
+      )}
       <ErrorAlert error={error} />
     </>
   );
