@@ -7,11 +7,23 @@ import { CapabilityInstallStatus } from '../utils/types';
 
 type CapabilityStatusLabelProps = {
   status: CapabilityInstallStatus;
+  usingAlternativeSolution?: boolean;
 };
 
 /** Operator install state on the cluster (Operators column). */
-const CapabilityStatusLabel: FC<CapabilityStatusLabelProps> = ({ status }) => {
+const CapabilityStatusLabel: FC<CapabilityStatusLabelProps> = ({
+  status,
+  usingAlternativeSolution = false,
+}) => {
   const { t } = useKubevirtTranslation();
+
+  if (usingAlternativeSolution && status === 'missing') {
+    return (
+      <Label color="grey" isCompact>
+        {t('Alternative solution')}
+      </Label>
+    );
+  }
 
   const config: Record<
     CapabilityInstallStatus,

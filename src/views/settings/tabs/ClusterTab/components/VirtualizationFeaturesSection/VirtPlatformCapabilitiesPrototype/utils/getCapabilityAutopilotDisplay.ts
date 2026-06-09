@@ -61,7 +61,7 @@ export const getCapabilityAutopilotDisplay = (
     return {
       color: 'red',
       expandedSummary: t(
-        'An operator failed or an autopilot asset could not be applied. Check managed assets and operator links below.',
+        'An operator failed or a configured object could not be applied. Check configured objects and operator links below.',
       ),
       health: 'failed',
       label: onLabel,
@@ -87,7 +87,7 @@ export const getCapabilityAutopilotDisplay = (
     return {
       color: 'blue',
       expandedSummary: t(
-        'Operators are still installing. Autopilot will apply managed assets when installation finishes.',
+        'Operators are still installing. Autopilot will apply configured objects when installation finishes.',
       ),
       health: 'waiting',
       label: onLabel,
@@ -100,7 +100,7 @@ export const getCapabilityAutopilotDisplay = (
     return {
       color: 'orange',
       expandedSummary: t(
-        'Some managed assets are waiting or opted out. Expand the row for details on each asset.',
+        'Some configured objects are waiting or opted out. Expand the row for details on each object.',
       ),
       health: 'needs-attention',
       label: onLabel,
@@ -111,7 +111,9 @@ export const getCapabilityAutopilotDisplay = (
 
   return {
     color: 'green',
-    expandedSummary: t('Autopilot is managing this capability. All managed assets are applied.'),
+    expandedSummary: t(
+      'Autopilot is managing this capability. All configured objects are applied.',
+    ),
     health: 'healthy',
     label: onLabel,
     mode: 'managed',

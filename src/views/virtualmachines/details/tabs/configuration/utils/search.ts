@@ -68,8 +68,9 @@ export const getSchedulingTabIds: SearchItemGetter = () => [
 ];
 
 export const getSSHTabIds: SearchItemGetter = () => [
-  { id: 'ssh', title: t('SSH') },
-  { id: 'ssh-access', title: t('SSH access') },
+  { id: 'ssh', title: t('SSH (Access)') },
+  { id: 'ssh-using-virtctl', title: t('SSH using virtctl') },
+  { id: 'run-commands-without-network', title: t('Run commands without network (VSOCK)') },
   { id: 'public-ssh-key', title: t('Public SSH key') },
 ];
 

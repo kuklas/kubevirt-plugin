@@ -7,7 +7,9 @@ import { WarningTriangleIcon } from '@patternfly/react-icons';
 import useIsExpandedAndHighlighted from '@settings/ExpandSection/hooks/useIsExpandedAndHighlighted';
 import { CLUSTER_TAB_IDS } from '@settings/search/constants';
 
+import CapabilityFeaturesInstallSummaryText from './components/CapabilityFeaturesInstallSummaryText';
 import CapabilityInventory from './components/CapabilityInventory';
+import { useVirtCapabilityDemo } from './context/VirtCapabilityDemoContext';
 import { VirtPlatformCapabilitiesAutopilotProvider } from './context/VirtPlatformCapabilitiesAutopilotContext';
 import { useCapabilityInventory } from './utils/useCapabilityInventory';
 
@@ -15,13 +17,15 @@ import './virt-platform-capabilities.scss';
 
 const VirtPlatformCapabilitiesSectionContent: FC = () => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
   const { isExpanded, setIsExpanded } = useIsExpandedAndHighlighted(
     CLUSTER_TAB_IDS.virtualizationFeatures,
   );
-  const { hasCapabilityErrors, loaded } = useCapabilityInventory();
+  const { counts, hasCapabilityErrors, loaded } = useCapabilityInventory();
+  const isCardLayout = layoutVariantId === 'capability-cards';
 
   const sectionErrorTooltip = t(
-    'One or more operators failed or autopilot could not apply managed assets. Expand the section for details.',
+    'One or more operators failed or autopilot could not apply configured objects. Expand the section for details.',
   );
 
   return (
@@ -33,7 +37,15 @@ const VirtPlatformCapabilitiesSectionContent: FC = () => {
           gap={{ default: 'gapMd' }}
         >
           <FlexItem>{t('Virtualization features')}</FlexItem>
-          {loaded && hasCapabilityErrors && (
+          {loaded && counts.total > 0 && (
+            <FlexItem>
+              <CapabilityFeaturesInstallSummaryText
+                installed={counts.healthy}
+                total={counts.total}
+              />
+            </FlexItem>
+          )}
+          {loaded && hasCapabilityErrors && !isCardLayout && (
             <FlexItem>
               <Tooltip content={sectionErrorTooltip}>
                 <WarningTriangleIcon

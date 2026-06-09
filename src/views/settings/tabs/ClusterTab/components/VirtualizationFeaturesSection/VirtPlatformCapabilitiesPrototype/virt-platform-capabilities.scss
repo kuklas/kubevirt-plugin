@@ -15,6 +15,151 @@
 
   width: 100%;
 
+  .virt-platform-capabilities-grid {
+    display: grid;
+    gap: var(--pf-t--global--spacer--lg);
+    grid-template-columns: 1fr;
+    width: 100%;
+
+    @media (min-width: 30rem) {
+      grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    }
+  }
+
+  .virt-platform-capabilities-card-layout {
+    &__part-intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pf-t--global--spacer--xs);
+      max-width: 48rem;
+    }
+  }
+
+  .virt-platform-capability-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 10rem;
+    width: 100%;
+
+    .pf-v6-c-card__footer {
+      margin-top: auto;
+      padding-block-start: var(--pf-t--global--spacer--sm);
+    }
+
+    &__title {
+      align-items: flex-start;
+      display: flex;
+      flex-direction: column;
+      gap: var(--pf-t--global--spacer--sm);
+    }
+
+    &__title-row {
+      width: 100%;
+    }
+
+    &__title-text {
+      font-size: var(--pf-t--global--font--size--heading--sm);
+      font-weight: var(--pf-t--global--font--weight--heading--heading);
+      hyphens: auto;
+      line-height: var(--pf-t--global--font--line-height--heading);
+    }
+
+    &__help {
+      flex-shrink: 0;
+    }
+
+    &__body {
+      flex-grow: 1;
+      font-size: var(--pf-t--global--font--size--body--sm);
+      line-height: var(--pf-t--global--font--line-height--body);
+    }
+
+    &__action-muted {
+      color: var(--pf-t--global--text--color--disabled);
+    }
+
+    &__section-divider {
+      margin-block: var(--pf-t--global--spacer--md);
+    }
+
+    &__section-label {
+      font-size: var(--pf-t--global--font--size--body--sm);
+      font-weight: var(--pf-t--global--font--weight--body--bold);
+      margin: 0;
+    }
+
+    &__enforcement {
+      &--attention {
+        background-color: var(--pf-t--global--background--color--secondary--default);
+        border-radius: var(--pf-t--global--border--radius--small);
+        padding: var(--pf-t--global--spacer--sm);
+      }
+    }
+
+    &__enforced-assets {
+      margin-block-start: var(--pf-t--global--spacer--sm);
+    }
+
+    &__enforced-assets-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pf-t--global--spacer--sm);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    &__enforced-assets-item {
+      border-block-start: var(--pf-t--global--border--width--regular) solid
+        var(--pf-t--global--border--color--default);
+      padding-block-start: var(--pf-t--global--spacer--sm);
+
+      &:first-child {
+        border-block-start: 0;
+        padding-block-start: 0;
+      }
+    }
+
+    &__enforced-assets-kind {
+      display: block;
+      font-size: var(--pf-t--global--font--size--body--sm);
+      font-weight: var(--pf-t--global--font--weight--body--bold);
+    }
+
+    &__enforced-assets-name {
+      color: var(--pf-t--global--text--color--subtle);
+      display: block;
+      font-size: var(--pf-t--global--font--size--body--sm);
+      word-break: break-word;
+    }
+
+    &__enforced-assets-object {
+      min-width: 0;
+    }
+
+    &__enforcement-help {
+      margin-inline-start: 0;
+    }
+
+    &__section-text {
+      color: var(--pf-t--global--text--color--subtle);
+      margin: 0;
+    }
+  }
+
+  .virt-platform-management-mode-expanded {
+    padding-block-end: var(--pf-t--global--spacer--sm);
+  }
+
+  .virt-platform-management-mode__helper {
+    color: var(--pf-t--global--text--color--subtle);
+    font-size: var(--pf-t--global--font--size--body--sm);
+    line-height: var(--pf-t--global--font--line-height--body);
+    margin: 0;
+    padding-inline-start: 0;
+  }
+
   &.expand-section-custom-toggle .expand-section-custom-toggle__expandable-section {
     width: 100%;
   }
@@ -24,6 +169,16 @@
   }
 
   .virt-platform-capability-table {
+    &__enforced-asset-kind {
+      font-size: var(--pf-t--global--font--size--body--sm);
+      font-weight: var(--pf-t--global--font--weight--body--bold);
+    }
+
+    &__enforced-asset-name {
+      color: var(--pf-t--global--text--color--subtle);
+      font-size: var(--pf-t--global--font--size--body--sm);
+      word-break: break-word;
+    }
     width: 100%;
 
     // Summary rows only (not nested expanded operator/asset tables)
@@ -78,13 +233,28 @@
       font-weight: var(--pf-t--global--font--weight--body--bold);
     }
 
+    &__management-summary {
+      font-size: var(--pf-t--global--font--size--body--sm);
+      font-weight: var(--pf-t--global--font--weight--body--default);
+    }
+
     // Keep switch rows aligned with label-only rows
     .pf-v6-c-switch {
       margin-block: 0;
     }
   }
 
+  .virt-platform-capability-feature-description {
+    color: var(--pf-t--global--text--color--subtle);
+    margin: 0;
+    max-width: 48rem;
+  }
+
   .virt-platform-capability-operators-panel {
+    &__operator-name {
+      font-weight: var(--pf-t--global--font--weight--body--bold);
+    }
+
     &__table {
       width: 100%;
 
@@ -106,6 +276,24 @@
       tbody td.virt-platform-capability-operator-assets-panel__asset-cell {
         padding-inline-start: var(--virt-platform-cascade-asset-indent);
       }
+    }
+  }
+
+  .virt-platform-capability-operator-settings-panel {
+    padding-block: var(--pf-t--global--spacer--sm);
+    padding-inline: 0 var(--pf-t--global--spacer--md);
+    padding-inline-start: var(--virt-platform-cascade-asset-indent);
+
+    &__divider {
+      margin-block-end: var(--pf-t--global--spacer--md);
+    }
+
+    &__title {
+      margin-block-end: var(--pf-t--global--spacer--sm);
+    }
+
+    &__content {
+      margin-block-start: var(--pf-t--global--spacer--sm);
     }
   }
 
@@ -192,14 +380,17 @@
     }
   }
 
-  .virt-platform-capability-card {
-    &__help-content {
-      max-width: 18rem;
-    }
+  .virt-platform-capability-card__help-content {
+    max-width: 18rem;
   }
 
   .virt-platform-capabilities-section__toggle-content {
     flex-wrap: wrap;
+  }
+
+  .virt-platform-capabilities-section__install-summary {
+    color: var(--pf-t--global--text--color--subtle);
+    font-weight: var(--pf-t--global--font--weight--body--default);
   }
 
   .virt-platform-capabilities-section__error-icon {

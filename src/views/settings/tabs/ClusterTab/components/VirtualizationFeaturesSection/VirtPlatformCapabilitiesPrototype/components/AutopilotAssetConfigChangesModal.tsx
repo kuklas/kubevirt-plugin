@@ -23,7 +23,10 @@ export type AssetConfigViewTarget = {
   operatorAutopilotEnabled: boolean;
 };
 
+type AssetConfigCopyVariant = 'autopilot' | 'enforcement';
+
 type AutopilotAssetConfigChangesModalProps = {
+  copyVariant?: AssetConfigCopyVariant;
   disabledAssets: Record<string, boolean>;
   isOpen: boolean;
   onClose: () => void;
@@ -31,6 +34,7 @@ type AutopilotAssetConfigChangesModalProps = {
 };
 
 const AutopilotAssetConfigChangesModal: FC<AutopilotAssetConfigChangesModalProps> = ({
+  copyVariant = 'autopilot',
   disabledAssets,
   isOpen,
   onClose,
@@ -54,6 +58,18 @@ const AutopilotAssetConfigChangesModal: FC<AutopilotAssetConfigChangesModalProps
     return null;
   }
 
+  const isEnforcementCopy = copyVariant === 'enforcement';
+  const modalTitle = isEnforcementCopy
+    ? t('Managed configuration for {{asset}}', { asset: target.asset.asset })
+    : t('Autopilot-managed configuration for {{asset}}', { asset: target.asset.asset });
+  const modalDescription = isEnforcementCopy
+    ? t(
+        'Compare what is on the cluster today with the configuration OpenShift Virtualization maintains and applies for this object.',
+      )
+    : t(
+        'Compare what is on the cluster today with the configuration Autopilot manages for this asset.',
+      );
+
   return (
     <Modal
       className="virt-platform-autopilot-asset-config-modal"
@@ -61,12 +77,7 @@ const AutopilotAssetConfigChangesModal: FC<AutopilotAssetConfigChangesModalProps
       onClose={onClose}
       variant={ModalVariant.large}
     >
-      <ModalHeader
-        description={t(
-          'Compare what is on the cluster today with the configuration Autopilot manages for this asset.',
-        )}
-        title={t('Autopilot-managed configuration for {{asset}}', { asset: target.asset.asset })}
-      />
+      <ModalHeader description={modalDescription} title={modalTitle} />
       <ModalBody className="virt-platform-autopilot-asset-config-modal__body">
         {isOpen && (
           <Stack hasGutter>

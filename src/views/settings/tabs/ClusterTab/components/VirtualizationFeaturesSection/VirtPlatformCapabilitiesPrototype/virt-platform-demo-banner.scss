@@ -5,7 +5,7 @@
   display: flex;
   flex-shrink: 0;
   margin-inline: var(--pf-t--global--spacer--md);
-  max-width: min(40rem, 50vw);
+  max-width: min(52rem, 60vw);
   z-index: var(--pf-t--global--z-index--2xl, 600);
 }
 
@@ -56,8 +56,9 @@
       white-space: nowrap;
     }
 
+    .virt-platform-demo-banner__layout-toggle,
     .virt-platform-demo-banner__scenario-toggle {
-      max-width: 14rem;
+      max-width: 12rem;
 
       .pf-v6-c-menu-toggle__text {
         color: #fff;

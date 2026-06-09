@@ -18,8 +18,16 @@ import {
   getDemoScenarioById,
   getDemoScenarios,
 } from '../utils/demoScenarios';
+import {
+  DEFAULT_INVENTORY_LAYOUT_VARIANT_ID,
+  getInventoryLayoutVariantById,
+  getInventoryLayoutVariants,
+  InventoryLayoutVariant,
+  InventoryLayoutVariantId,
+} from '../utils/inventoryLayoutVariants';
 
 const DEMO_SCENARIO_STORAGE_KEY = 'virt-platform-capabilities-demo-scenario';
+const INVENTORY_LAYOUT_STORAGE_KEY = 'virt-platform-capabilities-inventory-layout';
 
 const readStoredScenarioId = (validIds: DemoScenarioId[]): DemoScenarioId => {
   const stored = localStorage.getItem(DEMO_SCENARIO_STORAGE_KEY) as DemoScenarioId | null;
@@ -29,10 +37,26 @@ const readStoredScenarioId = (validIds: DemoScenarioId[]): DemoScenarioId => {
   return DEFAULT_DEMO_SCENARIO_ID;
 };
 
+const readStoredLayoutVariantId = (
+  validIds: InventoryLayoutVariantId[],
+): InventoryLayoutVariantId => {
+  const stored = localStorage.getItem(
+    INVENTORY_LAYOUT_STORAGE_KEY,
+  ) as InventoryLayoutVariantId | null;
+  if (stored && validIds.includes(stored)) {
+    return stored;
+  }
+  return DEFAULT_INVENTORY_LAYOUT_VARIANT_ID;
+};
+
 type VirtCapabilityDemoContextValue = {
+  activeLayoutVariant: InventoryLayoutVariant;
   activeScenario: DemoScenario;
+  layoutVariantId: InventoryLayoutVariantId;
+  layoutVariants: InventoryLayoutVariant[];
   scenarioId: DemoScenarioId;
   scenarios: DemoScenario[];
+  setLayoutVariantId: (id: InventoryLayoutVariantId) => void;
   setScenarioId: (id: DemoScenarioId) => void;
 };
 
@@ -45,21 +69,38 @@ type VirtCapabilityDemoProviderProps = {
 export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = ({ children }) => {
   const { t } = useKubevirtTranslation();
   const scenarios = useMemo(() => getDemoScenarios(t), [t]);
+  const layoutVariants = useMemo(() => getInventoryLayoutVariants(t), [t]);
   const validScenarioIds = useMemo(() => scenarios.map((scenario) => scenario.id), [scenarios]);
+  const validLayoutVariantIds = useMemo(
+    () => layoutVariants.map((variant) => variant.id),
+    [layoutVariants],
+  );
 
   const [scenarioId, setScenarioIdState] = useState<DemoScenarioId>(() =>
     readStoredScenarioId(validScenarioIds),
+  );
+  const [layoutVariantId, setLayoutVariantIdState] = useState<InventoryLayoutVariantId>(() =>
+    readStoredLayoutVariantId(validLayoutVariantIds),
   );
 
   const resolvedScenarioId = validScenarioIds.includes(scenarioId)
     ? scenarioId
     : DEFAULT_DEMO_SCENARIO_ID;
+  const resolvedLayoutVariantId = validLayoutVariantIds.includes(layoutVariantId)
+    ? layoutVariantId
+    : DEFAULT_INVENTORY_LAYOUT_VARIANT_ID;
 
   useEffect(() => {
     if (resolvedScenarioId !== scenarioId) {
       setScenarioIdState(resolvedScenarioId);
     }
   }, [resolvedScenarioId, scenarioId]);
+
+  useEffect(() => {
+    if (resolvedLayoutVariantId !== layoutVariantId) {
+      setLayoutVariantIdState(resolvedLayoutVariantId);
+    }
+  }, [layoutVariantId, resolvedLayoutVariantId]);
 
   const setScenarioId = useCallback(
     (id: DemoScenarioId) => {
@@ -72,19 +113,48 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
     [validScenarioIds],
   );
 
+  const setLayoutVariantId = useCallback(
+    (id: InventoryLayoutVariantId) => {
+      if (!validLayoutVariantIds.includes(id)) {
+        return;
+      }
+      localStorage.setItem(INVENTORY_LAYOUT_STORAGE_KEY, id);
+      setLayoutVariantIdState(id);
+    },
+    [validLayoutVariantIds],
+  );
+
   const activeScenario = useMemo(
     () => getDemoScenarioById(scenarios, resolvedScenarioId),
     [resolvedScenarioId, scenarios],
   );
 
+  const activeLayoutVariant = useMemo(
+    () => getInventoryLayoutVariantById(layoutVariants, resolvedLayoutVariantId),
+    [layoutVariants, resolvedLayoutVariantId],
+  );
+
   const value = useMemo(
     () => ({
+      activeLayoutVariant,
       activeScenario,
+      layoutVariantId: resolvedLayoutVariantId,
+      layoutVariants,
       scenarioId: resolvedScenarioId,
       scenarios,
+      setLayoutVariantId,
       setScenarioId,
     }),
-    [activeScenario, resolvedScenarioId, scenarios, setScenarioId],
+    [
+      activeLayoutVariant,
+      activeScenario,
+      layoutVariants,
+      resolvedLayoutVariantId,
+      resolvedScenarioId,
+      scenarios,
+      setLayoutVariantId,
+      setScenarioId,
+    ],
   );
 
   return (

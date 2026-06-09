@@ -14,6 +14,8 @@ import {
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { DemoScenarioId } from '../utils/demoScenarios';
 
+import InventoryLayoutSwitcher from './InventoryLayoutSwitcher';
+
 import '../virt-platform-demo-banner.scss';
 
 type ScenarioDemoBannerProps = {
@@ -23,7 +25,8 @@ type ScenarioDemoBannerProps = {
 
 const ScenarioDemoBanner: FC<ScenarioDemoBannerProps> = ({ isCompact = false }) => {
   const { t } = useKubevirtTranslation();
-  const { activeScenario, scenarioId, scenarios, setScenarioId } = useVirtCapabilityDemo();
+  const { activeLayoutVariant, activeScenario, scenarioId, scenarios, setScenarioId } =
+    useVirtCapabilityDemo();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const onSelectScenario = (id: DemoScenarioId) => {
@@ -48,6 +51,9 @@ const ScenarioDemoBanner: FC<ScenarioDemoBannerProps> = ({ isCompact = false }) 
           <Label color="purple" isCompact>
             {t('Internal demo')}
           </Label>
+        </FlexItem>
+        <FlexItem>
+          <InventoryLayoutSwitcher isCompact={isCompact} />
         </FlexItem>
         <FlexItem>
           <Dropdown
@@ -84,7 +90,12 @@ const ScenarioDemoBanner: FC<ScenarioDemoBannerProps> = ({ isCompact = false }) 
           </Dropdown>
         </FlexItem>
         <FlexItem className="virt-platform-demo-banner__description">
-          <span id="virt-platform-demo-scenario-description">{activeScenario.description}</span>
+          <span id="virt-platform-layout-description">{activeLayoutVariant.description}</span>
+          {!isCompact && (
+            <span className="virt-platform-demo-banner__scenario-description">
+              {activeScenario.description}
+            </span>
+          )}
         </FlexItem>
       </Flex>
     </div>

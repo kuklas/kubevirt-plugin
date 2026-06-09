@@ -3,30 +3,43 @@ import React, { FC, useCallback, useState } from 'react';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Table, TableVariant, Th, Thead, Tr } from '@patternfly/react-table';
 
+import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
 import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
+import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
+import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityInventoryTableRow from './CapabilityInventoryTableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 
 type CapabilityInventoryTableProps = {
   canManageAutopilot: boolean;
+  copyVariant?: InventoryTableCopyVariant;
   items: CapabilityInventoryItem[];
   onAllowAutopilot: (id: CapabilityId) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
+  onRequestManualControl?: (capability: CapabilityInventoryItem) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
   onRequestOptOut: (capability: CapabilityInventoryItem) => void;
+  onRequestUninstallAll: (capability: CapabilityInventoryItem) => void;
+  onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
+  onResumeEnforcement?: (id: CapabilityId) => void;
 };
 
 const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
   canManageAutopilot,
+  copyVariant = 'autopilot',
   items,
   onAllowAutopilot,
   onRequestAssetOptOut,
+  onRequestManualControl,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
   onRequestOptOut,
+  onRequestUninstallAll,
+  onRequestViewConfiguration,
+  onResumeEnforcement,
 }) => {
   const { t } = useKubevirtTranslation();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
@@ -55,8 +68,10 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
         <Tr>
           <Th />
           <Th>{t('Features')}</Th>
-          <Th>{t('Operators')}</Th>
-          <Th>{t('Autopilot')}</Th>
+          <Th>{t('Installed')}</Th>
+          <Th>
+            <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
+          </Th>
           <Th screenReaderText={t('Actions')} />
         </Tr>
       </Thead>
@@ -64,13 +79,18 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
         <CapabilityInventoryTableRow
           canManageAutopilot={canManageAutopilot}
           capability={capability}
+          copyVariant={copyVariant}
           isExpanded={expandedIds.has(capability.id)}
           key={capability.id}
           onAllowAutopilot={onAllowAutopilot}
           onRequestAssetOptOut={onRequestAssetOptOut}
+          onRequestManualControl={onRequestManualControl}
           onRequestOperatorOptOut={onRequestOperatorOptOut}
           onRequestOperatorUninstall={onRequestOperatorUninstall}
           onRequestOptOut={onRequestOptOut}
+          onRequestUninstallAll={onRequestUninstallAll}
+          onRequestViewConfiguration={onRequestViewConfiguration}
+          onResumeEnforcement={onResumeEnforcement}
           onToggleExpand={() => toggleExpanded(capability.id)}
           rowIndex={index}
         />

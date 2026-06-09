@@ -39,6 +39,31 @@ describe('getCapabilityOperatorOverview', () => {
     expect(overview.totalCount).toBe(3);
   });
 
+  it('treats alternative solution operators as satisfied', () => {
+    const capability = baseCapability({
+      id: 'high-availability',
+      operators: ['node-healthcheck-operator', 'fence-agents-remediation'],
+    });
+    const overview = getCapabilityOperatorOverview(
+      capability,
+      {
+        'fence-agents-remediation': { installState: 'notInstalled' },
+        'node-healthcheck-operator': { installState: 'notInstalled' },
+      } as never,
+      true,
+      {
+        'high-availability': {
+          'fence-agents-remediation': true,
+        },
+      },
+    );
+
+    expect(overview.status).toBe('missing');
+    expect(overview.alternativeCount).toBe(1);
+    expect(overview.missingCount).toBe(1);
+    expect(getCapabilityOperatorOverviewCompactLabel(overview, t)).toBe('(1/2) Not installed');
+  });
+
   it('aggregates live operator states', () => {
     const overview = getCapabilityOperatorOverview(
       baseCapability({}),

@@ -7,17 +7,19 @@ import SettingsLink from '@settings/context/SettingsLink';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
 import { getCapabilityNavigationUrl } from '../utils/getCapabilityNavigationUrl';
 import {
   getCapabilityOperatorOverview,
-  getCapabilityOperatorOverviewCompactLabel,
   getCapabilityOperatorOverviewSummary,
   getMissingOperatorsForCapability,
 } from '../utils/getCapabilityOperatorOverview';
+import { getCapabilityInstallLabelDisplay } from '../utils/getInstallStatusLabelDisplay';
 import { CapabilityInventoryItem } from '../utils/types';
 import { useInstallPlatformBundle } from '../utils/useInstallPlatformBundle';
 
+import CapabilityInstallStatusLabel from './CapabilityInstallStatusLabel';
 import InsufficientPermissionsTooltip from './InsufficientPermissionsTooltip';
 
 type CapabilityOperatorCellProps = {
@@ -29,18 +31,25 @@ const CapabilityOperatorCell: FC<CapabilityOperatorCellProps> = ({ capability })
   const [activeNamespace] = useActiveNamespace();
   const { scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
+  const { alternativeOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
   const { operatorDetailsMap, operatorItemsMap, operatorResources } =
     useVirtualizationFeaturesContext();
   const { canInstallOperators, canInstallOperatorsLoaded, installBundle } =
     useInstallPlatformBundle();
 
   const operatorOverview = useMemo(
-    () => getCapabilityOperatorOverview(capability, operatorDetailsMap, isLiveScenario),
-    [capability, isLiveScenario, operatorDetailsMap],
+    () =>
+      getCapabilityOperatorOverview(
+        capability,
+        operatorDetailsMap,
+        isLiveScenario,
+        alternativeOperatorsById,
+      ),
+    [alternativeOperatorsById, capability, isLiveScenario, operatorDetailsMap],
   );
 
-  const compactLabel = useMemo(
-    () => getCapabilityOperatorOverviewCompactLabel(operatorOverview, t),
+  const installLabelDisplay = useMemo(
+    () => getCapabilityInstallLabelDisplay(operatorOverview, t),
     [operatorOverview, t],
   );
 
@@ -50,8 +59,14 @@ const CapabilityOperatorCell: FC<CapabilityOperatorCellProps> = ({ capability })
   );
 
   const missingOperators = useMemo(
-    () => getMissingOperatorsForCapability(capability, operatorDetailsMap, isLiveScenario),
-    [capability, isLiveScenario, operatorDetailsMap],
+    () =>
+      getMissingOperatorsForCapability(
+        capability,
+        operatorDetailsMap,
+        isLiveScenario,
+        alternativeOperatorsById,
+      ),
+    [alternativeOperatorsById, capability, isLiveScenario, operatorDetailsMap],
   );
 
   const handleInstallAllMissing = useCallback(() => {
@@ -117,7 +132,9 @@ const CapabilityOperatorCell: FC<CapabilityOperatorCellProps> = ({ capability })
     >
       <FlexItem>
         <Tooltip content={overviewSummary}>
-          <span className="virt-platform-capability-table__operators-summary">{compactLabel}</span>
+          <span>
+            <CapabilityInstallStatusLabel display={installLabelDisplay} />
+          </span>
         </Tooltip>
       </FlexItem>
       {installAllMissingAction && <FlexItem>{installAllMissingAction}</FlexItem>}

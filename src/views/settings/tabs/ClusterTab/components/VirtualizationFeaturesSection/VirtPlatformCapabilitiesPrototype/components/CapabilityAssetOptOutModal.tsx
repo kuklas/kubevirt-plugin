@@ -29,7 +29,10 @@ export type AssetAutopilotOptOutTarget = {
   capability: CapabilityInventoryItem;
 };
 
+type CapabilityAssetOptOutCopyVariant = 'autopilot' | 'enforcement';
+
 type CapabilityAssetOptOutModalProps = {
+  copyVariant?: CapabilityAssetOptOutCopyVariant;
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -37,6 +40,7 @@ type CapabilityAssetOptOutModalProps = {
 };
 
 const CapabilityAssetOptOutModal: FC<CapabilityAssetOptOutModalProps> = ({
+  copyVariant = 'autopilot',
   isOpen,
   onClose,
   onConfirm,
@@ -58,16 +62,23 @@ const CapabilityAssetOptOutModal: FC<CapabilityAssetOptOutModalProps> = ({
     return null;
   }
 
+  const isEnforcementCopy = copyVariant === 'enforcement';
+  const modalTitle = isEnforcementCopy
+    ? t('Stop managing {{asset}}?', { asset: target.asset.asset })
+    : t('Opt out of autopilot for {{asset}}?', { asset: target.asset.asset });
+  const modalLead = isEnforcementCopy
+    ? t(
+        'OpenShift Virtualization will stop maintaining and applying recommended configuration for this object.',
+      )
+    : t('Are you sure you want to opt out? Autopilot stops managing this asset.');
+  const confirmLabel = isEnforcementCopy ? t('Stop managing') : t('Opt out of autopilot');
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} variant={ModalVariant.small}>
-      <ModalHeader
-        title={t('Opt out of autopilot for {{asset}}?', { asset: target.asset.asset })}
-      />
+      <ModalHeader title={modalTitle} />
       <ModalBody>
         <Stack hasGutter>
-          <StackItem>
-            {t('Are you sure you want to opt out? Autopilot stops managing this asset.')}
-          </StackItem>
+          <StackItem>{modalLead}</StackItem>
           <StackItem>{t('Add this on HyperConverged in openshift-cnv:')}</StackItem>
           <StackItem>
             <CodeBlock>
@@ -90,7 +101,7 @@ const CapabilityAssetOptOutModal: FC<CapabilityAssetOptOutModalProps> = ({
           {t('Cancel')}
         </Button>
         <Button onClick={onConfirm} variant={ButtonVariant.primary}>
-          {t('Opt out of autopilot')}
+          {confirmLabel}
         </Button>
       </ModalFooter>
     </Modal>

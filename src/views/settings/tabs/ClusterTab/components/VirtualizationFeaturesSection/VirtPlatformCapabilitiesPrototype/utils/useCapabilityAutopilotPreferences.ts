@@ -24,6 +24,9 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
   const [disabledOperatorsById, setDisabledOperatorsById] = useState<
     Partial<Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>>
   >({});
+  const [alternativeOperatorsById, setAlternativeOperatorsById] = useState<
+    Partial<Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>>
+  >({});
   const [isGlobalAutopilotEnabled, setIsGlobalAutopilotEnabled] = useState(true);
 
   useAccessReview({
@@ -51,6 +54,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
         setAutopilotById(getDefaultAutopilotById());
         setDisabledAssetsById({});
         setDisabledOperatorsById({});
+        setAlternativeOperatorsById({});
       }
       return;
     }
@@ -63,6 +67,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     setAutopilotById(resolveScenarioAutopilotById(activeScenario));
     setDisabledAssetsById({});
     setDisabledOperatorsById({});
+    setAlternativeOperatorsById({});
   }, [activeScenario, capabilityIds, isLiveScenario, scenarioId]);
 
   const setAutopilotEnabled = useCallback((id: CapabilityId, enabled: boolean) => {
@@ -111,6 +116,27 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     [isGlobalAutopilotEnabled],
   );
 
+  const setOperatorAlternativeSolution = useCallback(
+    (id: CapabilityId, operatorName: VirtualizationFeatureOperators, enabled: boolean) => {
+      setAlternativeOperatorsById((prev) => {
+        const next = { ...prev };
+        const current = { ...(next[id] ?? {}) };
+        if (enabled) {
+          current[operatorName] = true;
+        } else {
+          delete current[operatorName];
+        }
+        if (Object.keys(current).length === 0) {
+          delete next[id];
+        } else {
+          next[id] = current;
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
   const setGlobalAutopilotEnabled = useCallback(
     (enabled: boolean) => {
       setIsGlobalAutopilotEnabled(enabled);
@@ -137,6 +163,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
   const canManageAutopilotResolved = canManageAutopilotLoaded && canManageAutopilot;
 
   return {
+    alternativeOperatorsById,
     autopilotById,
     canManageAutopilot: canManageAutopilotResolved,
     canManageAutopilotLoaded,
@@ -146,6 +173,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     setAssetAutopilotEnabled,
     setAutopilotEnabled,
     setGlobalAutopilotEnabled,
+    setOperatorAlternativeSolution,
     setOperatorAutopilotEnabled,
   };
 };

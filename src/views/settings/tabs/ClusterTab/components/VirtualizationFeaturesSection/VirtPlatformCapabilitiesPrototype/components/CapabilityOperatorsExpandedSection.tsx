@@ -7,42 +7,57 @@ import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/comp
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { getCapabilityOperatorRows } from '../utils/getCapabilityOperatorOverview';
+import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
+import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
+import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityOperatorExpandableRow from './CapabilityOperatorExpandableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 
 type CapabilityOperatorsExpandedSectionProps = {
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
+  copyVariant?: InventoryTableCopyVariant;
   disabledAssets: Record<string, boolean>;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
+  onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
   onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
 };
 
 const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionProps> = ({
   canManageAutopilot,
   capability,
+  copyVariant = 'autopilot',
   disabledAssets,
   onRequestAssetOptOut,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
+  onRequestViewConfiguration,
   onToggleAssetAutopilot,
 }) => {
   const { t } = useKubevirtTranslation();
   const { scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
   const { operatorDetailsMap } = useVirtualizationFeaturesContext();
-  const { disabledOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
+  const { alternativeOperatorsById, disabledOperatorsById, setOperatorAlternativeSolution } =
+    useVirtPlatformCapabilitiesAutopilot();
   const disabledOperators = disabledOperatorsById?.[capability.id];
   const [expandedOperatorIds, setExpandedOperatorIds] = useState<Set<string>>(() => new Set());
 
   const operatorRows = useMemo(
-    () => getCapabilityOperatorRows(capability, operatorDetailsMap, isLiveScenario, t),
-    [capability, isLiveScenario, operatorDetailsMap, t],
+    () =>
+      getCapabilityOperatorRows(
+        capability,
+        operatorDetailsMap,
+        isLiveScenario,
+        t,
+        alternativeOperatorsById,
+      ),
+    [alternativeOperatorsById, capability, isLiveScenario, operatorDetailsMap, t],
   );
 
   const toggleOperatorExpanded = useCallback((operatorId: string) => {
@@ -72,15 +87,21 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
         <Tr>
           <Th />
           <Th>{t('Operator')}</Th>
-          <Th>{t('Status')}</Th>
-          <Th>{t('Autopilot')}</Th>
+          <Th>{t('Installed')}</Th>
+          <Th>
+            <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
+          </Th>
           <Th screenReaderText={t('Actions')} />
         </Tr>
       </Thead>
       {operatorRows.map((operatorRow, index) => (
         <CapabilityOperatorExpandableRow
+          onSetOperatorAlternativeSolution={(enabled) =>
+            setOperatorAlternativeSolution(capability.id, operatorRow.operatorName, enabled)
+          }
           canManageAutopilot={canManageAutopilot}
           capability={capability}
+          copyVariant={copyVariant}
           disabledAssets={disabledAssets}
           disabledOperators={disabledOperators}
           isExpanded={expandedOperatorIds.has(operatorRow.operatorName)}
@@ -88,6 +109,7 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
           onRequestAssetOptOut={onRequestAssetOptOut}
           onRequestOperatorOptOut={onRequestOperatorOptOut}
           onRequestOperatorUninstall={onRequestOperatorUninstall}
+          onRequestViewConfiguration={onRequestViewConfiguration}
           onToggleAssetAutopilot={onToggleAssetAutopilot}
           onToggleExpand={() => toggleOperatorExpanded(operatorRow.operatorName)}
           operatorRow={operatorRow}

@@ -57,6 +57,10 @@ const getPreviewFeaturesTabIds: SearchItemGetter = () => [
     id: PREVIEW_FEATURES_TAB_IDS.vmTemplates,
     title: t('Enable native VirtualMachine templates'),
   },
+  {
+    id: PREVIEW_FEATURES_TAB_IDS.vsockGuestCommands,
+    title: t('Enable run commands without network (VSOCK)'),
+  },
 ];
 
 const tabsIds: { [key: string]: SearchItem[] } = {

@@ -5,6 +5,7 @@ import { Content, ContentVariants } from '@patternfly/react-core';
 import { Table, TableVariant, Tbody, Th, Thead, Tr } from '@patternfly/react-table';
 
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
+import { isPerAssetManagementEnabled } from '../utils/isPerAssetManagementEnabled';
 import { CapabilityInventoryItem } from '../utils/types';
 
 import AutopilotAssetConfigChangesModal, {
@@ -36,11 +37,8 @@ const CapabilityOperatorManagedAssetsPanel: FC<CapabilityOperatorManagedAssetsPa
   const [configViewTarget, setConfigViewTarget] = useState<AssetConfigViewTarget | null>(null);
 
   const perAssetOptOutEnabled = useMemo(
-    () =>
-      capability.installStatus === 'healthy' &&
-      capability.autopilotEnabled &&
-      operatorAutopilotEnabled,
-    [capability.autopilotEnabled, capability.installStatus, operatorAutopilotEnabled],
+    () => isPerAssetManagementEnabled(capability, operatorAutopilotEnabled),
+    [capability, operatorAutopilotEnabled],
   );
 
   if (assets.length === 0) {
@@ -49,7 +47,7 @@ const CapabilityOperatorManagedAssetsPanel: FC<CapabilityOperatorManagedAssetsPa
         className="virt-platform-capability-assets-panel__empty"
         component={ContentVariants.small}
       >
-        {t('No autopilot managed assets for this operator.')}
+        {t('No configured objects for this operator.')}
       </Content>
     );
   }
@@ -57,14 +55,14 @@ const CapabilityOperatorManagedAssetsPanel: FC<CapabilityOperatorManagedAssetsPa
   return (
     <>
       <Table
-        aria-label={t('Managed assets')}
+        aria-label={t('Configured objects')}
         className="virt-platform-capability-operator-assets-panel__table"
         variant={TableVariant.compact}
       >
         <Thead>
           <Tr>
             <Th className="virt-platform-capability-operator-assets-panel__asset-header">
-              {t('Asset managed by autopilot')}
+              {t('Configured object')}
             </Th>
             <Th>{t('Status')}</Th>
             <Th>{t('Autopilot')}</Th>

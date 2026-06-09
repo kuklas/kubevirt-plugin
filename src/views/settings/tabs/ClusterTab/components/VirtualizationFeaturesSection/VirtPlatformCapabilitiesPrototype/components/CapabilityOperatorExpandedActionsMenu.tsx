@@ -8,24 +8,32 @@ import { Dropdown, DropdownItem, DropdownList, Tooltip } from '@patternfly/react
 import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
+import { CapabilityOperatorRow } from '../utils/getCapabilityOperatorOverview';
 import { getOperatorSubscription } from '../utils/getCapabilityOperatorSubscriptions';
 import { getOperatorNavigationUrl } from '../utils/getOperatorNavigationUrl';
+import { supportsOperatorAlternativeSolution } from '../utils/operatorAlternativeSolutionConstants';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 import { useUninstallCapabilityOperators } from '../utils/useUninstallCapabilityOperators';
 
 type CapabilityOperatorExpandedActionsMenuProps = {
+  canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   onRequestUninstall: (target: OperatorUninstallTarget) => void;
+  onSetOperatorAlternativeSolution: (enabled: boolean) => void;
   operatorLabel: string;
   operatorName: VirtualizationFeatureOperators;
+  operatorRow: CapabilityOperatorRow;
   operatorStatus: CapabilityInventoryItem['installStatus'];
 };
 
 const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedActionsMenuProps> = ({
+  canManageAutopilot,
   capability,
   onRequestUninstall,
+  onSetOperatorAlternativeSolution,
   operatorLabel,
   operatorName,
+  operatorRow,
   operatorStatus,
 }) => {
   const { t } = useKubevirtTranslation();
@@ -101,6 +109,56 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
     );
   })();
 
+  const alternativeSolutionItem = (() => {
+    if (!supportsOperatorAlternativeSolution(operatorName)) {
+      return null;
+    }
+
+    if (operatorStatus !== 'missing') {
+      return null;
+    }
+
+    if (!canManageAutopilot) {
+      return (
+        <Tooltip content={t('Insufficient permissions')} key="alternative-solution">
+          <div>
+            <DropdownItem isAriaDisabled>
+              {operatorRow.usingAlternativeSolution
+                ? t('Recommend this operator again')
+                : t('Use alternative solution')}
+            </DropdownItem>
+          </div>
+        </Tooltip>
+      );
+    }
+
+    if (operatorRow.usingAlternativeSolution) {
+      return (
+        <DropdownItem
+          onClick={() => {
+            setIsOpen(false);
+            onSetOperatorAlternativeSolution(false);
+          }}
+          key="alternative-solution"
+        >
+          {t('Recommend this operator again')}
+        </DropdownItem>
+      );
+    }
+
+    return (
+      <DropdownItem
+        onClick={() => {
+          setIsOpen(false);
+          onSetOperatorAlternativeSolution(true);
+        }}
+        key="alternative-solution"
+      >
+        {t('Use alternative solution')}
+      </DropdownItem>
+    );
+  })();
+
   return (
     <Dropdown
       toggle={KebabToggle({
@@ -122,6 +180,7 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
         >
           {operatorStatus === 'missing' ? t('View in catalog') : t('View operator')}
         </DropdownItem>
+        {alternativeSolutionItem}
         {uninstallItem}
       </DropdownList>
     </Dropdown>

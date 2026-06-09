@@ -24,8 +24,11 @@ import {
 import { CAPABILITY_ASSET_CATALOG } from '../utils/capabilityAssetCatalog';
 import { CapabilityInventoryItem } from '../utils/types';
 
+type CapabilityOptOutCopyVariant = 'autopilot' | 'manual-control';
+
 type CapabilityOptOutModalProps = {
   capability: CapabilityInventoryItem | null;
+  copyVariant?: CapabilityOptOutCopyVariant;
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -33,6 +36,7 @@ type CapabilityOptOutModalProps = {
 
 const CapabilityOptOutModal: FC<CapabilityOptOutModalProps> = ({
   capability,
+  copyVariant = 'autopilot',
   isOpen,
   onClose,
   onConfirm,
@@ -57,14 +61,23 @@ const CapabilityOptOutModal: FC<CapabilityOptOutModalProps> = ({
     return null;
   }
 
+  const isManualControl = copyVariant === 'manual-control';
+  const modalTitle = isManualControl
+    ? t('Take manual control of {{name}}?', { name: capability.title })
+    : t('Opt out of autopilot for {{name}}?', { name: capability.title });
+  const modalLead = isManualControl
+    ? t(
+        'OpenShift Virtualization will stop maintaining and applying recommended configuration for this capability. Operators stay installed.',
+      )
+    : t('Are you sure you want to opt out? Autopilot stops managing this feature.');
+  const confirmLabel = isManualControl ? t('Take manual control') : t('Opt out of autopilot');
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} variant={ModalVariant.small}>
-      <ModalHeader title={t('Opt out of autopilot for {{name}}?', { name: capability.title })} />
+      <ModalHeader title={modalTitle} />
       <ModalBody>
         <Stack hasGutter>
-          <StackItem>
-            {t('Are you sure you want to opt out? Autopilot stops managing this feature.')}
-          </StackItem>
+          <StackItem>{modalLead}</StackItem>
           <StackItem>
             {t(
               'Operators stay installed. Add this on HyperConverged in openshift-cnv for {{name}}:',
@@ -92,7 +105,7 @@ const CapabilityOptOutModal: FC<CapabilityOptOutModalProps> = ({
           {t('Cancel')}
         </Button>
         <Button onClick={onConfirm} variant={ButtonVariant.primary}>
-          {t('Opt out of autopilot')}
+          {confirmLabel}
         </Button>
       </ModalFooter>
     </Modal>

@@ -1,15 +1,16 @@
 import { TFunction } from 'i18next';
 
-import { InstallState } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 import { OperatorDetailsMap } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/utils/types';
 
 import { filterBundleOperatorNames } from './capabilityOperatorConstants';
 import { getOperatorCatalogLabel } from './getOperatorCatalogLabel';
 import { getOperatorInstallStatus } from './getOperatorInstallStatus';
-import { CapabilityInstallStatus, CapabilityInventoryItem } from './types';
+import { isOperatorUsingAlternativeSolution } from './isOperatorUsingAlternativeSolution';
+import { CapabilityId, CapabilityInstallStatus, CapabilityInventoryItem } from './types';
 
 export type CapabilityOperatorOverview = {
+  alternativeCount: number;
   failedCount: number;
   installedCount: number;
   installingCount: number;
@@ -18,25 +19,11 @@ export type CapabilityOperatorOverview = {
   totalCount: number;
 };
 
-const mapInstallState = (installState?: InstallState): CapabilityInstallStatus => {
-  switch (installState) {
-    case InstallState.INSTALLED:
-      return 'healthy';
-    case InstallState.NOT_INSTALLED:
-      return 'missing';
-    case InstallState.INSTALLING:
-      return 'installing';
-    case InstallState.FAILED:
-      return 'degraded';
-    default:
-      return 'missing';
-  }
-};
-
 const aggregateStatusFromCounts = (
   overview: Omit<CapabilityOperatorOverview, 'status'>,
 ): CapabilityInstallStatus => {
-  if (overview.missingCount > 0) {
+  const unresolvedCount = overview.missingCount;
+  if (unresolvedCount > 0) {
     return 'missing';
   }
   if (overview.installingCount > 0) {
@@ -45,39 +32,38 @@ const aggregateStatusFromCounts = (
   if (overview.failedCount > 0) {
     return 'degraded';
   }
-  if (overview.installedCount === overview.totalCount && overview.totalCount > 0) {
+  const satisfiedCount = overview.installedCount + overview.alternativeCount;
+  if (satisfiedCount === overview.totalCount && overview.totalCount > 0) {
     return 'healthy';
   }
   return 'missing';
 };
 
-export const getCapabilityOperatorOverview = (
+type AlternativeOperatorsMap = Partial<
+  Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>
+>;
+
+const countOperatorStates = (
   capability: CapabilityInventoryItem,
   operatorDetailsMap: OperatorDetailsMap | undefined,
   isLiveScenario: boolean,
-): CapabilityOperatorOverview => {
+  alternativeOperatorsById?: AlternativeOperatorsMap,
+) => {
   const operators = filterBundleOperatorNames(capability.operators);
-  const totalCount = operators.length;
 
-  if (!isLiveScenario || !operatorDetailsMap) {
-    const installedCount = capability.installStatus === 'healthy' ? totalCount : 0;
-    const missingCount = capability.installStatus === 'missing' ? totalCount : 0;
-    const installingCount = capability.installStatus === 'installing' ? totalCount : 0;
-    const failedCount = capability.installStatus === 'degraded' ? totalCount : 0;
-
-    return {
-      failedCount,
-      installedCount,
-      installingCount,
-      missingCount,
-      status: capability.installStatus,
-      totalCount,
-    };
-  }
-
-  const counts = operators.reduce(
+  return operators.reduce(
     (acc, operatorName) => {
-      const status = mapInstallState(operatorDetailsMap[operatorName]?.installState);
+      if (
+        isOperatorUsingAlternativeSolution(capability.id, operatorName, alternativeOperatorsById)
+      ) {
+        acc.alternativeCount += 1;
+        return acc;
+      }
+
+      const status = isLiveScenario
+        ? getOperatorInstallStatus(operatorName, operatorDetailsMap)
+        : capability.installStatus;
+
       if (status === 'healthy') {
         acc.installedCount += 1;
       } else if (status === 'missing') {
@@ -89,7 +75,39 @@ export const getCapabilityOperatorOverview = (
       }
       return acc;
     },
-    { failedCount: 0, installedCount: 0, installingCount: 0, missingCount: 0 },
+    { alternativeCount: 0, failedCount: 0, installedCount: 0, installingCount: 0, missingCount: 0 },
+  );
+};
+
+export const getCapabilityOperatorOverview = (
+  capability: CapabilityInventoryItem,
+  operatorDetailsMap: OperatorDetailsMap | undefined,
+  isLiveScenario: boolean,
+  alternativeOperatorsById?: AlternativeOperatorsMap,
+): CapabilityOperatorOverview => {
+  const operators = filterBundleOperatorNames(capability.operators);
+  const totalCount = operators.length;
+
+  if (!isLiveScenario || !operatorDetailsMap) {
+    const counts = countOperatorStates(
+      capability,
+      operatorDetailsMap,
+      isLiveScenario,
+      alternativeOperatorsById,
+    );
+
+    return {
+      ...counts,
+      status: capability.installStatus,
+      totalCount,
+    };
+  }
+
+  const counts = countOperatorStates(
+    capability,
+    operatorDetailsMap,
+    isLiveScenario,
+    alternativeOperatorsById,
   );
 
   return {
@@ -184,6 +202,13 @@ export const getCapabilityOperatorOverviewSummary = (
       }),
     );
   }
+  if (overview.alternativeCount > 0) {
+    parts.push(
+      t('{{count}} alternative solution', {
+        count: overview.alternativeCount,
+      }),
+    );
+  }
 
   return t('{{summary}} ({{total}} operators for this feature).', {
     summary: parts.join(', '),
@@ -211,33 +236,42 @@ const getOverviewStatusLabel = (overview: CapabilityOperatorOverview, t: TFuncti
 export const getCapabilityOperatorOverviewCompactLabel = (
   overview: CapabilityOperatorOverview,
   t: TFunction,
-): string =>
-  t('({{installed}}/{{total}}) {{status}}', {
-    installed: overview.installedCount,
+): string => {
+  const satisfiedCount = overview.installedCount + overview.alternativeCount;
+
+  return t('({{installed}}/{{total}}) {{status}}', {
+    installed: satisfiedCount,
     status: getOverviewStatusLabel(overview, t),
     total: overview.totalCount,
   });
+};
 
 export const getMissingOperatorsForCapability = (
   capability: CapabilityInventoryItem,
   operatorDetailsMap: OperatorDetailsMap | undefined,
   isLiveScenario: boolean,
+  alternativeOperatorsById?: AlternativeOperatorsMap,
 ): VirtualizationFeatureOperators[] => {
   const operators = filterBundleOperatorNames(capability.operators);
 
-  if (!isLiveScenario || !operatorDetailsMap) {
-    return capability.installStatus === 'missing' ? operators : [];
-  }
+  return operators.filter((operatorName) => {
+    if (isOperatorUsingAlternativeSolution(capability.id, operatorName, alternativeOperatorsById)) {
+      return false;
+    }
 
-  return operators.filter(
-    (operatorName) => getOperatorInstallStatus(operatorName, operatorDetailsMap) === 'missing',
-  );
+    if (!isLiveScenario || !operatorDetailsMap) {
+      return capability.installStatus === 'missing';
+    }
+
+    return getOperatorInstallStatus(operatorName, operatorDetailsMap) === 'missing';
+  });
 };
 
 export type CapabilityOperatorRow = {
   label: string;
   operatorName: VirtualizationFeatureOperators;
   status: CapabilityInstallStatus;
+  usingAlternativeSolution: boolean;
 };
 
 export const getCapabilityOperatorRows = (
@@ -245,11 +279,21 @@ export const getCapabilityOperatorRows = (
   operatorDetailsMap: OperatorDetailsMap | undefined,
   isLiveScenario: boolean,
   t: TFunction,
+  alternativeOperatorsById?: AlternativeOperatorsMap,
 ): CapabilityOperatorRow[] =>
-  filterBundleOperatorNames(capability.operators).map((operatorName) => ({
-    label: getOperatorCatalogLabel(operatorName, t),
-    operatorName,
-    status: isLiveScenario
-      ? getOperatorInstallStatus(operatorName, operatorDetailsMap)
-      : capability.installStatus,
-  }));
+  filterBundleOperatorNames(capability.operators).map((operatorName) => {
+    const usingAlternativeSolution = isOperatorUsingAlternativeSolution(
+      capability.id,
+      operatorName,
+      alternativeOperatorsById,
+    );
+
+    return {
+      label: getOperatorCatalogLabel(operatorName, t),
+      operatorName,
+      status: isLiveScenario
+        ? getOperatorInstallStatus(operatorName, operatorDetailsMap)
+        : capability.installStatus,
+      usingAlternativeSolution,
+    };
+  });

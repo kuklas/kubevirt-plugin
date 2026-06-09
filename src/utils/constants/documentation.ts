@@ -31,6 +31,7 @@ export const documentationURL = {
   DYNAMIC_SSH_KEY_INJECTION: `${REDHAT_DOC_URL}/html/virtualization/managing-vms#virt-accessing-vm-ssh`,
   FREE_PAGE_REPORTING:
     'https://developers.redhat.com/articles/2024/03/13/save-memory-openshift-virtualization-using-free-page-reporting',
+  GUEST_COMMANDS_WITHOUT_NETWORK: 'https://kubevirt.io/user-guide/compute/vsock/',
   HIGHLIGHTS: `${REDHAT_DOC_URL}/html/virtualization/release-notes`,
   HUGEPAGES: `${RH_DOC_URL}/openshift_container_platform/4.19/html/scalability_and_performance/what-huge-pages-do-and-how-they-are-consumed`,
   INSTANCE_TYPES_USER_GUIDE: `${KV_UG_URL}/user-guide/virtual_machines/instancetypes#virtualmachinepreference`,

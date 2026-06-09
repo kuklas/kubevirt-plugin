@@ -1,0 +1,9 @@
+.virt-ssh-tab {
+  &__guest-command-prerequisite {
+    margin-top: var(--pf-t--global--spacer--sm);
+  }
+
+  &__guest-commands {
+    margin-bottom: var(--pf-t--global--spacer--xl);
+  }
+}

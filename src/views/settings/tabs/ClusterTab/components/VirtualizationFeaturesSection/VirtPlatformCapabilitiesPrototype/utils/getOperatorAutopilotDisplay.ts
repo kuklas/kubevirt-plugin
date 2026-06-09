@@ -60,7 +60,7 @@ export const getOperatorAutopilotDisplay = (
     return {
       color: 'red',
       expandedSummary: t(
-        'This operator failed or an autopilot asset could not be applied. Check managed assets below.',
+        'This operator failed or a configured object could not be applied. Check configured objects below.',
       ),
       label: onLabel,
       requiresAttentionIcon: true,
@@ -82,7 +82,7 @@ export const getOperatorAutopilotDisplay = (
     return {
       color: 'blue',
       expandedSummary: t(
-        'Operator is still installing. Autopilot will apply managed assets when installation finishes.',
+        'Operator is still installing. Autopilot will apply configured objects when installation finishes.',
       ),
       label: onLabel,
       requiresAttentionIcon: true,
@@ -93,7 +93,7 @@ export const getOperatorAutopilotDisplay = (
     return {
       color: 'orange',
       expandedSummary: t(
-        'Some managed assets are waiting or opted out. Expand this operator for details.',
+        'Some configured objects are waiting or opted out. Expand this operator for details.',
       ),
       label: onLabel,
       requiresAttentionIcon: true,
@@ -102,7 +102,7 @@ export const getOperatorAutopilotDisplay = (
 
   return {
     color: 'green',
-    expandedSummary: t('Autopilot is managing this operator. All managed assets are applied.'),
+    expandedSummary: t('Autopilot is managing this operator. All configured objects are applied.'),
     label: onLabel,
     requiresAttentionIcon: false,
   };
