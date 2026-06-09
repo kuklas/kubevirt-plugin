@@ -13,11 +13,16 @@ import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
 import { CapabilityOperatorRow } from '../utils/getCapabilityOperatorOverview';
 import { getOperatorInstallLabelDisplay } from '../utils/getInstallStatusLabelDisplay';
 import { getOperatorCatalogUrl } from '../utils/getOperatorCatalogUrl';
+import {
+  getOperatorLifecycleDisplay,
+  getOperatorUpdatePlanLabel,
+} from '../utils/getOperatorLifecycleDisplay';
 import { getOperatorManagedAssets } from '../utils/getOperatorManagedAssets';
 import {
   getInventoryManagementColumnLabel,
   InventoryTableCopyVariant,
 } from '../utils/inventoryTableCopyVariant';
+import { OPERATOR_TABLE_COLUMN_COUNT } from '../utils/operatorTableConstants';
 import { resolveOperatorAutopilotEnabled } from '../utils/resolveOperatorAutopilotEnabled';
 import { shouldShowOperatorSettings } from '../utils/shouldShowOperatorSettings';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
@@ -31,6 +36,7 @@ import CapabilityOperatorEnforcementCell from './CapabilityOperatorEnforcementCe
 import CapabilityOperatorExpandedActionsMenu from './CapabilityOperatorExpandedActionsMenu';
 import CapabilityOperatorExpandedContent from './CapabilityOperatorExpandedContent';
 import CapabilityOperatorHelpIcon from './CapabilityOperatorHelpIcon';
+import CapabilityOperatorLifecycleStatusLabel from './CapabilityOperatorLifecycleStatusLabel';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 
 type CapabilityOperatorExpandableRowProps = {
@@ -125,6 +131,28 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
     [operatorRow, t],
   );
 
+  const operatorItem = operatorItemsMap?.[operatorRow.operatorName]?.[0];
+
+  const lifecycleInstallStatus = operatorRow.usingAlternativeSolution
+    ? 'missing'
+    : operatorRow.status;
+
+  const lifecycleDisplay = useMemo(
+    () =>
+      getOperatorLifecycleDisplay({
+        isLiveScenario,
+        operatorInstallStatus: lifecycleInstallStatus,
+        operatorItem,
+        operatorName: operatorRow.operatorName,
+      }),
+    [isLiveScenario, lifecycleInstallStatus, operatorItem, operatorRow.operatorName],
+  );
+
+  const updatePlanLabel = useMemo(
+    () => getOperatorUpdatePlanLabel(lifecycleDisplay.updatePlan, t),
+    [lifecycleDisplay.updatePlan, t],
+  );
+
   const installLink = (() => {
     if (operatorRow.status !== 'missing' || operatorRow.usingAlternativeSolution) {
       return null;
@@ -160,24 +188,39 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
               onToggle: onToggleExpand,
               rowIndex,
             }}
+            className="virt-platform-operator-table__expand-cell"
           />
         ) : (
-          <Td />
+          <Td className="virt-platform-operator-table__expand-cell" />
         )}
-        <Td
-          className="virt-platform-capability-operators-panel__operator-cell"
-          dataLabel={t('Operator')}
-        >
-          <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
-            <FlexItem className="virt-platform-capability-operators-panel__operator-name">
-              {operatorRow.label}
-            </FlexItem>
-            <FlexItem shrink={{ default: 'shrink' }}>
-              <CapabilityOperatorHelpIcon operatorName={operatorRow.operatorName} />
-            </FlexItem>
-          </Flex>
+        <Td className="virt-platform-operator-table__name-cell" dataLabel={t('Operator')}>
+          <div className="virt-platform-cascade-table__name-indent--operator">
+            <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
+              <FlexItem className="virt-platform-capability-operators-panel__operator-name">
+                {operatorRow.label}
+              </FlexItem>
+              <FlexItem shrink={{ default: 'shrink' }}>
+                <CapabilityOperatorHelpIcon operatorName={operatorRow.operatorName} />
+              </FlexItem>
+            </Flex>
+          </div>
         </Td>
-        <Td dataLabel={t('Installed')}>
+        <Td className="virt-platform-operator-table__lifecycle-status-cell" dataLabel={t('Status')}>
+          <CapabilityOperatorLifecycleStatusLabel
+            lifecycleStatus={lifecycleDisplay.lifecycleStatus}
+          />
+        </Td>
+        <Td className="virt-platform-operator-table__version-cell" dataLabel={t('Version')}>
+          {lifecycleDisplay.version ?? (
+            <span className="virt-platform-capability-card__action-muted">—</span>
+          )}
+        </Td>
+        <Td className="virt-platform-operator-table__update-plan-cell" dataLabel={t('Update plan')}>
+          {updatePlanLabel ?? (
+            <span className="virt-platform-capability-card__action-muted">—</span>
+          )}
+        </Td>
+        <Td className="virt-platform-operator-table__installed-cell" dataLabel={t('Installed')}>
           <Flex
             alignItems={{ default: 'alignItemsCenter' }}
             className="virt-platform-capability-table__row-inline"
@@ -189,7 +232,10 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
             {installLink && <FlexItem>{installLink}</FlexItem>}
           </Flex>
         </Td>
-        <Td dataLabel={getInventoryManagementColumnLabel(copyVariant, t)}>
+        <Td
+          className="virt-platform-operator-table__management-cell"
+          dataLabel={getInventoryManagementColumnLabel(copyVariant, t)}
+        >
           {isEnforcementCopy ? (
             <CapabilityOperatorEnforcementCell capability={capability} operatorRow={operatorRow} />
           ) : (
@@ -202,7 +248,7 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
             />
           )}
         </Td>
-        <Td dataLabel={t('Actions')}>
+        <Td className="virt-platform-operator-table__actions-cell" dataLabel={t('Actions')}>
           <CapabilityOperatorExpandedActionsMenu
             canManageAutopilot={canManageAutopilot}
             capability={capability}
@@ -217,7 +263,7 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
       </Tr>
       {isExpandable && (
         <Tr isExpanded={isExpanded}>
-          <Td colSpan={5} noPadding>
+          <Td colSpan={OPERATOR_TABLE_COLUMN_COUNT} noPadding>
             <ExpandableRowContent>
               <CapabilityOperatorExpandedContent
                 assets={managedAssets}

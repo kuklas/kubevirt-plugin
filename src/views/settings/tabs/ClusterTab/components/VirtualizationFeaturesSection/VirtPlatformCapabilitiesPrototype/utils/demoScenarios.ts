@@ -1,5 +1,11 @@
 import { TFunction } from 'i18next';
 
+import {
+  FENCE_AGENTS_OPERATOR_NAME,
+  NODE_HEALTH_OPERATOR_NAME,
+} from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
+import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
+
 import { CapabilityId, PLATFORM_CAPABILITY_IDS } from './capabilityIds';
 import { CapabilityInstallStatus } from './types';
 
@@ -10,6 +16,7 @@ export type DemoScenarioId =
   | 'degraded-autopilot-off'
   | 'degraded-autopilot-on'
   | 'global-autopilot-off'
+  | 'ha-alternative-demo'
   | 'installing'
   | 'live'
   | 'loading'
@@ -19,6 +26,9 @@ export type DemoScenarioId =
   | 'partial-autopilot-on-no-permissions';
 
 export type DemoScenario = {
+  alternativeOperatorsById?: Partial<
+    Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>
+  >;
   autopilotById?: Partial<Record<CapabilityId, boolean>>;
   /** Internal demo only: overrides cluster RBAC for autopilot and card controls. */
   canManageAutopilot?: boolean;
@@ -74,6 +84,26 @@ const allAutopilotOff = (): Record<CapabilityId, boolean> =>
   );
 
 export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
+  {
+    alternativeOperatorsById: {
+      'high-availability': {
+        [FENCE_AGENTS_OPERATOR_NAME]: true,
+        [NODE_HEALTH_OPERATOR_NAME]: true,
+      },
+    },
+    autopilotById: allAutopilotOn(),
+    description: t(
+      'NHC and FAR use an alternative solution; Node Maintenance is not installed. Choose Stop using alternative solution in the operator kebab to undo.',
+    ),
+    id: 'ha-alternative-demo',
+    isGlobalAutopilotEnabled: true,
+    label: t('HA: using alternatives'),
+    loaded: true,
+    statusByCapability: {
+      ...allHealthy(),
+      'high-availability': 'missing',
+    },
+  },
   {
     autopilotById: allAutopilotOn(),
     description: t(
@@ -271,7 +301,7 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
   },
 ];
 
-export const DEFAULT_DEMO_SCENARIO_ID: DemoScenarioId = 'live';
+export const DEFAULT_DEMO_SCENARIO_ID: DemoScenarioId = 'ha-alternative-demo';
 
 export const getDemoScenarioById = (scenarios: DemoScenario[], id: DemoScenarioId): DemoScenario =>
   scenarios.find((scenario) => scenario.id === id) ?? scenarios[0];

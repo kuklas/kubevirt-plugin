@@ -18,16 +18,20 @@ import RecommendedInstallationHelpContent from './RecommendedInstallationHelpCon
 
 type BundleOperatorsInstallBarProps = {
   canManageAutopilot: boolean;
+  installButtonLabel?: string;
   items: CapabilityInventoryItem[];
   manualAutopilotOperatorCount: number;
   onRequestGlobalOptOut: () => void;
+  showGlobalAutopilotControl?: boolean;
 };
 
 const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
   canManageAutopilot,
+  installButtonLabel,
   items,
   manualAutopilotOperatorCount,
   onRequestGlobalOptOut,
+  showGlobalAutopilotControl = true,
 }) => {
   const { t } = useKubevirtTranslation();
   const { canInstallOperators, canInstallOperatorsLoaded, installBundle } =
@@ -80,10 +84,17 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
         onClick={doInstallMissing}
         variant={ButtonVariant.primary}
       >
-        {t('Install recommended')}
+        {installButtonLabel ?? t('Install recommended')}
       </Button>
     );
-  }, [canInstallOperators, canInstallOperatorsLoaded, canInstallSomething, doInstallMissing, t]);
+  }, [
+    canInstallOperators,
+    canInstallOperatorsLoaded,
+    canInstallSomething,
+    doInstallMissing,
+    installButtonLabel,
+    t,
+  ]);
 
   return (
     <Flex
@@ -112,16 +123,20 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
         />
       </FlexItem>
       <FlexItem>{action}</FlexItem>
-      <FlexItem className="virt-platform-capability-toolbar__divider">
-        <Divider orientation={{ default: 'vertical' }} />
-      </FlexItem>
-      <FlexItem>
-        <GlobalAutopilotControl
-          canManageAutopilot={canManageAutopilot}
-          manualAutopilotOperatorCount={manualAutopilotOperatorCount}
-          onRequestGlobalOptOut={onRequestGlobalOptOut}
-        />
-      </FlexItem>
+      {showGlobalAutopilotControl && (
+        <>
+          <FlexItem className="virt-platform-capability-toolbar__divider">
+            <Divider orientation={{ default: 'vertical' }} />
+          </FlexItem>
+          <FlexItem>
+            <GlobalAutopilotControl
+              canManageAutopilot={canManageAutopilot}
+              manualAutopilotOperatorCount={manualAutopilotOperatorCount}
+              onRequestGlobalOptOut={onRequestGlobalOptOut}
+            />
+          </FlexItem>
+        </>
+      )}
     </Flex>
   );
 };

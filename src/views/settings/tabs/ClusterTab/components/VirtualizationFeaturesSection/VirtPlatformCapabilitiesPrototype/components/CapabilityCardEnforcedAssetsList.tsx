@@ -2,8 +2,11 @@ import React, { FC, useCallback, useMemo } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Flex, FlexItem, Stack, StackItem, Title } from '@patternfly/react-core';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import { getOperatorInstallStatus } from '../utils/getOperatorInstallStatus';
 import { isPerAssetManagementEnabled } from '../utils/isPerAssetManagementEnabled';
 import { resolveCapabilityAssetStates } from '../utils/resolveCapabilityAssetStates';
 import { CapabilityInventoryItem } from '../utils/types';
@@ -27,6 +30,9 @@ const CapabilityCardEnforcedAssetsList: FC<CapabilityCardEnforcedAssetsListProps
   onRequestViewConfiguration,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { scenarioId } = useVirtCapabilityDemo();
+  const isLiveScenario = scenarioId === 'live';
+  const { operatorDetailsMap } = useVirtualizationFeaturesContext();
   const { disabledAssetsById, disabledOperatorsById, setAssetAutopilotEnabled } =
     useVirtPlatformCapabilitiesAutopilot();
 
@@ -60,6 +66,9 @@ const CapabilityCardEnforcedAssetsList: FC<CapabilityCardEnforcedAssetsListProps
         <ul className="virt-platform-capability-card__enforced-assets-list">
           {assets.map((asset) => {
             const operatorAutopilotEnabled = !disabledOperators?.[asset.operatorName];
+            const operatorInstallStatus = isLiveScenario
+              ? getOperatorInstallStatus(asset.operatorName, operatorDetailsMap)
+              : capability.installStatus;
 
             return (
               <li className="virt-platform-capability-card__enforced-assets-item" key={asset.asset}>
@@ -83,6 +92,7 @@ const CapabilityCardEnforcedAssetsList: FC<CapabilityCardEnforcedAssetsListProps
                           perAssetManagementEnabled={isPerAssetManagementEnabled(
                             capability,
                             operatorAutopilotEnabled,
+                            operatorInstallStatus,
                           )}
                           asset={asset}
                           canManageAutopilot={canManageAutopilot}

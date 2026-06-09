@@ -6,12 +6,13 @@ import { Table, TableVariant, Tbody, Th, Thead, Tr } from '@patternfly/react-tab
 
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
 import { isPerAssetManagementEnabled } from '../utils/isPerAssetManagementEnabled';
-import { CapabilityInventoryItem } from '../utils/types';
+import { CapabilityInstallStatus, CapabilityInventoryItem } from '../utils/types';
 
 import AutopilotAssetConfigChangesModal, {
   AssetConfigViewTarget,
 } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
+import CapabilityCascadeTableColGroup from './CapabilityCascadeTableColGroup';
 import CapabilityManagedAssetTableRow from './CapabilityManagedAssetTableRow';
 
 type CapabilityOperatorManagedAssetsPanelProps = {
@@ -22,6 +23,7 @@ type CapabilityOperatorManagedAssetsPanelProps = {
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
   operatorAutopilotEnabled: boolean;
+  operatorInstallStatus: CapabilityInstallStatus;
 };
 
 const CapabilityOperatorManagedAssetsPanel: FC<CapabilityOperatorManagedAssetsPanelProps> = ({
@@ -32,13 +34,14 @@ const CapabilityOperatorManagedAssetsPanel: FC<CapabilityOperatorManagedAssetsPa
   onRequestAssetOptOut,
   onToggleAssetAutopilot,
   operatorAutopilotEnabled,
+  operatorInstallStatus,
 }) => {
   const { t } = useKubevirtTranslation();
   const [configViewTarget, setConfigViewTarget] = useState<AssetConfigViewTarget | null>(null);
 
   const perAssetOptOutEnabled = useMemo(
-    () => isPerAssetManagementEnabled(capability, operatorAutopilotEnabled),
-    [capability, operatorAutopilotEnabled],
+    () => isPerAssetManagementEnabled(capability, operatorAutopilotEnabled, operatorInstallStatus),
+    [capability, operatorAutopilotEnabled, operatorInstallStatus],
   );
 
   if (assets.length === 0) {
@@ -59,14 +62,21 @@ const CapabilityOperatorManagedAssetsPanel: FC<CapabilityOperatorManagedAssetsPa
         className="virt-platform-capability-operator-assets-panel__table"
         variant={TableVariant.compact}
       >
+        <CapabilityCascadeTableColGroup />
         <Thead>
           <Tr>
-            <Th className="virt-platform-capability-operator-assets-panel__asset-header">
-              {t('Configured object')}
+            <Th className="virt-platform-cascade-table__expand-cell" />
+            <Th className="virt-platform-cascade-table__name-cell">
+              <span className="virt-platform-cascade-table__name-indent--asset">
+                {t('Configured object')}
+              </span>
             </Th>
-            <Th>{t('Status')}</Th>
-            <Th>{t('Autopilot')}</Th>
-            <Th screenReaderText={t('Actions')} />
+            <Th className="virt-platform-cascade-table__installed-cell">{t('Status')}</Th>
+            <Th className="virt-platform-cascade-table__management-cell">{t('Autopilot')}</Th>
+            <Th
+              className="virt-platform-cascade-table__actions-cell"
+              screenReaderText={t('Actions')}
+            />
           </Tr>
         </Thead>
         <Tbody>

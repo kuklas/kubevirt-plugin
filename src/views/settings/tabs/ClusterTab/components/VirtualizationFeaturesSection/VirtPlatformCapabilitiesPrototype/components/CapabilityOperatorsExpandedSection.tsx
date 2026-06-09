@@ -7,14 +7,17 @@ import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/comp
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { getCapabilityOperatorRows } from '../utils/getCapabilityOperatorOverview';
-import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
+import {
+  getInventoryManagementColumnLabel,
+  InventoryTableCopyVariant,
+} from '../utils/inventoryTableCopyVariant';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
-import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityOperatorExpandableRow from './CapabilityOperatorExpandableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import CapabilityOperatorTableColGroup from './CapabilityOperatorTableColGroup';
 
 type CapabilityOperatorsExpandedSectionProps = {
   canManageAutopilot: boolean;
@@ -83,15 +86,26 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
       isExpandable
       variant={TableVariant.compact}
     >
+      <CapabilityOperatorTableColGroup />
       <Thead>
         <Tr>
-          <Th />
-          <Th>{t('Operator')}</Th>
-          <Th>{t('Installed')}</Th>
-          <Th>
-            <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
+          <Th className="virt-platform-operator-table__expand-cell" />
+          <Th className="virt-platform-operator-table__name-cell">
+            <span className="virt-platform-cascade-table__name-indent--operator">
+              {t('Operator')}
+            </span>
           </Th>
-          <Th screenReaderText={t('Actions')} />
+          <Th className="virt-platform-operator-table__lifecycle-status-cell">{t('Status')}</Th>
+          <Th className="virt-platform-operator-table__version-cell">{t('Version')}</Th>
+          <Th className="virt-platform-operator-table__update-plan-cell">{t('Update plan')}</Th>
+          <Th className="virt-platform-operator-table__installed-cell">{t('Installed')}</Th>
+          <Th className="virt-platform-operator-table__management-cell">
+            {getInventoryManagementColumnLabel(copyVariant, t)}
+          </Th>
+          <Th
+            className="virt-platform-operator-table__actions-cell"
+            screenReaderText={t('Actions')}
+          />
         </Tr>
       </Thead>
       {operatorRows.map((operatorRow, index) => (

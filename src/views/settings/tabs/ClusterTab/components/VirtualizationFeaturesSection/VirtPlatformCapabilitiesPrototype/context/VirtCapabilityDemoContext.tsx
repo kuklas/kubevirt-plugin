@@ -26,7 +26,7 @@ import {
   InventoryLayoutVariantId,
 } from '../utils/inventoryLayoutVariants';
 
-const DEMO_SCENARIO_STORAGE_KEY = 'virt-platform-capabilities-demo-scenario';
+const DEMO_SCENARIO_STORAGE_KEY = 'virt-platform-capabilities-demo-scenario-v3';
 const INVENTORY_LAYOUT_STORAGE_KEY = 'virt-platform-capabilities-inventory-layout';
 
 const readStoredScenarioId = (validIds: DemoScenarioId[]): DemoScenarioId => {

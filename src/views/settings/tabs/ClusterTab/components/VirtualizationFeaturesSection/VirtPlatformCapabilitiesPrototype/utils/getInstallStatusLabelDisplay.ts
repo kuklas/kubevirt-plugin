@@ -51,23 +51,19 @@ export const getOperatorInstallLabelDisplay = (
   operatorRow: CapabilityOperatorRow,
   t: TFunction,
 ): InstallStatusLabelDisplay => {
-  const total = 1;
-
   if (operatorRow.usingAlternativeSolution) {
-    return buildInstallStatusLabel(t('Alternative solution'), 1, total, 'grey', t);
+    return { color: 'grey', text: t('Alternative solution') };
   }
 
   const statusMap: Record<
     CapabilityInstallStatus,
-    { color: InstallStatusLabelDisplay['color']; installed: number; status: string }
+    { color: InstallStatusLabelDisplay['color']; text: string }
   > = {
-    degraded: { color: 'red', installed: 0, status: t('Failed') },
-    healthy: { color: 'green', installed: 1, status: t('Installed') },
-    installing: { color: 'blue', installed: 0, status: t('Installing') },
-    missing: { color: 'orange', installed: 0, status: t('Not installed') },
+    degraded: { color: 'red', text: t('Failed') },
+    healthy: { color: 'green', text: t('Installed') },
+    installing: { color: 'blue', text: t('Installing') },
+    missing: { color: 'orange', text: t('Not installed') },
   };
 
-  const { color, installed, status } = statusMap[operatorRow.status];
-
-  return buildInstallStatusLabel(status, installed, total, color, t);
+  return statusMap[operatorRow.status];
 };

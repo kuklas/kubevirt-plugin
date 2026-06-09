@@ -8,6 +8,7 @@ import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '
 
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
+import CapabilityCascadeTableColGroup from './CapabilityCascadeTableColGroup';
 import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityInventoryTableRow from './CapabilityInventoryTableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
@@ -58,21 +59,25 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
 
   return (
     <Table
-      aria-label={t('Virtualization features')}
+      aria-label={t('Recommended virtualization features')}
       className="virt-platform-capability-table"
       id="virt-platform-capability-table"
       isExpandable
       variant={TableVariant.compact}
     >
+      <CapabilityCascadeTableColGroup />
       <Thead>
         <Tr>
-          <Th />
-          <Th>{t('Features')}</Th>
-          <Th>{t('Installed')}</Th>
-          <Th>
+          <Th className="virt-platform-cascade-table__expand-cell" />
+          <Th className="virt-platform-cascade-table__name-cell">{t('Features')}</Th>
+          <Th className="virt-platform-cascade-table__installed-cell">{t('Installed')}</Th>
+          <Th className="virt-platform-cascade-table__management-cell">
             <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
           </Th>
-          <Th screenReaderText={t('Actions')} />
+          <Th
+            className="virt-platform-cascade-table__actions-cell"
+            screenReaderText={t('Actions')}
+          />
         </Tr>
       </Thead>
       {items.map((capability, index) => (

@@ -1,7 +1,17 @@
-import { CapabilityInventoryItem } from './types';
+import { CapabilityInstallStatus, CapabilityInventoryItem } from './types';
+
+const isInstalledStatus = (status: CapabilityInstallStatus): boolean =>
+  status === 'healthy' || status === 'degraded';
 
 export const isPerAssetManagementEnabled = (
   capability: CapabilityInventoryItem,
   operatorAutopilotEnabled: boolean,
-): boolean =>
-  capability.installStatus === 'healthy' && capability.autopilotEnabled && operatorAutopilotEnabled;
+  operatorInstallStatus?: CapabilityInstallStatus,
+): boolean => {
+  if (!capability.autopilotEnabled || !operatorAutopilotEnabled) {
+    return false;
+  }
+
+  const installStatus = operatorInstallStatus ?? capability.installStatus;
+  return isInstalledStatus(installStatus);
+};

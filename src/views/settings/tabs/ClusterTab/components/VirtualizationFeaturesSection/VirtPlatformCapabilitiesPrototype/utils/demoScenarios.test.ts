@@ -90,6 +90,19 @@ const assertScenario = (id: DemoScenarioId, expected: ScenarioExpectation) => {
 describe('demoScenarios', () => {
   it.each<[DemoScenarioId, ScenarioExpectation]>([
     [
+      'ha-alternative-demo',
+      {
+        cardUiById: {
+          'high-availability': 'managed',
+          'host-network': 'managed',
+        },
+        degradedCount: 0,
+        healthyCount: CAPABILITY_TOTAL - 1,
+        preferenceOnCount: CAPABILITY_TOTAL,
+        summaryIncludes: '{{active}} of {{total}} capabilities are active',
+      },
+    ],
+    [
       'live',
       {
         degradedCount: 0,

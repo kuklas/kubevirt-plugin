@@ -8,10 +8,17 @@
   // Stepped indents: feature row → operator row → managed asset row
   --virt-platform-cascade-expand-col: 4.25rem;
   --virt-platform-cascade-operator-indent: var(--pf-t--global--spacer--xl);
-  --virt-platform-cascade-asset-indent: calc(
-    var(--virt-platform-cascade-expand-col) + var(--virt-platform-cascade-operator-indent) +
-      var(--pf-t--global--spacer--lg)
+  --virt-platform-cascade-asset-name-indent: calc(
+    var(--virt-platform-cascade-operator-indent) + var(--pf-t--global--spacer--lg)
   );
+  --virt-platform-cascade-asset-indent: calc(
+    var(--virt-platform-cascade-expand-col) + var(--virt-platform-cascade-asset-name-indent)
+  );
+  --virt-platform-cascade-name-col: 16rem;
+  --virt-platform-cascade-installed-col: 10rem;
+  --virt-platform-cascade-installed-management-gap: var(--pf-t--global--spacer--xl);
+  --virt-platform-cascade-management-col: 12rem;
+  --virt-platform-cascade-actions-col: 3rem;
 
   width: 100%;
 
@@ -168,7 +175,87 @@
     width: 100%;
   }
 
+  %virt-platform-cascade-table-columns {
+    max-width: 100%;
+    table-layout: fixed;
+    width: 100%;
+
+    .virt-platform-cascade-col-expand {
+      width: var(--virt-platform-cascade-expand-col);
+    }
+
+    .virt-platform-cascade-col-name {
+      width: var(--virt-platform-cascade-name-col);
+    }
+
+    .virt-platform-cascade-col-installed {
+      width: var(--virt-platform-cascade-installed-col);
+    }
+
+    .virt-platform-cascade-col-management {
+      width: var(--virt-platform-cascade-management-col);
+    }
+
+    .virt-platform-cascade-col-actions {
+      width: var(--virt-platform-cascade-actions-col);
+    }
+
+    .virt-platform-cascade-table__expand-cell,
+    :is(th, td):nth-child(1) {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-expand-col);
+      min-width: var(--virt-platform-cascade-expand-col);
+      width: var(--virt-platform-cascade-expand-col);
+    }
+
+    .virt-platform-cascade-table__name-cell,
+    :is(th, td):nth-child(2) {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-name-col);
+      min-width: var(--virt-platform-cascade-name-col);
+      width: var(--virt-platform-cascade-name-col);
+    }
+
+    .virt-platform-cascade-table__installed-cell,
+    :is(th, td):nth-child(3) {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-installed-col);
+      min-width: var(--virt-platform-cascade-installed-col);
+      padding-inline-end: var(--virt-platform-cascade-installed-management-gap);
+      width: var(--virt-platform-cascade-installed-col);
+    }
+
+    .virt-platform-cascade-table__management-cell,
+    :is(th, td):nth-child(4) {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-management-col);
+      min-width: var(--virt-platform-cascade-management-col);
+      padding-inline-start: var(--pf-t--global--spacer--sm);
+      width: var(--virt-platform-cascade-management-col);
+    }
+
+    .virt-platform-cascade-table__actions-cell,
+    :is(th, td):nth-child(5) {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-actions-col);
+      min-width: var(--virt-platform-cascade-actions-col);
+      text-align: end;
+      white-space: nowrap;
+      width: var(--virt-platform-cascade-actions-col);
+    }
+  }
+
+  .virt-platform-cascade-table__name-indent--operator {
+    padding-inline-start: var(--virt-platform-cascade-operator-indent);
+  }
+
+  .virt-platform-cascade-table__name-indent--asset {
+    padding-inline-start: var(--virt-platform-cascade-asset-name-indent);
+  }
+
   .virt-platform-capability-table {
+    @extend %virt-platform-cascade-table-columns;
+
     &__enforced-asset-kind {
       font-size: var(--pf-t--global--font--size--body--sm);
       font-weight: var(--pf-t--global--font--weight--body--bold);
@@ -179,7 +266,6 @@
       font-size: var(--pf-t--global--font--size--body--sm);
       word-break: break-word;
     }
-    width: 100%;
 
     // Summary rows only (not nested expanded operator/asset tables)
     > tbody > tr:first-child {
@@ -207,7 +293,6 @@
 
     &__actions-cell {
       text-align: end;
-      width: 1%;
       white-space: nowrap;
     }
 
@@ -225,7 +310,7 @@
     }
 
     &__operators-cell {
-      min-width: 12rem;
+      max-width: 100%;
     }
 
     &__operators-summary {
@@ -250,32 +335,124 @@
     max-width: 48rem;
   }
 
+  %virt-platform-operator-table-columns {
+    max-width: 100%;
+    table-layout: fixed;
+    width: 100%;
+
+    --virt-platform-operator-lifecycle-status-col: 7.25rem;
+    --virt-platform-operator-version-col: 4.25rem;
+    --virt-platform-operator-update-plan-col: 6.5rem;
+
+    .virt-platform-operator-col-expand {
+      width: var(--virt-platform-cascade-expand-col);
+    }
+
+    .virt-platform-operator-col-name {
+      min-width: var(--virt-platform-cascade-name-col);
+      width: auto;
+    }
+
+    .virt-platform-operator-col-lifecycle-status {
+      width: var(--virt-platform-operator-lifecycle-status-col);
+    }
+
+    .virt-platform-operator-col-version {
+      width: var(--virt-platform-operator-version-col);
+    }
+
+    .virt-platform-operator-col-update-plan {
+      width: var(--virt-platform-operator-update-plan-col);
+    }
+
+    .virt-platform-operator-col-installed {
+      width: var(--virt-platform-cascade-installed-col);
+    }
+
+    .virt-platform-operator-col-management {
+      width: var(--virt-platform-cascade-management-col);
+    }
+
+    .virt-platform-operator-col-actions {
+      width: var(--virt-platform-cascade-actions-col);
+    }
+
+    .virt-platform-operator-table__expand-cell {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-expand-col);
+      min-width: var(--virt-platform-cascade-expand-col);
+      width: var(--virt-platform-cascade-expand-col);
+    }
+
+    .virt-platform-operator-table__name-cell {
+      box-sizing: border-box;
+      min-width: var(--virt-platform-cascade-name-col);
+      width: auto;
+    }
+
+    .virt-platform-operator-table__lifecycle-status-cell {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-operator-lifecycle-status-col);
+      min-width: var(--virt-platform-operator-lifecycle-status-col);
+      width: var(--virt-platform-operator-lifecycle-status-col);
+    }
+
+    .virt-platform-operator-table__version-cell {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-operator-version-col);
+      min-width: var(--virt-platform-operator-version-col);
+      width: var(--virt-platform-operator-version-col);
+    }
+
+    .virt-platform-operator-table__update-plan-cell {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-operator-update-plan-col);
+      min-width: var(--virt-platform-operator-update-plan-col);
+      text-align: start;
+      width: var(--virt-platform-operator-update-plan-col);
+    }
+
+    .virt-platform-operator-table__installed-cell {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-installed-col);
+      min-width: var(--virt-platform-cascade-installed-col);
+      padding-inline-end: var(--virt-platform-cascade-installed-management-gap);
+      width: var(--virt-platform-cascade-installed-col);
+    }
+
+    .virt-platform-operator-table__management-cell {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-management-col);
+      min-width: var(--virt-platform-cascade-management-col);
+      padding-inline-start: var(--pf-t--global--spacer--sm);
+      width: var(--virt-platform-cascade-management-col);
+    }
+
+    .virt-platform-operator-table__actions-cell {
+      box-sizing: border-box;
+      max-width: var(--virt-platform-cascade-actions-col);
+      min-width: var(--virt-platform-cascade-actions-col);
+      text-align: end;
+      white-space: nowrap;
+      width: var(--virt-platform-cascade-actions-col);
+    }
+  }
+
   .virt-platform-capability-operators-panel {
     &__operator-name {
       font-weight: var(--pf-t--global--font--weight--body--bold);
     }
 
     &__table {
-      width: 100%;
-
-      thead th:nth-child(2),
-      tbody tr:first-of-type > td.virt-platform-capability-operators-panel__operator-cell {
-        padding-inline-start: var(--virt-platform-cascade-operator-indent);
-      }
+      @extend %virt-platform-operator-table-columns;
     }
   }
 
   .virt-platform-capability-operator-assets-panel {
     padding-block: var(--pf-t--global--spacer--sm);
-    padding-inline: 0 var(--pf-t--global--spacer--md);
 
     &__table {
-      width: 100%;
-
-      thead th.virt-platform-capability-operator-assets-panel__asset-header,
-      tbody td.virt-platform-capability-operator-assets-panel__asset-cell {
-        padding-inline-start: var(--virt-platform-cascade-asset-indent);
-      }
+      @extend %virt-platform-cascade-table-columns;
     }
   }
 
@@ -299,7 +476,6 @@
 
   .virt-platform-capability-assets-panel {
     padding-block: var(--pf-t--global--spacer--sm);
-    padding-inline: var(--pf-t--global--spacer--md) var(--pf-t--global--spacer--md);
 
     &__divider {
       margin-block: var(--pf-t--global--spacer--md);

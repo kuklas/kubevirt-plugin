@@ -29,7 +29,7 @@ describe('getInstallStatusLabelDisplay', () => {
     expect(getCapabilityInstallLabelDisplay(overview, t).text).toBe('Installed (1/2)');
   });
 
-  it('formats operator install labels with counts at the end', () => {
+  it('formats operator install labels without per-row counts', () => {
     const operatorRow = {
       label: 'Node health check',
       operatorName: 'node-healthcheck-operator',
@@ -37,6 +37,6 @@ describe('getInstallStatusLabelDisplay', () => {
       usingAlternativeSolution: false,
     } as CapabilityOperatorRow;
 
-    expect(getOperatorInstallLabelDisplay(operatorRow, t).text).toBe('Not installed (0/1)');
+    expect(getOperatorInstallLabelDisplay(operatorRow, t).text).toBe('Not installed');
   });
 });

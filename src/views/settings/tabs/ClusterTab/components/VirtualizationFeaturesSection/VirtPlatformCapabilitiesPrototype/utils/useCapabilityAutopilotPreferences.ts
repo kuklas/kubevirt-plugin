@@ -8,6 +8,7 @@ import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/compon
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 
 import { getDefaultAutopilotById } from './getDefaultAutopilotById';
+import { resolveScenarioAlternativeOperatorsById } from './resolveScenarioAlternativeOperatorsById';
 import { resolveScenarioAutopilotById } from './resolveScenarioAutopilotById';
 import { CapabilityId } from './types';
 
@@ -67,7 +68,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     setAutopilotById(resolveScenarioAutopilotById(activeScenario));
     setDisabledAssetsById({});
     setDisabledOperatorsById({});
-    setAlternativeOperatorsById({});
+    setAlternativeOperatorsById(resolveScenarioAlternativeOperatorsById(activeScenario));
   }, [activeScenario, capabilityIds, isLiveScenario, scenarioId]);
 
   const setAutopilotEnabled = useCallback((id: CapabilityId, enabled: boolean) => {

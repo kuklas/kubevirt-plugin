@@ -31,7 +31,7 @@ const CapabilityInventoryCardGrid: FC<CapabilityInventoryCardGridProps> = ({
         <Title headingLevel="h4">{t('Configured objects')}</Title>
         <Content component={ContentVariants.p}>
           {t(
-            'When you install recommended operators for virtualization, OpenShift applies configured objects for each feature.',
+            'When you install recommended operators for virtualization, OpenShift Virtualization applies and maintains configured objects for each feature using recommended best practices. You can opt out per feature or object if you prefer to manage settings yourself.',
           )}
         </Content>
       </StackItem>

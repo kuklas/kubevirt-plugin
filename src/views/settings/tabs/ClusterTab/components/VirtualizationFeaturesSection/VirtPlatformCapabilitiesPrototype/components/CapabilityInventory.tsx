@@ -1,5 +1,6 @@
 import React, { FC, useCallback, useState } from 'react';
 
+import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Skeleton, Stack, StackItem } from '@patternfly/react-core';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
@@ -26,6 +27,7 @@ import CapabilityUninstallOperatorModal from './CapabilityUninstallOperatorModal
 import GlobalAutopilotOptOutModal from './GlobalAutopilotOptOutModal';
 
 const CapabilityInventory: FC = () => {
+  const { t } = useKubevirtTranslation();
   const { layoutVariantId } = useVirtCapabilityDemo();
   const { disabledAssetsById } = useVirtPlatformCapabilitiesAutopilot();
   const {
@@ -120,44 +122,50 @@ const CapabilityInventory: FC = () => {
 
   return (
     <>
-      {isCardLayout ? (
-        <CapabilityEnforcementInventory
-          canManageAutopilot={canManageAutopilot}
-          items={items}
-          onRequestAssetOptOut={handleRequestAssetOptOut}
-          onRequestManualControl={handleRequestOptOut}
-          onRequestOperatorUninstall={handleRequestOperatorUninstall}
-          onRequestUninstallAll={handleRequestUninstallAll}
-          onRequestViewConfiguration={setConfigViewTarget}
-          onResumeEnforcement={handleAllowAutopilot}
-        />
-      ) : (
-        <Stack hasGutter>
-          <StackItem>
-            <AutopilotAttentionPanel items={items} />
-          </StackItem>
-          <StackItem>
-            <BundleOperatorsInstallBar
+      <Stack hasGutter>
+        <StackItem>
+          <BundleOperatorsInstallBar
+            canManageAutopilot={canManageAutopilot}
+            installButtonLabel={isCardLayout ? t('Install all missing') : undefined}
+            items={items}
+            manualAutopilotOperatorCount={manualAutopilotOperatorCount}
+            onRequestGlobalOptOut={() => setIsGlobalOptOutOpen(true)}
+            showGlobalAutopilotControl={!isCardLayout}
+          />
+        </StackItem>
+        <StackItem>
+          {isCardLayout ? (
+            <CapabilityEnforcementInventory
               canManageAutopilot={canManageAutopilot}
               items={items}
-              manualAutopilotOperatorCount={manualAutopilotOperatorCount}
-              onRequestGlobalOptOut={() => setIsGlobalOptOutOpen(true)}
-            />
-          </StackItem>
-          <StackItem>
-            <CapabilityInventoryTable
-              canManageAutopilot={canManageAutopilot}
-              items={items}
-              onAllowAutopilot={handleAllowAutopilot}
               onRequestAssetOptOut={handleRequestAssetOptOut}
-              onRequestOperatorOptOut={handleRequestOperatorOptOut}
+              onRequestManualControl={handleRequestOptOut}
               onRequestOperatorUninstall={handleRequestOperatorUninstall}
-              onRequestOptOut={handleRequestOptOut}
               onRequestUninstallAll={handleRequestUninstallAll}
+              onRequestViewConfiguration={setConfigViewTarget}
+              onResumeEnforcement={handleAllowAutopilot}
             />
-          </StackItem>
-        </Stack>
-      )}
+          ) : (
+            <Stack hasGutter>
+              <StackItem>
+                <AutopilotAttentionPanel items={items} />
+              </StackItem>
+              <StackItem>
+                <CapabilityInventoryTable
+                  canManageAutopilot={canManageAutopilot}
+                  items={items}
+                  onAllowAutopilot={handleAllowAutopilot}
+                  onRequestAssetOptOut={handleRequestAssetOptOut}
+                  onRequestOperatorOptOut={handleRequestOperatorOptOut}
+                  onRequestOperatorUninstall={handleRequestOperatorUninstall}
+                  onRequestOptOut={handleRequestOptOut}
+                  onRequestUninstallAll={handleRequestUninstallAll}
+                />
+              </StackItem>
+            </Stack>
+          )}
+        </StackItem>
+      </Stack>
       {!isCardLayout && (
         <GlobalAutopilotOptOutModal
           isOpen={isGlobalOptOutOpen}

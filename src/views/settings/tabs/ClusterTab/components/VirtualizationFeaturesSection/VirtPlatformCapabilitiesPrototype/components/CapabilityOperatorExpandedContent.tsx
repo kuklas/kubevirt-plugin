@@ -59,6 +59,7 @@ const CapabilityOperatorExpandedContent: FC<CapabilityOperatorExpandedContentPro
             onRequestViewConfiguration={onRequestViewConfiguration}
             onToggleAssetAutopilot={onToggleAssetAutopilot}
             operatorAutopilotEnabled={operatorAutopilotEnabled}
+            operatorInstallStatus={operatorRow.status}
           />
         ) : (
           <CapabilityOperatorManagedAssetsPanel
@@ -69,6 +70,7 @@ const CapabilityOperatorExpandedContent: FC<CapabilityOperatorExpandedContentPro
             onRequestAssetOptOut={onRequestAssetOptOut}
             onToggleAssetAutopilot={onToggleAssetAutopilot}
             operatorAutopilotEnabled={operatorAutopilotEnabled}
+            operatorInstallStatus={operatorRow.status}
           />
         ))}
       {showOperatorSettings && (

@@ -51,16 +51,16 @@ const CapabilityManagedAssetTableRow: FC<CapabilityManagedAssetTableRowProps> = 
 
   return (
     <Tr data-test={`virt-platform-asset-${asset.asset}`}>
-      <Td
-        className="virt-platform-capability-operator-assets-panel__asset-cell"
-        dataLabel={t('Configured object')}
-      >
-        {asset.asset}
+      <Td className="virt-platform-cascade-table__expand-cell" />
+      <Td className="virt-platform-cascade-table__name-cell" dataLabel={t('Configured object')}>
+        <span className="virt-platform-cascade-table__name-indent--asset">{asset.asset}</span>
       </Td>
-      <Td dataLabel={t('Status')}>
+      <Td className="virt-platform-cascade-table__installed-cell" dataLabel={t('Status')}>
         <AutopilotAssetStatusLabel status={asset.status} />
       </Td>
-      <Td dataLabel={t('Autopilot')}>{autopilotCell}</Td>
+      <Td className="virt-platform-cascade-table__management-cell" dataLabel={t('Autopilot')}>
+        {autopilotCell}
+      </Td>
       <Td className="virt-platform-capability-table__actions-cell" dataLabel={t('Actions')}>
         <CapabilityAssetActionsMenu
           asset={asset}

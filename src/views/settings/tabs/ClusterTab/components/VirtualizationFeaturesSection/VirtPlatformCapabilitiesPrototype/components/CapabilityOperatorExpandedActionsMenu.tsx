@@ -8,6 +8,7 @@ import { Dropdown, DropdownItem, DropdownList, Tooltip } from '@patternfly/react
 import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { CapabilityOperatorRow } from '../utils/getCapabilityOperatorOverview';
 import { getOperatorSubscription } from '../utils/getCapabilityOperatorSubscriptions';
 import { getOperatorNavigationUrl } from '../utils/getOperatorNavigationUrl';
@@ -39,6 +40,8 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
   const { t } = useKubevirtTranslation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const { scenarioId } = useVirtCapabilityDemo();
+  const isLiveScenario = scenarioId === 'live';
   const [activeNamespace] = useActiveNamespace();
   const { operatorDetailsMap, operatorItemsMap, operatorResources } =
     useVirtualizationFeaturesContext();
@@ -65,8 +68,8 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
   );
 
   const hasSubscription = Boolean(getOperatorSubscription(operatorName, operatorItemsMap));
-  const canShowUninstall =
-    (operatorStatus === 'healthy' || operatorStatus === 'degraded') && hasSubscription;
+  const isInstalledOperator = operatorStatus === 'healthy' || operatorStatus === 'degraded';
+  const canShowUninstall = isInstalledOperator && (isLiveScenario ? hasSubscription : true);
   const isUninstallBlocked = operatorStatus === 'installing';
 
   const uninstallItem = (() => {
@@ -124,7 +127,7 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
           <div>
             <DropdownItem isAriaDisabled>
               {operatorRow.usingAlternativeSolution
-                ? t('Recommend this operator again')
+                ? t('Stop using alternative solution')
                 : t('Use alternative solution')}
             </DropdownItem>
           </div>
@@ -141,7 +144,7 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
           }}
           key="alternative-solution"
         >
-          {t('Recommend this operator again')}
+          {t('Stop using alternative solution')}
         </DropdownItem>
       );
     }

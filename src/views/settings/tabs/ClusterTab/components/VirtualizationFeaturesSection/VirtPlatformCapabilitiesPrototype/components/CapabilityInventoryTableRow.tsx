@@ -98,9 +98,10 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
               onToggle: onToggleExpand,
               rowIndex,
             }}
+            className="virt-platform-cascade-table__expand-cell"
           />
         ) : (
-          <Td>
+          <Td className="virt-platform-cascade-table__expand-cell">
             {isOptedOut && !hasOperators && (
               <Tooltip content={t('Expand is unavailable for this capability.')}>
                 <span
@@ -113,7 +114,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
             )}
           </Td>
         )}
-        <Td dataLabel={t('Features')}>
+        <Td className="virt-platform-cascade-table__name-cell" dataLabel={t('Features')}>
           <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
             <FlexItem>
               <span className="virt-platform-capability-table__capability-name">
@@ -125,10 +126,13 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
             </FlexItem>
           </Flex>
         </Td>
-        <Td dataLabel={t('Installed')}>
+        <Td className="virt-platform-cascade-table__installed-cell" dataLabel={t('Installed')}>
           <CapabilityOperatorCell capability={capability} />
         </Td>
-        <Td dataLabel={getInventoryManagementColumnLabel(copyVariant, t)}>
+        <Td
+          className="virt-platform-cascade-table__management-cell"
+          dataLabel={getInventoryManagementColumnLabel(copyVariant, t)}
+        >
           {isEnforcementCopy ? (
             <CapabilityEnforcementCell capability={capability} />
           ) : (

@@ -36,7 +36,7 @@ const VirtPlatformCapabilitiesSectionContent: FC = () => {
           className="virt-platform-capabilities-section__toggle-content"
           gap={{ default: 'gapMd' }}
         >
-          <FlexItem>{t('Virtualization features')}</FlexItem>
+          <FlexItem>{t('Recommended virtualization features')}</FlexItem>
           {loaded && counts.total > 0 && (
             <FlexItem>
               <CapabilityFeaturesInstallSummaryText
