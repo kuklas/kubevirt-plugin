@@ -31,8 +31,14 @@ const CapabilityInventoryCardGrid: FC<CapabilityInventoryCardGridProps> = ({
         <Title headingLevel="h4">{t('Configured objects')}</Title>
         <Content component={ContentVariants.p}>
           {t(
-            'When you install recommended operators for virtualization, OpenShift Virtualization applies and maintains configured objects for each feature using recommended best practices. You can opt out per feature or object if you prefer to manage settings yourself.',
+            'When you install the recommended bundle for virtualization, OpenShift Virtualization applies and maintains configured objects for each feature using recommended best practices.',
           )}
+        </Content>
+        <Content
+          className="virt-platform-capabilities-card-layout__part-intro-note"
+          component={ContentVariants.small}
+        >
+          {t('You can opt out per feature or object if you prefer to manage settings yourself.')}
         </Content>
       </StackItem>
       <StackItem>

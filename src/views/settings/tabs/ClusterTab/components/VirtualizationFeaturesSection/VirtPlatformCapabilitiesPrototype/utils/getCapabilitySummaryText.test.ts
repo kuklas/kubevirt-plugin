@@ -28,13 +28,13 @@ const createItem = (overrides: Partial<CapabilityInventoryItem> = {}): Capabilit
 });
 
 describe('getCapabilityInstallSummaryHint', () => {
-  it('returns partial active count for the install toolbar', () => {
+  it('returns partial installed count for the install toolbar', () => {
     const items = [
       createItem({ installStatus: 'healthy' }),
       createItem({ id: 'host-network', installStatus: 'missing' }),
     ];
 
-    expect(getCapabilityInstallSummaryHint(items, t)).toBe('1 of 2 active');
+    expect(getCapabilityInstallSummaryHint(items, t)).toBe('1 of 2 installed');
   });
 
   it('returns null when all features are active', () => {

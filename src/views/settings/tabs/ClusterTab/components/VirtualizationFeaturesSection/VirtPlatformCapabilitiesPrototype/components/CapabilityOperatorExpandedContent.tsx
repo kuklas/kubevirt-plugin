@@ -47,7 +47,14 @@ const CapabilityOperatorExpandedContent: FC<CapabilityOperatorExpandedContentPro
   );
 
   return (
-    <>
+    <div className="virt-platform-cascade-panel virt-platform-cascade-panel--operator-detail">
+      {showOperatorSettings && (
+        <CapabilityOperatorSettingsSection
+          operatorName={operatorRow.operatorName}
+          operatorStatus={operatorRow.status}
+          showDivider={hasManagedAssets}
+        />
+      )}
       {hasManagedAssets &&
         (isEnforcementCopy && onRequestViewConfiguration ? (
           <CapabilityEnforcedAssetsPanel
@@ -73,14 +80,7 @@ const CapabilityOperatorExpandedContent: FC<CapabilityOperatorExpandedContentPro
             operatorInstallStatus={operatorRow.status}
           />
         ))}
-      {showOperatorSettings && (
-        <CapabilityOperatorSettingsSection
-          operatorName={operatorRow.operatorName}
-          operatorStatus={operatorRow.status}
-          showDivider={hasManagedAssets}
-        />
-      )}
-    </>
+    </div>
   );
 };
 

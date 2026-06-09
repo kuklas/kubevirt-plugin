@@ -28,6 +28,7 @@ export const documentationURL = {
   DESCHEDULER: `${KV_UG_URL}/user-guide/operations/node_assignment/#node-balancing-with-descheduler`,
   DESCHEDULER_ENABLING: `${REDHAT_DOC_URL}/html/virtualization/managing-vms#virt-enabling-descheduler-evictions`,
   DEV_PREVIEW: `${RH_ACCESS_URL}/support/offerings/devpreview`,
+  DISCONNECTED_OPERATOR_MIRRORING: `${RH_DOC_URL}/openshift_container_platform/4.21/html/disconnected_environments/installing-mirroring-disconnected`,
   DYNAMIC_SSH_KEY_INJECTION: `${REDHAT_DOC_URL}/html/virtualization/managing-vms#virt-accessing-vm-ssh`,
   FREE_PAGE_REPORTING:
     'https://developers.redhat.com/articles/2024/03/13/save-memory-openshift-virtualization-using-free-page-reporting',

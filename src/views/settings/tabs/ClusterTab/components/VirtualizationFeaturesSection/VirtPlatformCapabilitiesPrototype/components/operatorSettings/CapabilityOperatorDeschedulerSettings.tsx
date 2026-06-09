@@ -8,15 +8,7 @@ import {
 } from '@kubevirt-utils/resources/descheduler/types';
 import { updateDeviationThreshold } from '@kubevirt-utils/resources/descheduler/utils';
 import { isEmpty, kubevirtConsole } from '@kubevirt-utils/utils/utils';
-import {
-  Content,
-  ContentVariants,
-  Flex,
-  FlexItem,
-  Stack,
-  StackItem,
-  Tooltip,
-} from '@patternfly/react-core';
+import { Flex, FlexItem, Tooltip } from '@patternfly/react-core';
 import { SimpleSelect } from '@patternfly/react-templates';
 import { useSettingsCluster } from '@settings/context/SettingsClusterContext';
 import DeschedulerThresholdHelp from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtualizationFeaturesList/components/LoadBalanceSection/components/DeschedulerThresholdHelp';
@@ -69,34 +61,28 @@ const CapabilityOperatorDeschedulerSettings: FC<CapabilityOperatorDeschedulerSet
   const tooltipRef = useRef<HTMLSpanElement>(null);
 
   return (
-    <Stack className="virt-platform-capability-operator-settings-panel__content" hasGutter>
-      <StackItem>
-        <Content component={ContentVariants.small}>
-          {t(
-            'The Kube Descheduler Operator provides the ability to evict a running Pod so that the Pod can be rescheduled onto a more suitable Node.',
-          )}
-        </Content>
-      </StackItem>
-      <StackItem>{t('You can set a target balance level to guide the process.')}</StackItem>
-      <StackItem>
-        <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
-          <FlexItem>
-            <span ref={tooltipRef}>
-              <SimpleSelect
-                initialOptions={deviationThresholdSelectOptions}
-                isDisabled={isSelectDisabled}
-                onSelect={handleDeviationThresholdChange}
-                placeholder={t('Select threshold')}
-              />
-            </span>
-          </FlexItem>
-          <FlexItem>
-            <DeschedulerThresholdHelp />
-          </FlexItem>
-        </Flex>
+    <Flex
+      alignItems={{ default: 'alignItemsCenter' }}
+      className="virt-platform-capability-operator-settings-panel__content"
+      gap={{ default: 'gapSm' }}
+      wrap="wrap"
+    >
+      <FlexItem>{t('Configure a threshold to balance VMs across nodes.')}</FlexItem>
+      <FlexItem>
+        <span ref={tooltipRef}>
+          <SimpleSelect
+            initialOptions={deviationThresholdSelectOptions}
+            isDisabled={isSelectDisabled}
+            onSelect={handleDeviationThresholdChange}
+            placeholder={t('Select threshold')}
+          />
+        </span>
         {isSelectDisabled && <Tooltip content={tooltipContent} triggerRef={tooltipRef} />}
-      </StackItem>
-    </Stack>
+      </FlexItem>
+      <FlexItem>
+        <DeschedulerThresholdHelp />
+      </FlexItem>
+    </Flex>
   );
 };
 

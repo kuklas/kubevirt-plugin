@@ -1,0 +1,17 @@
+.features-configuration-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-t--global--spacer--md);
+
+  &__subtabs {
+    margin-bottom: 0;
+  }
+
+  &__content {
+    min-width: 0;
+  }
+}
+
+.settings-tab__content:has(.features-configuration-tab .virt-platform-capabilities-section) {
+  max-width: none;
+}

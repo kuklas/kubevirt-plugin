@@ -11,7 +11,7 @@ const baseCapability = (overrides: Partial<CapabilityInventoryItem>): Capability
   id: 'vm-migration',
   installStatus: 'healthy',
   operators: [MTV_OPERATOR_NAME],
-  title: 'Migration Toolkit for Virtualization',
+  title: 'Migrate VMs to OpenShift',
   ...overrides,
 });
 

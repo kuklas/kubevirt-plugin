@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useState } from 'react';
+import React, { FC, useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
 import ClusterDropdown from '@kubevirt-utils/components/ClusterProjectDropdown/ClusterDropdown';
@@ -23,12 +23,36 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useFleetClusterNames, useHubClusterName } from '@stolostron/multicluster-sdk';
 
 import { SettingsClusterProvider } from './context/SettingsClusterContext';
-import { createSettingsSearchURL, SEARCH_ITEMS } from './search/search';
+import { createSettingsSearchURL, getSettingsSearchItems } from './search/search';
 import ScenarioDemoBannerPortal from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/components/ScenarioDemoBannerPortal';
-import { VirtCapabilityDemoProvider } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
+import {
+  useVirtCapabilityDemo,
+  VirtCapabilityDemoProvider,
+} from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
+import { isFeaturesConfigurationTabLayout } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 import SettingsTab from './SettingsTab';
 
 import './SettingsPage.scss';
+
+type SettingsPageSearchProps = {
+  placeholder?: string;
+};
+
+const SettingsPageSearch: FC<SettingsPageSearchProps> = ({ placeholder }) => {
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const searchItems = useMemo(
+    () => getSettingsSearchItems(isFeaturesConfigurationTabLayout(layoutVariantId)),
+    [layoutVariantId],
+  );
+
+  return (
+    <ConfigurationSearch
+      createSearchURL={createSettingsSearchURL}
+      placeholder={placeholder}
+      searchItems={searchItems}
+    />
+  );
+};
 
 const SettingsPage: FC = () => {
   useSignals();
@@ -92,10 +116,8 @@ const SettingsPage: FC = () => {
                 </GridItem>
               )}
               <GridItem span={showClusterDropdown ? 8 : 12}>
-                <ConfigurationSearch
-                  createSearchURL={createSettingsSearchURL}
+                <SettingsPageSearch
                   placeholder={showClusterDropdown ? t('Find in selected cluster') : undefined}
-                  searchItems={SEARCH_ITEMS}
                 />
               </GridItem>
             </Grid>

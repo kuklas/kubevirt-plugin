@@ -19,6 +19,10 @@ import {
   getDemoScenarios,
 } from '../utils/demoScenarios';
 import {
+  DisconnectedCatalogPreflightItemId,
+  isDisconnectedCatalogPreflightComplete,
+} from '../utils/disconnectedCatalogPreflightItems';
+import {
   DEFAULT_INVENTORY_LAYOUT_VARIANT_ID,
   getInventoryLayoutVariantById,
   getInventoryLayoutVariants,
@@ -52,10 +56,17 @@ const readStoredLayoutVariantId = (
 type VirtCapabilityDemoContextValue = {
   activeLayoutVariant: InventoryLayoutVariant;
   activeScenario: DemoScenario;
+  disconnectedPreflightChecked: Partial<Record<DisconnectedCatalogPreflightItemId, boolean>>;
+  isDisconnectedPreflightComplete: boolean;
   layoutVariantId: InventoryLayoutVariantId;
   layoutVariants: InventoryLayoutVariant[];
+  requiresDisconnectedPreflight: boolean;
   scenarioId: DemoScenarioId;
   scenarios: DemoScenario[];
+  setDisconnectedPreflightItemChecked: (
+    itemId: DisconnectedCatalogPreflightItemId,
+    checked: boolean,
+  ) => void;
   setLayoutVariantId: (id: InventoryLayoutVariantId) => void;
   setScenarioId: (id: DemoScenarioId) => void;
 };
@@ -82,6 +93,9 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
   const [layoutVariantId, setLayoutVariantIdState] = useState<InventoryLayoutVariantId>(() =>
     readStoredLayoutVariantId(validLayoutVariantIds),
   );
+  const [disconnectedPreflightChecked, setDisconnectedPreflightChecked] = useState<
+    Partial<Record<DisconnectedCatalogPreflightItemId, boolean>>
+  >({});
 
   const resolvedScenarioId = validScenarioIds.includes(scenarioId)
     ? scenarioId
@@ -129,6 +143,29 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
     [resolvedScenarioId, scenarios],
   );
 
+  const requiresDisconnectedPreflight =
+    resolvedScenarioId !== 'live' && Boolean(activeScenario.requiresDisconnectedPreflight);
+
+  const isDisconnectedPreflightComplete = isDisconnectedCatalogPreflightComplete(
+    disconnectedPreflightChecked,
+  );
+
+  useEffect(() => {
+    if (!requiresDisconnectedPreflight) {
+      setDisconnectedPreflightChecked({});
+    }
+  }, [requiresDisconnectedPreflight]);
+
+  const setDisconnectedPreflightItemChecked = useCallback(
+    (itemId: DisconnectedCatalogPreflightItemId, checked: boolean) => {
+      setDisconnectedPreflightChecked((prev) => ({
+        ...prev,
+        [itemId]: checked,
+      }));
+    },
+    [],
+  );
+
   const activeLayoutVariant = useMemo(
     () => getInventoryLayoutVariantById(layoutVariants, resolvedLayoutVariantId),
     [layoutVariants, resolvedLayoutVariantId],
@@ -138,20 +175,28 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
     () => ({
       activeLayoutVariant,
       activeScenario,
+      disconnectedPreflightChecked,
+      isDisconnectedPreflightComplete,
       layoutVariantId: resolvedLayoutVariantId,
       layoutVariants,
+      requiresDisconnectedPreflight,
       scenarioId: resolvedScenarioId,
       scenarios,
+      setDisconnectedPreflightItemChecked,
       setLayoutVariantId,
       setScenarioId,
     }),
     [
       activeLayoutVariant,
       activeScenario,
+      disconnectedPreflightChecked,
+      isDisconnectedPreflightComplete,
       layoutVariants,
+      requiresDisconnectedPreflight,
       resolvedLayoutVariantId,
       resolvedScenarioId,
       scenarios,
+      setDisconnectedPreflightItemChecked,
       setLayoutVariantId,
       setScenarioId,
     ],

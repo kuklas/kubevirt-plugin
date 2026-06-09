@@ -17,6 +17,7 @@ import { OLSPromptType } from '@lightspeed/utils/prompts';
 import { PREVIEW_FEATURES_TAB_IDS } from '@settings/search/constants';
 
 import PasstPopoverContent from '../PasstPopoverContent';
+import VsockPreviewPopoverContent from '../VsockPreviewPopoverContent';
 
 type Feature = {
   canEdit: boolean;
@@ -73,8 +74,9 @@ const usePreviewFeaturesData: UsePreviewFeaturesData = (cluster) => {
     },
     {
       externalLink: documentationURL.GUEST_COMMANDS_WITHOUT_NETWORK,
+      helpPopoverContent: <VsockPreviewPopoverContent />,
       id: VSOCK_FEATURE_GATE,
-      label: t('Enable run commands without network (VSOCK)'),
+      label: t('Enable VSOCK'),
       searchItemId: PREVIEW_FEATURES_TAB_IDS.vsockGuestCommands,
       ...vsockFeatureFlag,
     },

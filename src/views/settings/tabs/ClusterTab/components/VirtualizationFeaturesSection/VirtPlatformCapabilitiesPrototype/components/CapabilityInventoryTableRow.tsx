@@ -29,6 +29,7 @@ type CapabilityInventoryTableRowProps = {
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   copyVariant?: InventoryTableCopyVariant;
+  inventorySearch?: string;
   isExpanded: boolean;
   onAllowAutopilot: (id: CapabilityId) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
@@ -47,6 +48,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
   canManageAutopilot,
   capability,
   copyVariant = 'autopilot',
+  inventorySearch = '',
   isExpanded,
   onAllowAutopilot,
   onRequestAssetOptOut,
@@ -169,6 +171,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
                 capability={capability}
                 copyVariant={copyVariant}
                 disabledAssets={disabledAssets}
+                inventorySearch={inventorySearch}
                 onRequestAssetOptOut={onRequestAssetOptOut}
                 onRequestOperatorOptOut={onRequestOperatorOptOut}
                 onRequestOperatorUninstall={onRequestOperatorUninstall}

@@ -20,6 +20,7 @@ import WorkloadProfileModal from '@kubevirt-utils/components/WorkloadProfileModa
 import { DISABLED_GUEST_SYSTEM_LOGS_ACCESS } from '@kubevirt-utils/hooks/useFeatures/constants';
 import { useFeatures } from '@kubevirt-utils/hooks/useFeatures/useFeatures';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import useVsockFeatureFlag from '@kubevirt-utils/hooks/useVsockFeatureFlag/useVsockFeatureFlag';
 import { isInstanceTypeVM } from '@kubevirt-utils/resources/instancetype/helper';
 import { InstanceTypeUnion } from '@kubevirt-utils/resources/instancetype/types';
 import { asAccessReview, getAnnotation, getName } from '@kubevirt-utils/resources/shared';
@@ -34,6 +35,7 @@ import {
 } from '@kubevirt-utils/resources/vm';
 import { NO_DATA_DASH } from '@kubevirt-utils/resources/vm/utils/constants';
 import { OLSPromptType } from '@lightspeed/utils/prompts';
+import { getCluster } from '@multicluster/helpers/selectors';
 import { K8sVerb } from '@openshift-console/dynamic-plugin-sdk';
 import { DescriptionList, Grid, GridItem, Switch, Title } from '@patternfly/react-core';
 import { useFleetAccessReview } from '@stolostron/multicluster-sdk';
@@ -46,6 +48,7 @@ import {
 
 import DetailsSectionBoot from './components/DetailsSectionBoot';
 import DetailsSectionHardware from './components/DetailsSectionHardware';
+import VsockDescriptionItem from './components/VsockDescriptionItem';
 import {
   updateDescription,
   updatedHostname,
@@ -72,6 +75,9 @@ const DetailsSection: FC<DetailsSectionProps> = ({ allInstanceTypes, instanceTyp
   const [canUpdateVM] = useFleetAccessReview(accessReview || {});
   const { featureEnabled: isGuestSystemLogsDisabled } = useFeatures(
     DISABLED_GUEST_SYSTEM_LOGS_ACCESS,
+  );
+  const { featureEnabled: vsockEnabled, loading: vsockLoading } = useVsockFeatureFlag(
+    getCluster(vm),
   );
 
   const logSerialConsole = vm?.spec?.template?.spec?.domain?.devices?.logSerialConsole;
@@ -235,6 +241,11 @@ const DetailsSection: FC<DetailsSectionProps> = ({ allInstanceTypes, instanceTyp
               isPopover
               olsObj={vm}
               promptType={OLSPromptType.HEADLESS_MODE}
+            />
+            <VsockDescriptionItem
+              isFeatureAvailable={vsockEnabled}
+              isFeatureLoading={vsockLoading}
+              vm={vm}
             />
             <DescriptionItem
               bodyContent={t(

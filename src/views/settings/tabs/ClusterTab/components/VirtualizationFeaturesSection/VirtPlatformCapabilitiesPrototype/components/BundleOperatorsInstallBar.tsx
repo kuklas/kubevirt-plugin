@@ -1,50 +1,41 @@
-import React, { FC, useCallback, useMemo } from 'react';
+import React, { FC, useMemo } from 'react';
 
 import HelpTextIcon from '@kubevirt-utils/components/HelpTextIcon/HelpTextIcon';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Button, ButtonVariant, Divider, Flex, FlexItem } from '@patternfly/react-core';
+import { Divider, Flex, FlexItem, SearchInput } from '@patternfly/react-core';
 import { PopoverPosition } from '@patternfly/react-core';
 
-import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
 import { filterBundleOperatorNames } from '../utils/capabilityOperatorConstants';
 import { getCapabilityInstallSummaryHint } from '../utils/getCapabilitySummaryText';
 import { getOperatorCatalogLabel } from '../utils/getOperatorCatalogLabel';
 import { CapabilityInventoryItem } from '../utils/types';
-import { useInstallPlatformBundle } from '../utils/useInstallPlatformBundle';
 
+import BundleOperatorsInstallButton from './BundleOperatorsInstallButton';
 import GlobalAutopilotControl from './GlobalAutopilotControl';
-import InsufficientPermissionsTooltip from './InsufficientPermissionsTooltip';
 import RecommendedInstallationHelpContent from './RecommendedInstallationHelpContent';
 
 type BundleOperatorsInstallBarProps = {
   canManageAutopilot: boolean;
+  featureSearch: string;
   installButtonLabel?: string;
   items: CapabilityInventoryItem[];
   manualAutopilotOperatorCount: number;
+  onFeatureSearchChange: (value: string) => void;
   onRequestGlobalOptOut: () => void;
   showGlobalAutopilotControl?: boolean;
 };
 
 const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
   canManageAutopilot,
+  featureSearch,
   installButtonLabel,
   items,
   manualAutopilotOperatorCount,
+  onFeatureSearchChange,
   onRequestGlobalOptOut,
   showGlobalAutopilotControl = true,
 }) => {
   const { t } = useKubevirtTranslation();
-  const { canInstallOperators, canInstallOperatorsLoaded, installBundle } =
-    useInstallPlatformBundle();
-
-  const missingOperators = useMemo(() => {
-    const set = new Set(
-      filterBundleOperatorNames(
-        items.filter((item) => item.installStatus === 'missing').flatMap((item) => item.operators),
-      ),
-    );
-    return Array.from(set);
-  }, [items]);
 
   const operatorsByCapability = useMemo(
     () =>
@@ -57,44 +48,7 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
     [items, t],
   );
 
-  const canInstallSomething = missingOperators.length > 0;
-
   const installSummaryHint = useMemo(() => getCapabilityInstallSummaryHint(items, t), [items, t]);
-
-  const doInstallMissing = useCallback(() => {
-    installBundle(buildOperatorsToInstall(missingOperators));
-  }, [installBundle, missingOperators]);
-
-  const action = useMemo(() => {
-    if (!canInstallOperatorsLoaded) {
-      return <span className="virt-platform-capability-table__action-muted">—</span>;
-    }
-
-    if (!canInstallOperators) {
-      return (
-        <InsufficientPermissionsTooltip showTooltip>
-          <span className="virt-platform-capability-table__action-muted">—</span>
-        </InsufficientPermissionsTooltip>
-      );
-    }
-
-    return (
-      <Button
-        isDisabled={!canInstallSomething}
-        onClick={doInstallMissing}
-        variant={ButtonVariant.primary}
-      >
-        {installButtonLabel ?? t('Install recommended')}
-      </Button>
-    );
-  }, [
-    canInstallOperators,
-    canInstallOperatorsLoaded,
-    canInstallSomething,
-    doInstallMissing,
-    installButtonLabel,
-    t,
-  ]);
 
   return (
     <Flex
@@ -103,7 +57,7 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
       gap={{ default: 'gapSm' }}
       wrap="wrap"
     >
-      <FlexItem>{t('Recommended installation')}</FlexItem>
+      <FlexItem>{t('Recommended bundle')}</FlexItem>
       {installSummaryHint && (
         <FlexItem className="virt-platform-capability-toolbar__install-summary">
           {installSummaryHint}
@@ -114,7 +68,7 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
           bodyContent={
             <RecommendedInstallationHelpContent operatorsByCapability={operatorsByCapability} />
           }
-          buttonAriaLabel={t('About recommended installation')}
+          buttonAriaLabel={t('About recommended bundle')}
           className="virt-platform-recommended-installation-help-popover"
           hasAutoWidth
           headerContent={t('Requirements and dependencies')}
@@ -122,7 +76,21 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
           position={PopoverPosition.right}
         />
       </FlexItem>
-      <FlexItem>{action}</FlexItem>
+      <FlexItem>
+        <BundleOperatorsInstallButton installButtonLabel={installButtonLabel} items={items} />
+      </FlexItem>
+      <FlexItem className="virt-platform-capability-toolbar__divider">
+        <Divider orientation={{ default: 'vertical' }} />
+      </FlexItem>
+      <FlexItem className="virt-platform-capability-toolbar__feature-search">
+        <SearchInput
+          aria-label={t('Search features and operators')}
+          onChange={(_event, value) => onFeatureSearchChange(value)}
+          onClear={() => onFeatureSearchChange('')}
+          placeholder={t('Search features and operators')}
+          value={featureSearch}
+        />
+      </FlexItem>
       {showGlobalAutopilotControl && (
         <>
           <FlexItem className="virt-platform-capability-toolbar__divider">

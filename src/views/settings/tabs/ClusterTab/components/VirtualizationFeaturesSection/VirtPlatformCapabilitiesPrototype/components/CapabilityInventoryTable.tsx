@@ -1,10 +1,12 @@
 import React, { FC, useCallback, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Table, TableVariant, Th, Thead, Tr } from '@patternfly/react-table';
+import { Table, TableVariant, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table';
 
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
 import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
+import { useCapabilityInventoryTableSort } from '../utils/useCapabilityInventoryTableSort';
 
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
@@ -16,6 +18,7 @@ import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 type CapabilityInventoryTableProps = {
   canManageAutopilot: boolean;
   copyVariant?: InventoryTableCopyVariant;
+  inventorySearch?: string;
   items: CapabilityInventoryItem[];
   onAllowAutopilot: (id: CapabilityId) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
@@ -31,6 +34,7 @@ type CapabilityInventoryTableProps = {
 const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
   canManageAutopilot,
   copyVariant = 'autopilot',
+  inventorySearch = '',
   items,
   onAllowAutopilot,
   onRequestAssetOptOut,
@@ -43,7 +47,15 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
   onResumeEnforcement,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { isGlobalAutopilotEnabled } = useVirtPlatformCapabilitiesAutopilot();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  const { getSortType, sortedItems } = useCapabilityInventoryTableSort({
+    copyVariant,
+    isGlobalAutopilotEnabled,
+    items,
+    t,
+  });
 
   const toggleExpanded = useCallback((id: string) => {
     setExpandedIds((prev) => {
@@ -69,9 +81,13 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
       <Thead>
         <Tr>
           <Th className="virt-platform-cascade-table__expand-cell" />
-          <Th className="virt-platform-cascade-table__name-cell">{t('Features')}</Th>
-          <Th className="virt-platform-cascade-table__installed-cell">{t('Installed')}</Th>
-          <Th className="virt-platform-cascade-table__management-cell">
+          <Th className="virt-platform-cascade-table__name-cell" sort={getSortType(1)}>
+            {t('Features')}
+          </Th>
+          <Th className="virt-platform-cascade-table__installed-cell" sort={getSortType(2)}>
+            {t('Installed')}
+          </Th>
+          <Th className="virt-platform-cascade-table__management-cell" sort={getSortType(3)}>
             <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
           </Th>
           <Th
@@ -80,26 +96,37 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
           />
         </Tr>
       </Thead>
-      {items.map((capability, index) => (
-        <CapabilityInventoryTableRow
-          canManageAutopilot={canManageAutopilot}
-          capability={capability}
-          copyVariant={copyVariant}
-          isExpanded={expandedIds.has(capability.id)}
-          key={capability.id}
-          onAllowAutopilot={onAllowAutopilot}
-          onRequestAssetOptOut={onRequestAssetOptOut}
-          onRequestManualControl={onRequestManualControl}
-          onRequestOperatorOptOut={onRequestOperatorOptOut}
-          onRequestOperatorUninstall={onRequestOperatorUninstall}
-          onRequestOptOut={onRequestOptOut}
-          onRequestUninstallAll={onRequestUninstallAll}
-          onRequestViewConfiguration={onRequestViewConfiguration}
-          onResumeEnforcement={onResumeEnforcement}
-          onToggleExpand={() => toggleExpanded(capability.id)}
-          rowIndex={index}
-        />
-      ))}
+      {sortedItems.length === 0 ? (
+        <Tbody>
+          <Tr>
+            <Td className="virt-platform-capability-table__empty-cell" colSpan={5}>
+              {t('No matching features or operators')}
+            </Td>
+          </Tr>
+        </Tbody>
+      ) : (
+        sortedItems.map((capability, index) => (
+          <CapabilityInventoryTableRow
+            canManageAutopilot={canManageAutopilot}
+            capability={capability}
+            copyVariant={copyVariant}
+            inventorySearch={inventorySearch}
+            isExpanded={expandedIds.has(capability.id)}
+            key={capability.id}
+            onAllowAutopilot={onAllowAutopilot}
+            onRequestAssetOptOut={onRequestAssetOptOut}
+            onRequestManualControl={onRequestManualControl}
+            onRequestOperatorOptOut={onRequestOperatorOptOut}
+            onRequestOperatorUninstall={onRequestOperatorUninstall}
+            onRequestOptOut={onRequestOptOut}
+            onRequestUninstallAll={onRequestUninstallAll}
+            onRequestViewConfiguration={onRequestViewConfiguration}
+            onResumeEnforcement={onResumeEnforcement}
+            onToggleExpand={() => toggleExpanded(capability.id)}
+            rowIndex={index}
+          />
+        ))
+      )}
     </Table>
   );
 };

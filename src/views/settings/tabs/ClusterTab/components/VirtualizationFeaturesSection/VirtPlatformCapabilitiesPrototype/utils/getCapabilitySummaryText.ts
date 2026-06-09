@@ -13,7 +13,7 @@ export const getCapabilityInstallSummaryHint = (
   const degraded = items.filter((item) => item.installStatus === 'degraded').length;
 
   if (healthy > 0 && healthy < total) {
-    return t('{{active}} of {{total}} active', { active: healthy, total });
+    return t('{{installed}} of {{total}} installed', { installed: healthy, total });
   }
 
   if (healthy === 0 && installing > 0) {

@@ -32,6 +32,10 @@ export const PREVIEW_FEATURES_TAB_IDS = {
   vsockGuestCommands: 'vsock-guest-commands',
 };
 
+export const FEATURES_CONFIGURATION_TAB_IDS = {
+  recommendedVirtualizationFeatures: 'recommended-virtualization-features',
+};
+
 export const SEARCH_ITEM_CHILDREN_TREE = {
   [CLUSTER_TAB_IDS.generalSettings]: [
     CLUSTER_TAB_IDS.liveMigration,
@@ -49,6 +53,7 @@ export const SEARCH_ITEM_CHILDREN_TREE = {
     CLUSTER_TAB_IDS.templatesProject,
   ],
   [CLUSTER_TAB_IDS.virtualizationFeatures]: [CLUSTER_TAB_IDS.loadBalance],
+  [FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures]: [CLUSTER_TAB_IDS.loadBalance],
   [PREVIEW_FEATURES_TAB_IDS.previewFeatures]: [
     PREVIEW_FEATURES_TAB_IDS.treeViewFolders,
     PREVIEW_FEATURES_TAB_IDS.passtUDNNetwork,

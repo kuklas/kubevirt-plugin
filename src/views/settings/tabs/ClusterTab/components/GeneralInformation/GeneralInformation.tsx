@@ -1,6 +1,8 @@
 import React, { FC, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 
 import DescriptionItem from '@kubevirt-utils/components/DescriptionItem/DescriptionItem';
+import { VIRTUALIZATION_PATHS } from '@kubevirt-utils/constants/constants';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { isEmpty } from '@kubevirt-utils/utils/utils';
 import { SubscriptionKind } from '@overview/utils/types';
@@ -16,7 +18,10 @@ import {
   SplitItem,
 } from '@patternfly/react-core';
 import SettingsLink from '@settings/context/SettingsLink';
+import { SETTINGS_TABS } from '@settings/tabs';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
+import { useVirtCapabilityDemo } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
+import { isFeaturesConfigurationTabLayout } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 
 import { useCapabilityInstallCounts } from '../VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/useCapabilityInstallCounts';
 
@@ -45,15 +50,31 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
   version,
 }) => {
   const { t } = useKubevirtTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
   const { operatorResourcesLoaded } = useVirtualizationFeaturesContext();
+  const useFeaturesConfigurationTabLayout = isFeaturesConfigurationTabLayout(layoutVariantId);
 
   const capabilityInstallCounts = useCapabilityInstallCounts();
 
   const onJumpToCapabilities = useCallback(() => {
+    if (useFeaturesConfigurationTabLayout) {
+      const settingsPath = VIRTUALIZATION_PATHS.SETTINGS;
+      const basePath = location.pathname.replace(
+        new RegExp(`/${settingsPath}.*$`),
+        `/${settingsPath}`,
+      );
+      navigate(
+        `${basePath}/${SETTINGS_TABS.FEATURES_CONFIGURATION}#virt-platform-capability-table`,
+      );
+      return;
+    }
+
     document
       .getElementById('virt-platform-capability-table')
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+  }, [location.pathname, navigate, useFeaturesConfigurationTabLayout]);
 
   const getUpdateStatusContent = () => {
     if (!loaded) return <Skeleton />;
@@ -106,7 +127,7 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
         <DescriptionList>
           <DescriptionItem
             bodyContent={t(
-              'Recommended capabilities are based on the Assisted Installer virtualization bundle.',
+              'Recommended features are based on the Assisted Installer virtualization bundle.',
             )}
             descriptionData={
               operatorResourcesLoaded ? (
@@ -119,7 +140,7 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
                     }
                     isCompact
                   >
-                    {t('{{active}}/{{total}} active', {
+                    {t('{{active}}/{{total}} installed', {
                       active: capabilityInstallCounts.healthy,
                       total: capabilityInstallCounts.total,
                     })}
@@ -129,7 +150,7 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
                 <Skeleton />
               )
             }
-            descriptionHeader={t('Recommended capabilities')}
+            descriptionHeader={t('Recommended features')}
             isPopover
           />
         </DescriptionList>

@@ -92,14 +92,14 @@ const capabilityCopy = (
     helpBody: t(
       'The Local Storage Operator allows provisioning persistent volumes from local disks. Often activated with OpenShift Virtualization.',
     ),
-    title: t('Local storage'),
+    title: t('Storage on local disks'),
   },
   'multicluster-engine': {
     description: t('Create, import, and manage multiple OpenShift clusters from this hub cluster.'),
     helpBody: t(
       'Multicluster engine is included when you select the Virtualization bundle in the Assisted Installer on console.redhat.com.',
     ),
-    title: t('Multicluster engine'),
+    title: t('Manage clusters from a hub'),
   },
   'node-feature-discovery': {
     description: t(
@@ -108,7 +108,7 @@ const capabilityCopy = (
     helpBody: t(
       'Node Feature Discovery Operator labels nodes with hardware capabilities. Bundled with virtualization on console.redhat.com.',
     ),
-    title: t('Node feature discovery'),
+    title: t('Hardware-aware scheduling'),
   },
   numa: {
     description: t('NUMA-aware scheduling to improve workload performance on NUMA systems.'),
@@ -122,7 +122,7 @@ const capabilityCopy = (
     helpBody: t(
       'OpenShift sandboxed containers Operator is selected with the Virtualization bundle in the Assisted Installer.',
     ),
-    title: t('Sandboxed containers'),
+    title: t('Isolated workloads (Kata)'),
   },
   'virtualization-dashboards': {
     description: t(
@@ -138,7 +138,7 @@ const capabilityCopy = (
     helpBody: t(
       'The Migration Toolkit for Virtualization Operator is included in the virtualization bundle on console.redhat.com.',
     ),
-    title: t('Migration Toolkit for Virtualization'),
+    title: t('Migrate VMs to OpenShift'),
   },
 });
 

@@ -31,7 +31,10 @@ export type OperatorAutopilotOptOutTarget = {
   operatorName: VirtualizationFeatureOperators;
 };
 
+type CapabilityOperatorOptOutCopyVariant = 'autopilot' | 'enforcement';
+
 type CapabilityOperatorOptOutModalProps = {
+  copyVariant?: CapabilityOperatorOptOutCopyVariant;
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -39,6 +42,7 @@ type CapabilityOperatorOptOutModalProps = {
 };
 
 const CapabilityOperatorOptOutModal: FC<CapabilityOperatorOptOutModalProps> = ({
+  copyVariant = 'autopilot',
   isOpen,
   onClose,
   onConfirm,
@@ -66,21 +70,32 @@ const CapabilityOperatorOptOutModal: FC<CapabilityOperatorOptOutModalProps> = ({
     return null;
   }
 
+  const isEnforcementCopy = copyVariant === 'enforcement';
+  const modalTitle = isEnforcementCopy
+    ? t('Stop managing all objects for {{operator}}?', { operator: target.operatorLabel })
+    : t('Opt out of autopilot for {{operator}}?', { operator: target.operatorLabel });
+  const modalLead = isEnforcementCopy
+    ? t(
+        'OpenShift Virtualization will stop maintaining and applying recommended configuration for all objects managed by this operator.',
+      )
+    : t('Are you sure you want to opt out? Autopilot stops managing this operator.');
+  const confirmLabel = isEnforcementCopy
+    ? t('Stop managing all objects')
+    : t('Opt out of autopilot');
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} variant={ModalVariant.small}>
-      <ModalHeader
-        title={t('Opt out of autopilot for {{operator}}?', { operator: target.operatorLabel })}
-      />
+      <ModalHeader title={modalTitle} />
       <ModalBody>
         <Stack hasGutter>
+          <StackItem>{modalLead}</StackItem>
           <StackItem>
-            {t('Are you sure you want to opt out? Autopilot stops managing this operator.')}
-          </StackItem>
-          <StackItem>
-            {t(
-              'The operator stays installed. Add this on HyperConverged in openshift-cnv for {{feature}}:',
-              { feature: target.capability.title },
-            )}
+            {isEnforcementCopy
+              ? t('The operator stays installed. Add this on HyperConverged in openshift-cnv:')
+              : t(
+                  'The operator stays installed. Add this on HyperConverged in openshift-cnv for {{feature}}:',
+                  { feature: target.capability.title },
+                )}
           </StackItem>
           <StackItem>
             <CodeBlock>
@@ -103,7 +118,7 @@ const CapabilityOperatorOptOutModal: FC<CapabilityOperatorOptOutModalProps> = ({
           {t('Cancel')}
         </Button>
         <Button onClick={onConfirm} variant={ButtonVariant.primary}>
-          {t('Opt out of autopilot')}
+          {confirmLabel}
         </Button>
       </ModalFooter>
     </Modal>

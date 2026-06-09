@@ -4,16 +4,23 @@ import { useLocation, useNavigate } from 'react-router';
 import { VIRTUALIZATION_PATHS } from '@kubevirt-utils/constants/constants';
 import { useIsAdmin } from '@kubevirt-utils/hooks/useIsAdmin';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { isFeaturesConfigurationTabLayout } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 
-import { getTabs } from '../tabs';
+import { getTabs, SETTINGS_TABS } from '../tabs';
+import { useVirtCapabilityDemo } from '../tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
 
 export const useSettingsTabs = () => {
   const { t } = useKubevirtTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const isAdmin = useIsAdmin();
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const useFeaturesConfigurationTabLayout = isFeaturesConfigurationTabLayout(layoutVariantId);
 
-  const tabs = useMemo(() => getTabs(isAdmin, t).filter((tab) => tab.isEnabled), [isAdmin, t]);
+  const tabs = useMemo(
+    () => getTabs(isAdmin, t, useFeaturesConfigurationTabLayout).filter((tab) => tab.isEnabled),
+    [isAdmin, t, useFeaturesConfigurationTabLayout],
+  );
 
   const getActiveTabFromURL = useCallback(() => {
     const settingsPath = VIRTUALIZATION_PATHS.SETTINGS;
@@ -54,14 +61,55 @@ export const useSettingsTabs = () => {
   );
 
   useEffect(() => {
+    const settingsPath = VIRTUALIZATION_PATHS.SETTINGS;
+    const featuresConfigurationPathRegex = new RegExp(`/${settingsPath}/features-configuration/?$`);
+    const previewFeaturesPathRegex = new RegExp(`/${settingsPath}/features/?$`);
+
+    if (
+      !useFeaturesConfigurationTabLayout &&
+      featuresConfigurationPathRegex.test(location.pathname)
+    ) {
+      const basePath = location.pathname.replace(
+        new RegExp(`/${settingsPath}.*$`),
+        `/${settingsPath}`,
+      );
+      navigate(`${basePath}/${SETTINGS_TABS.CLUSTER}${location.hash}`, { replace: true });
+      return;
+    }
+
+    if (useFeaturesConfigurationTabLayout && previewFeaturesPathRegex.test(location.pathname)) {
+      const basePath = location.pathname.replace(
+        new RegExp(`/${settingsPath}.*$`),
+        `/${settingsPath}`,
+      );
+      navigate(`${basePath}/${SETTINGS_TABS.FEATURES_CONFIGURATION}${location.hash}`, {
+        replace: true,
+      });
+      return;
+    }
+
     const tabFromURL = getActiveTabFromURL();
 
     if (tabFromURL) {
       setActiveTab(tabFromURL);
-    } else {
-      redirectTab(tabs[0]?.name, true);
+      return;
     }
-  }, [getActiveTabFromURL, redirectTab, tabs]);
 
-  return { activeTab, redirectTab, tabs };
+    if (tabs.some((tab) => tab.name === activeTab)) {
+      return;
+    }
+
+    redirectTab(tabs[0]?.name, true);
+  }, [
+    activeTab,
+    getActiveTabFromURL,
+    location.hash,
+    location.pathname,
+    navigate,
+    redirectTab,
+    tabs,
+    useFeaturesConfigurationTabLayout,
+  ]);
+
+  return { activeTab, redirectTab, tabs, useFeaturesConfigurationTabLayout };
 };

@@ -15,6 +15,7 @@ export type DemoScenarioId =
   | 'all-missing-autopilot-off'
   | 'degraded-autopilot-off'
   | 'degraded-autopilot-on'
+  | 'disconnected-incomplete-catalog'
   | 'global-autopilot-off'
   | 'ha-alternative-demo'
   | 'installing'
@@ -38,6 +39,8 @@ export type DemoScenario = {
   isGlobalAutopilotEnabled?: boolean;
   label: string;
   loaded: boolean;
+  /** Internal demo only: disconnected preflight checklist required before install. */
+  requiresDisconnectedPreflight?: boolean;
   savedAutopilotById?: Partial<Record<CapabilityId, boolean>>;
   statusByCapability: Record<CapabilityId, CapabilityInstallStatus>;
 };
@@ -103,6 +106,18 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
       ...allHealthy(),
       'high-availability': 'missing',
     },
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    description: t(
+      'Disconnected cluster with missing operators. Complete the mirrored catalog checklist to enable install.',
+    ),
+    id: 'disconnected-incomplete-catalog',
+    isGlobalAutopilotEnabled: true,
+    label: t('Disconnected: incomplete catalog'),
+    loaded: true,
+    requiresDisconnectedPreflight: true,
+    statusByCapability: mostlyHealthyPartialMissing(),
   },
   {
     autopilotById: allAutopilotOn(),

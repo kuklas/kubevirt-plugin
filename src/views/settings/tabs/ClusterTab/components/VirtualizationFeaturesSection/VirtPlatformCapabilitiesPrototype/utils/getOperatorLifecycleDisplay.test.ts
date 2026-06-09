@@ -1,4 +1,4 @@
-import { InstallPlanApproval } from '@overview/utils/types';
+import { InstallPlanApproval, SubscriptionState } from '@overview/utils/types';
 
 import {
   getOperatorLifecycleDisplay,
@@ -85,7 +85,7 @@ describe('getOperatorLifecycleDisplay', () => {
             currentCSV: 'node-healthcheck-operator.v2.0.0',
             installedCSV: 'node-healthcheck-operator.v1.0.0',
             lastUpdated: '2025-06-13T10:28:00Z',
-            state: 'UpgradeAvailable',
+            state: SubscriptionState.SubscriptionStateUpgradeAvailable,
           },
         },
         uid: 'uid',

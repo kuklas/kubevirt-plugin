@@ -9,6 +9,7 @@ import {
 
 import {
   CLUSTER_TAB_IDS,
+  FEATURES_CONFIGURATION_TAB_IDS,
   PREVIEW_FEATURES_TAB_IDS,
   SEARCH_ITEM_CHILDREN_TREE,
   USER_TAB_IDS,
@@ -59,20 +60,48 @@ const getPreviewFeaturesTabIds: SearchItemGetter = () => [
   },
   {
     id: PREVIEW_FEATURES_TAB_IDS.vsockGuestCommands,
-    title: t('Enable run commands without network (VSOCK)'),
+    title: t('Enable VSOCK'),
   },
 ];
 
-const tabsIds: { [key: string]: SearchItem[] } = {
-  cluster: getClusterTabIds(),
-  features: getPreviewFeaturesTabIds(),
-  user: getUserTabIds(),
+const getFeaturesConfigurationTabIds: SearchItemGetter = () => [
+  { id: PREVIEW_FEATURES_TAB_IDS.previewFeatures, title: t('Preview features') },
+  {
+    id: FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures,
+    title: t('Recommended virtualization features'),
+  },
+  { id: CLUSTER_TAB_IDS.loadBalance, title: t('Load balance') },
+  ...getPreviewFeaturesTabIds().filter(
+    (item) => item.id !== PREVIEW_FEATURES_TAB_IDS.previewFeatures,
+  ),
+];
+
+export const getSettingsSearchItems = (
+  useFeaturesConfigurationTabLayout: boolean,
+): SearchItemWithTab[] => {
+  const tabsIds: { [key: string]: SearchItem[] } = useFeaturesConfigurationTabLayout
+    ? {
+        cluster: getClusterTabIds().filter(
+          (item) =>
+            item.id !== CLUSTER_TAB_IDS.virtualizationFeatures &&
+            item.id !== CLUSTER_TAB_IDS.loadBalance,
+        ),
+        'features-configuration': getFeaturesConfigurationTabIds(),
+        user: getUserTabIds(),
+      }
+    : {
+        cluster: getClusterTabIds(),
+        features: getPreviewFeaturesTabIds(),
+        user: getUserTabIds(),
+      };
+
+  return Object.entries(tabsIds)
+    .map(([tab, value]) => value.map((element) => ({ element, tab })))
+    .flat()
+    .sort((a, b) => a.element.title.localeCompare(b.element.title));
 };
 
-export const SEARCH_ITEMS: SearchItemWithTab[] = Object.entries(tabsIds)
-  .map(([tab, value]) => value.map((element) => ({ element, tab })))
-  .flat()
-  .sort((a, b) => a.element.title.localeCompare(b.element.title));
+export const SEARCH_ITEMS: SearchItemWithTab[] = getSettingsSearchItems(false);
 
 export const createSettingsSearchURL = (
   tab: string,

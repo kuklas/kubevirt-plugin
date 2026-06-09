@@ -61,7 +61,7 @@ const CapabilityManagedAssetTableRow: FC<CapabilityManagedAssetTableRowProps> = 
       <Td className="virt-platform-cascade-table__management-cell" dataLabel={t('Autopilot')}>
         {autopilotCell}
       </Td>
-      <Td className="virt-platform-capability-table__actions-cell" dataLabel={t('Actions')}>
+      <Td className="virt-platform-cascade-table__actions-cell" dataLabel={t('Actions')}>
         <CapabilityAssetActionsMenu
           asset={asset}
           canManageAutopilot={canManageAutopilot}

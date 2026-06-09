@@ -39,6 +39,7 @@ export const getDetailsTabMainIds: SearchItemGetter = (vm) => [
   { id: 'guest-system-log-access', title: t('Guest system log access') },
   { id: 'headless-mode', title: t('Headless mode') },
   { id: 'hostname', title: t('Hostname') },
+  { id: 'vsock', title: t('Enable VSOCK') },
   { id: 'cpu-memory', title: t('CPU | Memory') },
   {
     id: 'workload-profile',
@@ -68,9 +69,8 @@ export const getSchedulingTabIds: SearchItemGetter = () => [
 ];
 
 export const getSSHTabIds: SearchItemGetter = () => [
-  { id: 'ssh', title: t('SSH (Access)') },
+  { id: 'ssh', title: t('SSH') },
   { id: 'ssh-using-virtctl', title: t('SSH using virtctl') },
-  { id: 'run-commands-without-network', title: t('Run commands without network (VSOCK)') },
   { id: 'public-ssh-key', title: t('Public SSH key') },
 ];
 

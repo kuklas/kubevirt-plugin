@@ -16,6 +16,7 @@ type CapabilityAssetsExpandedPanelProps = {
   capability: CapabilityInventoryItem;
   copyVariant?: InventoryTableCopyVariant;
   disabledAssets: Record<string, boolean>;
+  inventorySearch?: string;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
@@ -28,6 +29,7 @@ const CapabilityAssetsExpandedPanel: FC<CapabilityAssetsExpandedPanelProps> = ({
   capability,
   copyVariant = 'autopilot',
   disabledAssets,
+  inventorySearch = '',
   onRequestAssetOptOut,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
@@ -46,6 +48,7 @@ const CapabilityAssetsExpandedPanel: FC<CapabilityAssetsExpandedPanelProps> = ({
             capability={capability}
             copyVariant={copyVariant}
             disabledAssets={disabledAssets}
+            inventorySearch={inventorySearch}
             onRequestAssetOptOut={onRequestAssetOptOut}
             onRequestOperatorOptOut={onRequestOperatorOptOut}
             onRequestOperatorUninstall={onRequestOperatorUninstall}

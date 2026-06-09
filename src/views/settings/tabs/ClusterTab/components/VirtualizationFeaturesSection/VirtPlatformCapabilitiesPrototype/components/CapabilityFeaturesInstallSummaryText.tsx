@@ -15,7 +15,7 @@ const CapabilityFeaturesInstallSummaryText: FC<CapabilityFeaturesInstallSummaryT
 
   return (
     <span className="virt-platform-capabilities-section__install-summary">
-      {t('{{installed}}/{{total}} features installed', { installed, total })}
+      {t('{{installed}} of {{total}} installed', { installed, total })}
     </span>
   );
 };

@@ -145,6 +145,19 @@ describe('demoScenarios', () => {
       },
     ],
     [
+      'disconnected-incomplete-catalog',
+      {
+        cardUiById: {
+          'host-network': 'managed',
+          'local-storage': 'managed',
+        },
+        degradedCount: 0,
+        healthyCount: 7,
+        preferenceOnCount: CAPABILITY_TOTAL,
+        summaryIncludes: '{{active}} of {{total}} capabilities are active',
+      },
+    ],
+    [
       'no-permissions-autopilot-off',
       {
         degradedCount: 0,
@@ -226,6 +239,14 @@ describe('demoScenarios', () => {
     ],
   ])('scenario %s matches expected UI state', (id, expected) => {
     assertScenario(id, expected);
+  });
+
+  it('requires disconnected preflight for incomplete catalog scenario', () => {
+    const scenario = getScenario('disconnected-incomplete-catalog');
+
+    expect(scenario.requiresDisconnectedPreflight).toBe(true);
+    expect(scenario.statusByCapability['virtualization-dashboards']).toBe('missing');
+    expect(scenario.statusByCapability['host-network']).toBe('healthy');
   });
 
   it('keeps cluster autopilot on while allowing per-capability opt-out', () => {

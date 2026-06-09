@@ -47,7 +47,7 @@ export const getVirtualMachineDetailsTabLabel = (
   [VirtualMachineDetailsTab.Overview]: t('Overview'),
   [VirtualMachineDetailsTab.Scheduling]: t('Scheduling'),
   [VirtualMachineDetailsTab.Snapshots]: t('Snapshots'),
-  [VirtualMachineDetailsTab.SSH]: t('SSH (Access)'),
+  [VirtualMachineDetailsTab.SSH]: t('SSH'),
   [VirtualMachineDetailsTab.Storage]: t('Storage'),
   [VirtualMachineDetailsTab.YAML]: t('YAML'),
 });

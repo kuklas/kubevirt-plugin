@@ -46,7 +46,7 @@ const EnforcedAssetTableRow: FC<EnforcedAssetTableRowProps> = ({
       <Td className="virt-platform-cascade-table__management-cell" dataLabel={t('Status')}>
         <EnforcedAssetStatusLabel status={asset.status} />
       </Td>
-      <Td className="virt-platform-capability-table__actions-cell" dataLabel={t('Actions')}>
+      <Td className="virt-platform-cascade-table__actions-cell" dataLabel={t('Actions')}>
         <CapabilityAssetActionsMenu
           asset={asset}
           canManageAutopilot={canManageAutopilot}

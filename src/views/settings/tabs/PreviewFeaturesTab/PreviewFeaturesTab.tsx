@@ -13,21 +13,38 @@ import PreviewFeaturesPopover from './PreviewFeaturesPopover';
 
 import './PreviewFeatures.scss';
 
-const PreviewFeaturesTab: FC = () => {
+type PreviewFeaturesTabProps = {
+  embedded?: boolean;
+};
+
+const PreviewFeaturesTab: FC<PreviewFeaturesTabProps> = ({ embedded = false }) => {
   const { t } = useKubevirtTranslation();
   const cluster = useSettingsCluster();
   const { features } = usePreviewFeaturesData(cluster);
 
   return (
     <div className="preview-features-tab">
-      <div className="preview-features-tab__header">
-        <Title headingLevel="h5">
+      {embedded ? (
+        <span className="pf-v6-u-screen-reader">
           <SearchItem id={PREVIEW_FEATURES_TAB_IDS.previewFeatures}>
             {t('Preview features')}
           </SearchItem>
-        </Title>
-        <PreviewFeaturesPopover />
-      </div>
+        </span>
+      ) : (
+        <div className="preview-features-tab__header">
+          <Title headingLevel="h5">
+            <SearchItem id={PREVIEW_FEATURES_TAB_IDS.previewFeatures}>
+              {t('Preview features')}
+            </SearchItem>
+          </Title>
+          <PreviewFeaturesPopover />
+        </div>
+      )}
+      {embedded && (
+        <div className="preview-features-tab__embedded-intro">
+          <PreviewFeaturesPopover />
+        </div>
+      )}
       <Content component={ContentVariants.p}>
         <div>
           {t(

@@ -38,6 +38,7 @@ import CapabilityOperatorExpandedContent from './CapabilityOperatorExpandedConte
 import CapabilityOperatorHelpIcon from './CapabilityOperatorHelpIcon';
 import CapabilityOperatorLifecycleStatusLabel from './CapabilityOperatorLifecycleStatusLabel';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import DisconnectedCatalogInstallTooltip from './DisconnectedCatalogInstallTooltip';
 
 type CapabilityOperatorExpandableRowProps = {
   canManageAutopilot: boolean;
@@ -77,8 +78,10 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
   const { t } = useKubevirtTranslation();
   const isEnforcementCopy = copyVariant === 'enforcement';
   const [activeNamespace] = useActiveNamespace();
-  const { scenarioId } = useVirtCapabilityDemo();
+  const { isDisconnectedPreflightComplete, requiresDisconnectedPreflight, scenarioId } =
+    useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
+  const isBundleInstallBlocked = requiresDisconnectedPreflight && !isDisconnectedPreflightComplete;
   const { operatorDetailsMap, operatorItemsMap } = useVirtualizationFeaturesContext();
   const { canInstallOperators, canInstallOperatorsLoaded, installBundle } =
     useInstallPlatformBundle();
@@ -158,6 +161,14 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
       return null;
     }
 
+    if (isBundleInstallBlocked) {
+      return (
+        <DisconnectedCatalogInstallTooltip showTooltip>
+          <span className="virt-platform-capability-card__action-muted">—</span>
+        </DisconnectedCatalogInstallTooltip>
+      );
+    }
+
     if (!canInstallOperatorsLoaded || !canInstallOperators) {
       return null;
     }
@@ -195,7 +206,12 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
         )}
         <Td className="virt-platform-operator-table__name-cell" dataLabel={t('Operator')}>
           <div className="virt-platform-cascade-table__name-indent--operator">
-            <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
+            <Flex
+              alignItems={{ default: 'alignItemsCenter' }}
+              className="virt-platform-capability-operators-panel__operator-name-row"
+              gap={{ default: 'gapSm' }}
+              wrap="wrap"
+            >
               <FlexItem className="virt-platform-capability-operators-panel__operator-name">
                 {operatorRow.label}
               </FlexItem>
@@ -252,8 +268,11 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
           <CapabilityOperatorExpandedActionsMenu
             canManageAutopilot={canManageAutopilot}
             capability={capability}
+            copyVariant={copyVariant}
+            onRequestOperatorOptOut={onRequestOperatorOptOut}
             onRequestUninstall={onRequestOperatorUninstall}
             onSetOperatorAlternativeSolution={onSetOperatorAlternativeSolution}
+            operatorAutopilotEnabled={operatorAutopilotEnabled}
             operatorLabel={operatorRow.label}
             operatorName={operatorRow.operatorName}
             operatorRow={operatorRow}

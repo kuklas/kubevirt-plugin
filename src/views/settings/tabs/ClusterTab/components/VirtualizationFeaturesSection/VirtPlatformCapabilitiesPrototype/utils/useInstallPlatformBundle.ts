@@ -18,7 +18,12 @@ import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 
 export const useInstallPlatformBundle = () => {
   const cluster = useSettingsCluster();
-  const { activeScenario, scenarioId } = useVirtCapabilityDemo();
+  const {
+    activeScenario,
+    isDisconnectedPreflightComplete,
+    requiresDisconnectedPreflight,
+    scenarioId,
+  } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
   const { operatorItemsMap, operatorResources, operatorResourcesLoaded } =
     useVirtualizationFeaturesContext();
@@ -42,11 +47,23 @@ export const useInstallPlatformBundle = () => {
 
   const demoInstallPermissionOverride = activeScenario.canManageAutopilot;
 
-  const canInstallOperators = !isLiveScenario
-    ? demoInstallPermissionOverride ?? true
-    : canPatchConsoleOperatorConfigLoaded &&
+  const isBundleInstallBlocked = requiresDisconnectedPreflight && !isDisconnectedPreflightComplete;
+
+  const canInstallOperators = (() => {
+    if (isBundleInstallBlocked) {
+      return false;
+    }
+
+    if (!isLiveScenario) {
+      return demoInstallPermissionOverride ?? true;
+    }
+
+    return (
+      canPatchConsoleOperatorConfigLoaded &&
       canPatchConsoleOperatorConfig &&
-      createOperatorsResourcesLoaded;
+      createOperatorsResourcesLoaded
+    );
+  })();
 
   const canInstallOperatorsLoaded = !isLiveScenario
     ? true
@@ -96,6 +113,7 @@ export const useInstallPlatformBundle = () => {
     canInstallOperators,
     canInstallOperatorsLoaded,
     installBundle,
+    isBundleInstallBlocked,
     isInstallReady: createOperatorsResourcesLoaded,
   };
 };

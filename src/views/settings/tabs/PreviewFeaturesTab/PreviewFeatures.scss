@@ -3,7 +3,8 @@
   flex-direction: column;
   gap: var(--pf-t--global--spacer--md);
 
-  &__header {
+  &__header,
+  &__embedded-intro {
     display: flex;
     flex-direction: row;
     align-items: center;

@@ -1,7 +1,7 @@
 import React, { FC } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Content, ContentVariants, Stack, StackItem, Title } from '@patternfly/react-core';
+import { Content, ContentVariants, Stack, StackItem } from '@patternfly/react-core';
 
 import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
@@ -12,9 +12,11 @@ import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 
 type CapabilityEnforcementInventoryProps = {
   canManageAutopilot: boolean;
+  inventorySearch?: string;
   items: CapabilityInventoryItem[];
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestManualControl: (capability: CapabilityInventoryItem) => void;
+  onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
   onRequestUninstallAll: (capability: CapabilityInventoryItem) => void;
   onRequestViewConfiguration: (target: AssetConfigViewTarget) => void;
@@ -23,9 +25,11 @@ type CapabilityEnforcementInventoryProps = {
 
 const CapabilityEnforcementInventory: FC<CapabilityEnforcementInventoryProps> = ({
   canManageAutopilot,
+  inventorySearch = '',
   items,
   onRequestAssetOptOut,
   onRequestManualControl,
+  onRequestOperatorOptOut,
   onRequestOperatorUninstall,
   onRequestUninstallAll,
   onRequestViewConfiguration,
@@ -33,27 +37,31 @@ const CapabilityEnforcementInventory: FC<CapabilityEnforcementInventoryProps> = 
 }) => {
   const { t } = useKubevirtTranslation();
 
-  const noopOperatorOptOut = (_target: OperatorAutopilotOptOutTarget) => undefined;
-
   return (
     <Stack className="virt-platform-capabilities-card-layout" hasGutter>
       <StackItem className="virt-platform-capabilities-card-layout__part-intro">
-        <Title headingLevel="h4">{t('Configured objects')}</Title>
         <Content component={ContentVariants.p}>
           {t(
-            'When you install recommended operators for virtualization, OpenShift Virtualization applies and maintains configured objects for each feature using recommended best practices. You can opt out per feature or object if you prefer to manage settings yourself.',
+            'When you install the recommended bundle for virtualization, OpenShift Virtualization applies and maintains configured objects for each feature using recommended best practices.',
           )}
+        </Content>
+        <Content
+          className="virt-platform-capabilities-card-layout__part-intro-note"
+          component={ContentVariants.small}
+        >
+          {t('You can opt out per feature or object if you prefer to manage settings yourself.')}
         </Content>
       </StackItem>
       <StackItem>
         <CapabilityInventoryTable
           canManageAutopilot={canManageAutopilot}
           copyVariant="enforcement"
+          inventorySearch={inventorySearch}
           items={items}
           onAllowAutopilot={onResumeEnforcement}
           onRequestAssetOptOut={onRequestAssetOptOut}
           onRequestManualControl={onRequestManualControl}
-          onRequestOperatorOptOut={noopOperatorOptOut}
+          onRequestOperatorOptOut={onRequestOperatorOptOut}
           onRequestOperatorUninstall={onRequestOperatorUninstall}
           onRequestOptOut={onRequestManualControl}
           onRequestUninstallAll={onRequestUninstallAll}

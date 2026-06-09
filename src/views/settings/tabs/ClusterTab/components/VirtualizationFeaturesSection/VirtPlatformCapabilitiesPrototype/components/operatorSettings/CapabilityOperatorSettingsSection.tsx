@@ -1,7 +1,6 @@
 import React, { FC } from 'react';
 
-import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Divider, Title } from '@patternfly/react-core';
+import { Divider } from '@patternfly/react-core';
 import { DESCHEDULER_OPERATOR_NAME } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
 import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 
@@ -20,7 +19,6 @@ const CapabilityOperatorSettingsSection: FC<CapabilityOperatorSettingsSectionPro
   operatorStatus,
   showDivider,
 }) => {
-  const { t } = useKubevirtTranslation();
   const isOperatorInstalled = operatorStatus === 'healthy';
 
   const settingsContent = (() => {
@@ -38,13 +36,10 @@ const CapabilityOperatorSettingsSection: FC<CapabilityOperatorSettingsSectionPro
 
   return (
     <div className="virt-platform-capability-operator-settings-panel">
+      {settingsContent}
       {showDivider && (
         <Divider className="virt-platform-capability-operator-settings-panel__divider" />
       )}
-      <Title className="virt-platform-capability-operator-settings-panel__title" headingLevel="h4">
-        {t('Additional settings')}
-      </Title>
-      {settingsContent}
     </div>
   );
 };

@@ -1,10 +1,15 @@
-import React, { FC, useCallback, useState } from 'react';
+import React, { FC, useCallback, useMemo, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Skeleton, Stack, StackItem } from '@patternfly/react-core';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import { filterCapabilityInventoryItems } from '../utils/filterCapabilityInventoryItems';
+import {
+  usesCapabilityCatalogInventory,
+  usesManagedConfigurationInventory,
+} from '../utils/inventoryLayoutVariants';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 import { useCapabilityInventory } from '../utils/useCapabilityInventory';
 
@@ -16,6 +21,7 @@ import BundleOperatorsInstallBar from './BundleOperatorsInstallBar';
 import CapabilityAssetOptOutModal, {
   AssetAutopilotOptOutTarget,
 } from './CapabilityAssetOptOutModal';
+import CapabilityCatalogInventory from './CapabilityCatalogInventory';
 import CapabilityEnforcementInventory from './CapabilityEnforcementInventory';
 import CapabilityInventoryTable from './CapabilityInventoryTable';
 import CapabilityOperatorOptOutModal, {
@@ -24,11 +30,12 @@ import CapabilityOperatorOptOutModal, {
 import CapabilityOptOutModal from './CapabilityOptOutModal';
 import CapabilityUninstallAllOperatorsModal from './CapabilityUninstallAllOperatorsModal';
 import CapabilityUninstallOperatorModal from './CapabilityUninstallOperatorModal';
+import DisconnectedCatalogPreflightChecklist from './DisconnectedCatalogPreflightChecklist';
 import GlobalAutopilotOptOutModal from './GlobalAutopilotOptOutModal';
 
 const CapabilityInventory: FC = () => {
   const { t } = useKubevirtTranslation();
-  const { layoutVariantId } = useVirtCapabilityDemo();
+  const { layoutVariantId, requiresDisconnectedPreflight } = useVirtCapabilityDemo();
   const { disabledAssetsById } = useVirtPlatformCapabilitiesAutopilot();
   const {
     canManageAutopilot,
@@ -52,6 +59,12 @@ const CapabilityInventory: FC = () => {
     null,
   );
   const [configViewTarget, setConfigViewTarget] = useState<AssetConfigViewTarget | null>(null);
+  const [featureSearch, setFeatureSearch] = useState('');
+
+  const filteredItems = useMemo(
+    () => filterCapabilityInventoryItems(items, featureSearch, t),
+    [featureSearch, items, t],
+  );
 
   const handleRequestOptOut = useCallback((capability: CapabilityInventoryItem) => {
     setOptOutTarget(capability);
@@ -118,55 +131,90 @@ const CapabilityInventory: FC = () => {
     return <Skeleton height="200px" width="100%" />;
   }
 
-  const isCardLayout = layoutVariantId === 'capability-cards';
+  const isCatalogLayout = usesCapabilityCatalogInventory(layoutVariantId);
+  const isManagedConfigurationLayout = usesManagedConfigurationInventory(layoutVariantId);
+  const usesEnforcementCopy = isCatalogLayout || isManagedConfigurationLayout;
+
+  const inventoryContent = (() => {
+    if (isCatalogLayout) {
+      return (
+        <CapabilityCatalogInventory
+          canManageAutopilot={canManageAutopilot}
+          items={filteredItems}
+          onAllowAutopilot={handleAllowAutopilot}
+          onRequestAssetOptOut={handleRequestAssetOptOut}
+          onRequestManualControl={handleRequestOptOut}
+          onRequestOperatorOptOut={handleRequestOperatorOptOut}
+          onRequestOperatorUninstall={handleRequestOperatorUninstall}
+          onRequestUninstallAll={handleRequestUninstallAll}
+          onRequestViewConfiguration={setConfigViewTarget}
+          onResumeEnforcement={handleAllowAutopilot}
+        />
+      );
+    }
+
+    if (isManagedConfigurationLayout) {
+      return (
+        <CapabilityEnforcementInventory
+          canManageAutopilot={canManageAutopilot}
+          inventorySearch={featureSearch}
+          items={filteredItems}
+          onRequestAssetOptOut={handleRequestAssetOptOut}
+          onRequestManualControl={handleRequestOptOut}
+          onRequestOperatorOptOut={handleRequestOperatorOptOut}
+          onRequestOperatorUninstall={handleRequestOperatorUninstall}
+          onRequestUninstallAll={handleRequestUninstallAll}
+          onRequestViewConfiguration={setConfigViewTarget}
+          onResumeEnforcement={handleAllowAutopilot}
+        />
+      );
+    }
+
+    return (
+      <Stack hasGutter>
+        <StackItem>
+          <AutopilotAttentionPanel items={items} />
+        </StackItem>
+        <StackItem>
+          <CapabilityInventoryTable
+            canManageAutopilot={canManageAutopilot}
+            inventorySearch={featureSearch}
+            items={filteredItems}
+            onAllowAutopilot={handleAllowAutopilot}
+            onRequestAssetOptOut={handleRequestAssetOptOut}
+            onRequestOperatorOptOut={handleRequestOperatorOptOut}
+            onRequestOperatorUninstall={handleRequestOperatorUninstall}
+            onRequestOptOut={handleRequestOptOut}
+            onRequestUninstallAll={handleRequestUninstallAll}
+          />
+        </StackItem>
+      </Stack>
+    );
+  })();
 
   return (
     <>
       <Stack hasGutter>
+        {requiresDisconnectedPreflight && (
+          <StackItem>
+            <DisconnectedCatalogPreflightChecklist />
+          </StackItem>
+        )}
         <StackItem>
           <BundleOperatorsInstallBar
             canManageAutopilot={canManageAutopilot}
-            installButtonLabel={isCardLayout ? t('Install all missing') : undefined}
+            featureSearch={featureSearch}
+            installButtonLabel={usesEnforcementCopy ? t('Install all missing') : undefined}
             items={items}
             manualAutopilotOperatorCount={manualAutopilotOperatorCount}
+            onFeatureSearchChange={setFeatureSearch}
             onRequestGlobalOptOut={() => setIsGlobalOptOutOpen(true)}
-            showGlobalAutopilotControl={!isCardLayout}
+            showGlobalAutopilotControl={!usesEnforcementCopy}
           />
         </StackItem>
-        <StackItem>
-          {isCardLayout ? (
-            <CapabilityEnforcementInventory
-              canManageAutopilot={canManageAutopilot}
-              items={items}
-              onRequestAssetOptOut={handleRequestAssetOptOut}
-              onRequestManualControl={handleRequestOptOut}
-              onRequestOperatorUninstall={handleRequestOperatorUninstall}
-              onRequestUninstallAll={handleRequestUninstallAll}
-              onRequestViewConfiguration={setConfigViewTarget}
-              onResumeEnforcement={handleAllowAutopilot}
-            />
-          ) : (
-            <Stack hasGutter>
-              <StackItem>
-                <AutopilotAttentionPanel items={items} />
-              </StackItem>
-              <StackItem>
-                <CapabilityInventoryTable
-                  canManageAutopilot={canManageAutopilot}
-                  items={items}
-                  onAllowAutopilot={handleAllowAutopilot}
-                  onRequestAssetOptOut={handleRequestAssetOptOut}
-                  onRequestOperatorOptOut={handleRequestOperatorOptOut}
-                  onRequestOperatorUninstall={handleRequestOperatorUninstall}
-                  onRequestOptOut={handleRequestOptOut}
-                  onRequestUninstallAll={handleRequestUninstallAll}
-                />
-              </StackItem>
-            </Stack>
-          )}
-        </StackItem>
+        <StackItem>{inventoryContent}</StackItem>
       </Stack>
-      {!isCardLayout && (
+      {!usesEnforcementCopy && (
         <GlobalAutopilotOptOutModal
           isOpen={isGlobalOptOutOpen}
           onClose={() => setIsGlobalOptOutOpen(false)}
@@ -175,7 +223,7 @@ const CapabilityInventory: FC = () => {
       )}
       <CapabilityOptOutModal
         capability={optOutTarget}
-        copyVariant={isCardLayout ? 'manual-control' : 'autopilot'}
+        copyVariant={usesEnforcementCopy ? 'manual-control' : 'autopilot'}
         isOpen={optOutTarget !== null}
         onClose={() => setOptOutTarget(null)}
         onConfirm={handleConfirmOptOut}
@@ -185,7 +233,7 @@ const CapabilityInventory: FC = () => {
         isOpen={uninstallAllTarget !== null}
         onClose={() => setUninstallAllTarget(null)}
       />
-      {isCardLayout && (
+      {usesEnforcementCopy && (
         <AutopilotAssetConfigChangesModal
           disabledAssets={
             configViewTarget ? disabledAssetsById[configViewTarget.capability.id] ?? {} : {}
@@ -196,8 +244,15 @@ const CapabilityInventory: FC = () => {
           target={configViewTarget}
         />
       )}
-      {isCardLayout ? (
+      {usesEnforcementCopy ? (
         <>
+          <CapabilityOperatorOptOutModal
+            copyVariant="enforcement"
+            isOpen={operatorOptOutTarget !== null}
+            onClose={() => setOperatorOptOutTarget(null)}
+            onConfirm={handleConfirmOperatorOptOut}
+            target={operatorOptOutTarget}
+          />
           <CapabilityAssetOptOutModal
             copyVariant="enforcement"
             isOpen={assetOptOutTarget !== null}

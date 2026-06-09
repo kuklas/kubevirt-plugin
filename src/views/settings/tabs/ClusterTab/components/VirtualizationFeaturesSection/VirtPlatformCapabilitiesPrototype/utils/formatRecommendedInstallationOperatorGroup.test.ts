@@ -1,13 +1,13 @@
 import { formatRecommendedInstallationOperatorGroup } from './formatRecommendedInstallationOperatorGroup';
 
 describe('formatRecommendedInstallationOperatorGroup', () => {
-  it('returns a single line when the only operator matches the feature title', () => {
+  it('includes a distinct single operator on one line when titles differ', () => {
     expect(
       formatRecommendedInstallationOperatorGroup({
         operators: ['Migration Toolkit for Virtualization'],
-        title: 'Migration Toolkit for Virtualization',
+        title: 'Migrate VMs to OpenShift',
       }),
-    ).toBe('Migration Toolkit for Virtualization');
+    ).toBe('Migrate VMs to OpenShift — Migration Toolkit for Virtualization');
   });
 
   it('joins multiple operators on one line', () => {

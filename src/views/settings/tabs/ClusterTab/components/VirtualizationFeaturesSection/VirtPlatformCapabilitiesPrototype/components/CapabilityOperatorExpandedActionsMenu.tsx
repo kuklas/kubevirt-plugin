@@ -9,18 +9,26 @@ import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/compon
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { CapabilityOperatorRow } from '../utils/getCapabilityOperatorOverview';
 import { getOperatorSubscription } from '../utils/getCapabilityOperatorSubscriptions';
 import { getOperatorNavigationUrl } from '../utils/getOperatorNavigationUrl';
+import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
 import { supportsOperatorAlternativeSolution } from '../utils/operatorAlternativeSolutionConstants';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 import { useUninstallCapabilityOperators } from '../utils/useUninstallCapabilityOperators';
 
+import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import OperatorExpandedManagementMenuItem from './OperatorExpandedManagementMenuItem';
+
 type CapabilityOperatorExpandedActionsMenuProps = {
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
+  copyVariant: InventoryTableCopyVariant;
+  onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestUninstall: (target: OperatorUninstallTarget) => void;
   onSetOperatorAlternativeSolution: (enabled: boolean) => void;
+  operatorAutopilotEnabled: boolean;
   operatorLabel: string;
   operatorName: VirtualizationFeatureOperators;
   operatorRow: CapabilityOperatorRow;
@@ -30,8 +38,11 @@ type CapabilityOperatorExpandedActionsMenuProps = {
 const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedActionsMenuProps> = ({
   canManageAutopilot,
   capability,
+  copyVariant,
+  onRequestOperatorOptOut,
   onRequestUninstall,
   onSetOperatorAlternativeSolution,
+  operatorAutopilotEnabled,
   operatorLabel,
   operatorName,
   operatorRow,
@@ -40,6 +51,7 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
   const { t } = useKubevirtTranslation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const { setOperatorAutopilotEnabled } = useVirtPlatformCapabilitiesAutopilot();
   const { scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
   const [activeNamespace] = useActiveNamespace();
@@ -183,6 +195,24 @@ const CapabilityOperatorExpandedActionsMenu: FC<CapabilityOperatorExpandedAction
         >
           {operatorStatus === 'missing' ? t('View in catalog') : t('View operator')}
         </DropdownItem>
+        <OperatorExpandedManagementMenuItem
+          onRequestOperatorOptOut={() =>
+            onRequestOperatorOptOut({
+              capability,
+              operatorLabel,
+              operatorName,
+            })
+          }
+          onResumeOperatorManagement={() =>
+            setOperatorAutopilotEnabled(capability.id, operatorName, true)
+          }
+          canManageAutopilot={canManageAutopilot}
+          capability={capability}
+          copyVariant={copyVariant}
+          onCloseMenu={() => setIsOpen(false)}
+          operatorAutopilotEnabled={operatorAutopilotEnabled}
+          operatorStatus={operatorStatus}
+        />
         {alternativeSolutionItem}
         {uninstallItem}
       </DropdownList>
