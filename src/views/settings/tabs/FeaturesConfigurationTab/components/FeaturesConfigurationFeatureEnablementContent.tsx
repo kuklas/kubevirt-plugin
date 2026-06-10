@@ -5,15 +5,13 @@ import useHyperConvergeConfiguration from '@kubevirt-utils/hooks/useHyperConverg
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { useKubevirtCSVDetails } from '@overview/utils/hooks/useKubevirtCSVDetails';
 import { isNewBadgeNeeded } from '@overview/utils/utils';
-import { Divider, Stack, StackItem, Title } from '@patternfly/react-core';
+import { Content, ContentVariants, Divider, Flex, FlexItem, Title } from '@patternfly/react-core';
 import { useSettingsCluster } from '@settings/context/SettingsClusterContext';
-import {
-  FEATURES_CONFIGURATION_TAB_IDS,
-  PREVIEW_FEATURES_TAB_IDS,
-} from '@settings/search/constants';
+import { PREVIEW_FEATURES_TAB_IDS } from '@settings/search/constants';
 import AdvancedCDROMFeatures from '@settings/tabs/ClusterTab/components/GeneralSettings/AdvancedCDROMFeatures/AdvancedCDROMFeatures';
 import PersistentReservationSection from '@settings/tabs/ClusterTab/components/PersistentReservationSection/PersistentReservationSection';
 import PreviewFeaturesList from '@settings/tabs/PreviewFeaturesTab/components/PreviewFeaturesList';
+import PreviewFeaturesPopover from '@settings/tabs/PreviewFeaturesTab/PreviewFeaturesPopover';
 
 import '@settings/tabs/PreviewFeaturesTab/PreviewFeatures.scss';
 
@@ -25,39 +23,51 @@ const FeaturesConfigurationFeatureEnablementContent: FC = () => {
   const newBadge = isNewBadgeNeeded(installedCSV);
 
   return (
-    <Stack className="features-configuration-tab__feature-enablement" hasGutter>
-      <StackItem>
-        <Title headingLevel="h5">
-          <SearchItem id={FEATURES_CONFIGURATION_TAB_IDS.featureEnablement}>
-            {t('Feature enablement')}
-          </SearchItem>
-        </Title>
-      </StackItem>
-      <StackItem>
+    <div className="features-configuration-tab__capability-enablement">
+      <section className="features-configuration-tab__enablement-section">
         <Title className="features-configuration-tab__section-title" headingLevel="h6">
-          {t('Cluster features')}
+          {t('Cluster capabilities')}
         </Title>
-      </StackItem>
-      <StackItem>
-        <AdvancedCDROMFeatures newBadge={newBadge} />
-      </StackItem>
-      <StackItem>
-        <PersistentReservationSection hyperConvergeConfiguration={hyperConvergeConfiguration} />
-      </StackItem>
-      <StackItem>
-        <Divider className="features-configuration-tab__section-divider" />
-      </StackItem>
-      <StackItem>
-        <Title className="features-configuration-tab__section-title" headingLevel="h6">
-          <SearchItem id={PREVIEW_FEATURES_TAB_IDS.previewFeatures}>
-            {t('Preview features')}
-          </SearchItem>
-        </Title>
-      </StackItem>
-      <StackItem>
-        <PreviewFeaturesList />
-      </StackItem>
-    </Stack>
+        <div className="features-configuration-tab__toggle-list">
+          <AdvancedCDROMFeatures flatLayout newBadge={newBadge} />
+          <PersistentReservationSection
+            flatLayout
+            hyperConvergeConfiguration={hyperConvergeConfiguration}
+          />
+        </div>
+      </section>
+
+      <Divider className="features-configuration-tab__section-divider" />
+
+      <section className="features-configuration-tab__enablement-section">
+        <Flex
+          alignItems={{ default: 'alignItemsCenter' }}
+          className="features-configuration-tab__section-header"
+          gap={{ default: 'gapSm' }}
+        >
+          <FlexItem>
+            <Title className="features-configuration-tab__section-title" headingLevel="h6">
+              <SearchItem id={PREVIEW_FEATURES_TAB_IDS.previewFeatures}>
+                {t('Preview features')}
+              </SearchItem>
+            </Title>
+          </FlexItem>
+          <FlexItem>
+            <PreviewFeaturesPopover />
+          </FlexItem>
+        </Flex>
+        <Content
+          className="features-configuration-tab__preview-note"
+          component={ContentVariants.small}
+        >
+          {t(
+            'Preview features are for testing purposes and should not be used in production environments.',
+          )}{' '}
+          {t('Preview features apply to the entire cluster.')}
+        </Content>
+        <PreviewFeaturesList showHelpIcon={false} showIntro={false} />
+      </section>
+    </div>
   );
 };
 

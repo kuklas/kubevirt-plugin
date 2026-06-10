@@ -29,7 +29,7 @@ import {
   useVirtCapabilityDemo,
   VirtCapabilityDemoProvider,
 } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
-import { isFeaturesConfigurationTabLayout } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
+import { getSettingsTabsLayoutMode } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 import SettingsTab from './SettingsTab';
 
 import './SettingsPage.scss';
@@ -41,7 +41,7 @@ type SettingsPageSearchProps = {
 const SettingsPageSearch: FC<SettingsPageSearchProps> = ({ placeholder }) => {
   const { layoutVariantId } = useVirtCapabilityDemo();
   const searchItems = useMemo(
-    () => getSettingsSearchItems(isFeaturesConfigurationTabLayout(layoutVariantId)),
+    () => getSettingsSearchItems(getSettingsTabsLayoutMode(layoutVariantId)),
     [layoutVariantId],
   );
 

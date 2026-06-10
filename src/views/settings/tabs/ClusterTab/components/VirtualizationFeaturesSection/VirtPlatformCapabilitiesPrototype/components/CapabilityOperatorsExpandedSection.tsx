@@ -2,6 +2,7 @@ import React, { FC, useCallback, useMemo, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Table, TableVariant, Th, Thead, Tr } from '@patternfly/react-table';
+import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
@@ -11,11 +12,15 @@ import { getCapabilityOperatorRows } from '../utils/getCapabilityOperatorOvervie
 import {
   getInventoryManagementColumnLabel,
   InventoryTableCopyVariant,
+  isOperatorsOnlyCopyVariant,
+  showsOperatorManagementColumn,
+  showsOperatorSecondaryInventoryColumn,
 } from '../utils/inventoryTableCopyVariant';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
+import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityOperatorExpandableRow from './CapabilityOperatorExpandableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 import CapabilityOperatorTableColGroup from './CapabilityOperatorTableColGroup';
@@ -46,7 +51,9 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
   onToggleAssetAutopilot,
 }) => {
   const { t } = useKubevirtTranslation();
-  const { scenarioId } = useVirtCapabilityDemo();
+  const { layoutVariantId, scenarioId } = useVirtCapabilityDemo();
+  const showManagementColumn = showsOperatorManagementColumn(copyVariant, layoutVariantId);
+  const isOperatorsOnlyCopy = isOperatorsOnlyCopyVariant(copyVariant);
   const isLiveScenario = scenarioId === 'live';
   const { operatorDetailsMap } = useVirtualizationFeaturesContext();
   const { alternativeOperatorsById, disabledOperatorsById, setOperatorAlternativeSolution } =
@@ -73,7 +80,7 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
     t,
   ]);
 
-  const toggleOperatorExpanded = useCallback((operatorId: string) => {
+  const toggleOperatorExpanded = useCallback((operatorId: VirtualizationFeatureOperators) => {
     setExpandedOperatorIds((prev) => {
       const next = new Set(prev);
       if (next.has(operatorId)) {
@@ -89,15 +96,24 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
     return null;
   }
 
+  const tableClassName = [
+    'virt-platform-capability-operators-panel__table',
+    isOperatorsOnlyCopy && 'virt-platform-capability-operators-panel__table--operators-only',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div className="virt-platform-cascade-panel virt-platform-cascade-panel--operators">
       <Table
         aria-label={t('Operators for {{capability}}', { capability: capability.title })}
-        className="virt-platform-capability-operators-panel__table"
+        className={tableClassName}
         isExpandable
         variant={TableVariant.compact}
       >
-        <CapabilityOperatorTableColGroup />
+        <CapabilityOperatorTableColGroup
+          showManagementColumn={showsOperatorSecondaryInventoryColumn(copyVariant, layoutVariantId)}
+        />
         <Thead>
           <Tr>
             <Th className="virt-platform-operator-table__expand-cell" />
@@ -106,12 +122,20 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
                 {t('Operator')}
               </span>
             </Th>
-            <Th className="virt-platform-operator-table__lifecycle-status-cell">{t('Status')}</Th>
             <Th className="virt-platform-operator-table__version-cell">{t('Version')}</Th>
             <Th className="virt-platform-operator-table__update-plan-cell">{t('Update plan')}</Th>
             <Th className="virt-platform-operator-table__installed-cell">{t('Installed')}</Th>
-            <Th className="virt-platform-operator-table__management-cell">
-              {getInventoryManagementColumnLabel(copyVariant, t)}
+            {showManagementColumn && (
+              <Th className="virt-platform-operator-table__management-cell">
+                {copyVariant === 'enforcement' ? (
+                  <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
+                ) : (
+                  getInventoryManagementColumnLabel(copyVariant, t, layoutVariantId)
+                )}
+              </Th>
+            )}
+            <Th className="virt-platform-operator-table__lifecycle-status-cell">
+              {t('Operator status')}
             </Th>
             <Th
               className="virt-platform-operator-table__actions-cell"

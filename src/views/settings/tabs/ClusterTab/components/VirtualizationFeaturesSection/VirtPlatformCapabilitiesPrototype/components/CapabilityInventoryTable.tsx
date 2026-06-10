@@ -2,18 +2,30 @@ import React, { FC, useCallback, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Table, TableVariant, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
-import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
+import { getRecommendedInventoryTitle } from '../utils/getRecommendedInventoryTitle';
+import {
+  getCapabilityTableColumnCount,
+  getFeatureStatusColumnVariant,
+  InventoryTableCopyVariant,
+  showsManagedObjectsColumn,
+  showsSecondaryInventoryColumn,
+  usesSplitInstalledStatusLayout,
+} from '../utils/inventoryTableCopyVariant';
 import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 import { useCapabilityInventoryTableSort } from '../utils/useCapabilityInventoryTableSort';
 
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
 import CapabilityCascadeTableColGroup from './CapabilityCascadeTableColGroup';
+import CapabilityFeatureStatusColumnHeader from './CapabilityFeatureStatusColumnHeader';
 import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityInventoryTableRow from './CapabilityInventoryTableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import OperatorStatusColumnHeader from './OperatorStatusColumnHeader';
 
 type CapabilityInventoryTableProps = {
   canManageAutopilot: boolean;
@@ -47,17 +59,43 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
   onResumeEnforcement,
 }) => {
   const { t } = useKubevirtTranslation();
-  const { isGlobalAutopilotEnabled } = useVirtPlatformCapabilitiesAutopilot();
+  const { layoutVariantId, scenarioId } = useVirtCapabilityDemo();
+  const isLiveScenario = scenarioId === 'live';
+  const { operatorDetailsMap } = useVirtualizationFeaturesContext();
+  const {
+    alignedManagedObjectsById,
+    alternativeOperatorsById,
+    disabledAssetsById,
+    disabledOperatorsById,
+    isGlobalAutopilotEnabled,
+  } = useVirtPlatformCapabilitiesAutopilot();
+  const recommendedInventoryTitle = getRecommendedInventoryTitle(layoutVariantId, t);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  const splitInstalledStatusLayout = usesSplitInstalledStatusLayout(copyVariant, layoutVariantId);
+  const statusColumnVariant = getFeatureStatusColumnVariant(copyVariant, layoutVariantId);
+  const showManagementColumn = showsManagedObjectsColumn(copyVariant, layoutVariantId);
+  const tableColumnCount = getCapabilityTableColumnCount(copyVariant, layoutVariantId);
 
   const { getSortType, sortedItems } = useCapabilityInventoryTableSort({
     copyVariant,
+    featureStatusSortContext: splitInstalledStatusLayout
+      ? {
+          alignedManagedObjectsById,
+          alternativeOperatorsById,
+          disabledAssetsById,
+          disabledOperatorsById,
+          isLiveScenario,
+          operatorDetailsMap,
+        }
+      : undefined,
     isGlobalAutopilotEnabled,
     items,
+    layoutVariantId,
     t,
   });
 
-  const toggleExpanded = useCallback((id: string) => {
+  const toggleExpanded = useCallback((id: CapabilityId) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -71,13 +109,21 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
 
   return (
     <Table
-      aria-label={t('Recommended virtualization features')}
-      className="virt-platform-capability-table"
+      className={[
+        'virt-platform-capability-table',
+        splitInstalledStatusLayout && 'virt-platform-capability-table--split-feature-status',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      aria-label={recommendedInventoryTitle}
       id="virt-platform-capability-table"
       isExpandable
       variant={TableVariant.compact}
     >
-      <CapabilityCascadeTableColGroup />
+      <CapabilityCascadeTableColGroup
+        showManagementColumn={showsSecondaryInventoryColumn(copyVariant, layoutVariantId)}
+        usesSplitFeatureStatusLayout={splitInstalledStatusLayout}
+      />
       <Thead>
         <Tr>
           <Th className="virt-platform-cascade-table__expand-cell" />
@@ -87,9 +133,21 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
           <Th className="virt-platform-cascade-table__installed-cell" sort={getSortType(2)}>
             {t('Installed')}
           </Th>
-          <Th className="virt-platform-cascade-table__management-cell" sort={getSortType(3)}>
-            <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
-          </Th>
+          {statusColumnVariant === 'operator-configuration' && (
+            <Th className="virt-platform-cascade-table__status-cell" sort={getSortType(3)}>
+              <CapabilityFeatureStatusColumnHeader />
+            </Th>
+          )}
+          {statusColumnVariant === 'operator-only' && (
+            <Th className="virt-platform-cascade-table__status-cell" sort={getSortType(3)}>
+              <OperatorStatusColumnHeader />
+            </Th>
+          )}
+          {showManagementColumn && (
+            <Th className="virt-platform-cascade-table__management-cell" sort={getSortType(3)}>
+              <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
+            </Th>
+          )}
           <Th
             className="virt-platform-cascade-table__actions-cell"
             screenReaderText={t('Actions')}
@@ -99,7 +157,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
       {sortedItems.length === 0 ? (
         <Tbody>
           <Tr>
-            <Td className="virt-platform-capability-table__empty-cell" colSpan={5}>
+            <Td className="virt-platform-capability-table__empty-cell" colSpan={tableColumnCount}>
               {t('No matching features or operators')}
             </Td>
           </Tr>

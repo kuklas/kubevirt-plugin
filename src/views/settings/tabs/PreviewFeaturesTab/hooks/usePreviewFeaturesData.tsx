@@ -1,7 +1,6 @@
 import React, { ReactNode } from 'react';
 
 import { IoK8sApiCoreV1ConfigMap } from '@kubevirt-ui-ext/kubevirt-api/kubernetes';
-import { documentationURL } from '@kubevirt-utils/constants/documentation';
 import {
   PASST_UDN_NETWORK,
   TREE_VIEW_FOLDERS,
@@ -73,7 +72,7 @@ const usePreviewFeaturesData: UsePreviewFeaturesData = (cluster) => {
       ...templateFeatureFlag,
     },
     {
-      externalLink: documentationURL.GUEST_COMMANDS_WITHOUT_NETWORK,
+      externalLink: null,
       helpPopoverContent: <VsockPreviewPopoverContent />,
       id: VSOCK_FEATURE_GATE,
       label: t('Enable VSOCK'),

@@ -46,13 +46,13 @@ describe('getCapabilityInstallSummaryHint', () => {
     expect(getCapabilityInstallSummaryHint(items, t)).toBeNull();
   });
 
-  it('prompts to install when no features are active yet', () => {
+  it('shows zero installed count when no features are active yet', () => {
     const items = [
       createItem({ installStatus: 'missing' }),
       createItem({ installStatus: 'missing' }),
     ];
 
-    expect(getCapabilityInstallSummaryHint(items, t)).toBe('No features active yet');
+    expect(getCapabilityInstallSummaryHint(items, t)).toBe('0 of 2 installed');
   });
 });
 

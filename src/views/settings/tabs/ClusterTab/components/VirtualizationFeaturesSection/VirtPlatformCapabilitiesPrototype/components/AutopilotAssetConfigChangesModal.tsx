@@ -10,8 +10,11 @@ import {
   StackItem,
 } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
 import { getAutopilotAssetConfigViewState } from '../utils/getAutopilotAssetConfigViewState';
+import { getManagedAssetDisplayLabel } from '../utils/getManagedAssetDisplayLabel';
+import { usesOperatorBundleManagedInventory } from '../utils/inventoryLayoutVariants';
 import { CapabilityInventoryItem } from '../utils/types';
 
 import AutopilotAssetConfigCompare from './AutopilotAssetConfigCompare';
@@ -41,6 +44,8 @@ const AutopilotAssetConfigChangesModal: FC<AutopilotAssetConfigChangesModalProps
   target,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const usesSimplifiedRecommendationCopy = usesOperatorBundleManagedInventory(layoutVariantId);
 
   const viewState = useMemo(() => {
     if (!target) {
@@ -59,16 +64,37 @@ const AutopilotAssetConfigChangesModal: FC<AutopilotAssetConfigChangesModalProps
   }
 
   const isEnforcementCopy = copyVariant === 'enforcement';
-  const modalTitle = isEnforcementCopy
-    ? t('Managed configuration for {{asset}}', { asset: target.asset.asset })
-    : t('Autopilot-managed configuration for {{asset}}', { asset: target.asset.asset });
-  const modalDescription = isEnforcementCopy
-    ? t(
-        'Compare what is on the cluster today with the configuration OpenShift Virtualization maintains and applies for this object.',
-      )
-    : t(
-        'Compare what is on the cluster today with the configuration Autopilot manages for this asset.',
+  const assetLabel = usesSimplifiedRecommendationCopy
+    ? getManagedAssetDisplayLabel(target.asset.asset, t)
+    : target.asset.asset;
+  const modalTitle = (() => {
+    if (usesSimplifiedRecommendationCopy) {
+      return t('Recommended settings for {{setting}}', { setting: assetLabel });
+    }
+
+    if (isEnforcementCopy) {
+      return t('Managed configuration for {{asset}}', { asset: target.asset.asset });
+    }
+
+    return t('Autopilot-managed configuration for {{asset}}', { asset: target.asset.asset });
+  })();
+  const modalDescription = (() => {
+    if (usesSimplifiedRecommendationCopy) {
+      return t(
+        'Compare what is on the cluster today with the recommendation OpenShift Virtualization applies for this setting.',
       );
+    }
+
+    if (isEnforcementCopy) {
+      return t(
+        'Compare what is on the cluster today with the configuration OpenShift Virtualization maintains and applies for this object.',
+      );
+    }
+
+    return t(
+      'Compare what is on the cluster today with the configuration Autopilot manages for this asset.',
+    );
+  })();
 
   return (
     <Modal

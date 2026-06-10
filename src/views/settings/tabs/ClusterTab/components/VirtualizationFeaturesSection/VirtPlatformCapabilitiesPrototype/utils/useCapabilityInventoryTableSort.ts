@@ -4,38 +4,76 @@ import { TFunction } from 'i18next';
 import { SortByDirection } from '@patternfly/react-table';
 import { ThSortType } from '@patternfly/react-table/dist/esm/components/Table/base/types';
 
-import { InventoryTableCopyVariant } from './inventoryTableCopyVariant';
+import { InventoryLayoutVariantId } from './inventoryLayoutVariants';
+import {
+  InventoryTableCopyVariant,
+  showsSecondaryInventoryColumn,
+  usesSplitInstalledStatusLayout,
+} from './inventoryTableCopyVariant';
 import {
   CapabilityInventorySortColumn,
+  FeatureStatusSortContext,
   sortCapabilityInventoryItems,
 } from './sortCapabilityInventoryItems';
 import { CapabilityInventoryItem } from './types';
 
-const SORT_COLUMN_BY_INDEX: Record<number, CapabilityInventorySortColumn> = {
-  1: 'title',
-  2: 'installed',
-  3: 'management',
-};
-
 type UseCapabilityInventoryTableSortParams = {
   copyVariant: InventoryTableCopyVariant;
+  featureStatusSortContext?: FeatureStatusSortContext;
   isGlobalAutopilotEnabled: boolean;
   items: CapabilityInventoryItem[];
+  layoutVariantId: InventoryLayoutVariantId;
   t: TFunction;
 };
 
+const getSortColumnForIndex = (
+  columnIndex: number,
+  copyVariant: InventoryTableCopyVariant,
+  layoutVariantId: InventoryLayoutVariantId,
+): CapabilityInventorySortColumn | undefined => {
+  if (columnIndex === 1) {
+    return 'title';
+  }
+
+  if (columnIndex === 2) {
+    return 'installed';
+  }
+
+  if (columnIndex === 3) {
+    if (usesSplitInstalledStatusLayout(copyVariant, layoutVariantId)) {
+      return 'status';
+    }
+
+    if (showsSecondaryInventoryColumn(copyVariant, layoutVariantId)) {
+      return 'management';
+    }
+  }
+
+  return undefined;
+};
+
+const getDefaultSortIndex = (
+  copyVariant: InventoryTableCopyVariant,
+  layoutVariantId: InventoryLayoutVariantId,
+): number => (usesSplitInstalledStatusLayout(copyVariant, layoutVariantId) ? 3 : 1);
+
 export const useCapabilityInventoryTableSort = ({
   copyVariant,
+  featureStatusSortContext,
   isGlobalAutopilotEnabled,
   items,
+  layoutVariantId,
   t,
 }: UseCapabilityInventoryTableSortParams) => {
-  const [activeSortIndex, setActiveSortIndex] = useState(1);
+  const [activeSortIndex, setActiveSortIndex] = useState(() =>
+    getDefaultSortIndex(copyVariant, layoutVariantId),
+  );
   const [activeSortDirection, setActiveSortDirection] = useState<SortByDirection>(
     SortByDirection.asc,
   );
 
-  const activeSortColumn = SORT_COLUMN_BY_INDEX[activeSortIndex] ?? 'title';
+  const activeSortColumn =
+    getSortColumnForIndex(activeSortIndex, copyVariant, layoutVariantId) ?? 'title';
 
   const sortedItems = useMemo(
     () =>
@@ -45,14 +83,25 @@ export const useCapabilityInventoryTableSort = ({
         activeSortDirection,
         copyVariant,
         isGlobalAutopilotEnabled,
+        layoutVariantId,
         t,
+        featureStatusSortContext,
       ),
-    [activeSortColumn, activeSortDirection, copyVariant, isGlobalAutopilotEnabled, items, t],
+    [
+      activeSortColumn,
+      activeSortDirection,
+      copyVariant,
+      featureStatusSortContext,
+      isGlobalAutopilotEnabled,
+      items,
+      layoutVariantId,
+      t,
+    ],
   );
 
   const getSortType = useCallback(
     (columnIndex: number): ThSortType | undefined => {
-      const sortColumn = SORT_COLUMN_BY_INDEX[columnIndex];
+      const sortColumn = getSortColumnForIndex(columnIndex, copyVariant, layoutVariantId);
 
       if (!sortColumn) {
         return undefined;
@@ -71,7 +120,7 @@ export const useCapabilityInventoryTableSort = ({
         },
       };
     },
-    [activeSortDirection, activeSortIndex],
+    [activeSortDirection, activeSortIndex, copyVariant, layoutVariantId],
   );
 
   return { getSortType, sortedItems };

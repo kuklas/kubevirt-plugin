@@ -138,7 +138,7 @@ const capabilityCopy = (
     helpBody: t(
       'The Migration Toolkit for Virtualization Operator is included in the virtualization bundle on console.redhat.com.',
     ),
-    title: t('Migrate VMs to OpenShift'),
+    title: t('Migrate VMs'),
   },
 });
 

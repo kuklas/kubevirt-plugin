@@ -18,11 +18,13 @@ import {
 } from '@kubevirt-utils/hooks/useFeatures/constants';
 import { useFeatures } from '@kubevirt-utils/hooks/useFeatures/useFeatures';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import useVsockFeatureFlag from '@kubevirt-utils/hooks/useVsockFeatureFlag/useVsockFeatureFlag';
 import { getPreferredBootmode } from '@kubevirt-utils/resources/preference/helper';
 import { asAccessReview, getAnnotation, getLabel, getName } from '@kubevirt-utils/resources/shared';
 import { DESCRIPTION_ANNOTATION, getDevices, getHostname } from '@kubevirt-utils/resources/vm';
 import { updateCustomizeInstanceType, vmSignal } from '@kubevirt-utils/store/customizeInstanceType';
 import { OLSPromptType } from '@lightspeed/utils/prompts';
+import { getCluster } from '@multicluster/helpers/selectors';
 import { K8sVerb, useAccessReview } from '@openshift-console/dynamic-plugin-sdk';
 import { DescriptionList, Grid, GridItem, Switch, Title } from '@patternfly/react-core';
 import DeletionProtectionModal from '@virtualmachines/details/tabs/configuration/details/components/DeletionProtection/DeletionProtectionModal';
@@ -31,6 +33,8 @@ import { VMDeletionProtectionOptions } from '@virtualmachines/details/tabs/confi
 import { isDeletionProtectionEnabled } from '@virtualmachines/details/tabs/configuration/details/components/DeletionProtection/utils/utils';
 import DetailsSectionBoot from '@virtualmachines/details/tabs/configuration/details/components/DetailsSectionBoot';
 import DetailsSectionHardware from '@virtualmachines/details/tabs/configuration/details/components/DetailsSectionHardware';
+import VsockDescriptionItem from '@virtualmachines/details/tabs/configuration/details/components/VsockDescriptionItem';
+import { updateVsockOnCustomizeInstanceType } from '@virtualmachines/details/tabs/configuration/details/utils/vsock/updateVsockOnCustomizeInstanceType';
 import { VM_FOLDER_LABEL } from '@virtualmachines/tree/utils/constants';
 
 import usePreference from '../../hooks/usePreference';
@@ -49,6 +53,9 @@ const CustomizeInstanceTypeDetailsTab = () => {
     DISABLED_GUEST_SYSTEM_LOGS_ACCESS,
   );
   const { featureEnabled: treeViewFoldersEnabled } = useFeatures(TREE_VIEW_FOLDERS);
+  const { featureEnabled: vsockEnabled, loading: vsockLoading } = useVsockFeatureFlag(
+    getCluster(vm),
+  );
 
   const logSerialConsole = vm?.spec?.template?.spec?.domain?.devices?.logSerialConsole;
   const [isCheckedGuestSystemAccessLog, setIsCheckedGuestSystemAccessLog] = useState<boolean>();
@@ -181,6 +188,12 @@ const CustomizeInstanceTypeDetailsTab = () => {
               isPopover
               olsObj={vm}
               promptType={OLSPromptType.HEADLESS_MODE}
+            />
+            <VsockDescriptionItem
+              isFeatureAvailable={vsockEnabled}
+              isFeatureLoading={vsockLoading}
+              onToggle={updateVsockOnCustomizeInstanceType}
+              vm={vm}
             />
             <DescriptionItem
               bodyContent={t(

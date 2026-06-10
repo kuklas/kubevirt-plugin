@@ -4,7 +4,10 @@ import { useLocation, useNavigate } from 'react-router';
 import { VIRTUALIZATION_PATHS } from '@kubevirt-utils/constants/constants';
 import { useIsAdmin } from '@kubevirt-utils/hooks/useIsAdmin';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { isFeaturesConfigurationTabLayout } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
+import {
+  getSettingsTabsLayoutMode,
+  SettingsTabsLayoutMode,
+} from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 
 import { getTabs, SETTINGS_TABS } from '../tabs';
 import { useVirtCapabilityDemo } from '../tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
@@ -15,11 +18,14 @@ export const useSettingsTabs = () => {
   const location = useLocation();
   const isAdmin = useIsAdmin();
   const { layoutVariantId } = useVirtCapabilityDemo();
-  const useFeaturesConfigurationTabLayout = isFeaturesConfigurationTabLayout(layoutVariantId);
+  const settingsTabsLayoutMode = getSettingsTabsLayoutMode(layoutVariantId);
+  const useFeaturesConfigurationTabLayout = settingsTabsLayoutMode === 'features-configuration';
+  const useRecommendedVirtualizationFeaturesTabLayout =
+    settingsTabsLayoutMode === 'recommended-virtualization-features';
 
   const tabs = useMemo(
-    () => getTabs(isAdmin, t, useFeaturesConfigurationTabLayout).filter((tab) => tab.isEnabled),
-    [isAdmin, t, useFeaturesConfigurationTabLayout],
+    () => getTabs(isAdmin, t, settingsTabsLayoutMode).filter((tab) => tab.isEnabled),
+    [isAdmin, settingsTabsLayoutMode, t],
   );
 
   const getActiveTabFromURL = useCallback(() => {
@@ -63,28 +69,56 @@ export const useSettingsTabs = () => {
   useEffect(() => {
     const settingsPath = VIRTUALIZATION_PATHS.SETTINGS;
     const featuresConfigurationPathRegex = new RegExp(`/${settingsPath}/features-configuration/?$`);
+    const recommendedFeaturesPathRegex = new RegExp(
+      `/${settingsPath}/recommended-virtualization-features/?$`,
+    );
     const previewFeaturesPathRegex = new RegExp(`/${settingsPath}/features/?$`);
+    const basePath = location.pathname.replace(
+      new RegExp(`/${settingsPath}.*$`),
+      `/${settingsPath}`,
+    );
+
+    const redirectToTab = (tabName: string) => {
+      navigate(`${basePath}/${tabName}${location.hash}`, { replace: true });
+    };
+
+    const isTabAvailableForLayout = (layoutMode: SettingsTabsLayoutMode, tabName: string) => {
+      if (tabName === SETTINGS_TABS.FEATURES_CONFIGURATION) {
+        return layoutMode === 'features-configuration';
+      }
+
+      if (tabName === SETTINGS_TABS.RECOMMENDED_VIRTUALIZATION_FEATURES) {
+        return layoutMode === 'recommended-virtualization-features';
+      }
+
+      if (tabName === SETTINGS_TABS.FEATURES) {
+        return layoutMode !== 'features-configuration';
+      }
+
+      return true;
+    };
 
     if (
-      !useFeaturesConfigurationTabLayout &&
-      featuresConfigurationPathRegex.test(location.pathname)
+      featuresConfigurationPathRegex.test(location.pathname) &&
+      !isTabAvailableForLayout(settingsTabsLayoutMode, SETTINGS_TABS.FEATURES_CONFIGURATION)
     ) {
-      const basePath = location.pathname.replace(
-        new RegExp(`/${settingsPath}.*$`),
-        `/${settingsPath}`,
-      );
-      navigate(`${basePath}/${SETTINGS_TABS.CLUSTER}${location.hash}`, { replace: true });
+      redirectToTab(SETTINGS_TABS.CLUSTER);
+      return;
+    }
+
+    if (
+      recommendedFeaturesPathRegex.test(location.pathname) &&
+      !isTabAvailableForLayout(
+        settingsTabsLayoutMode,
+        SETTINGS_TABS.RECOMMENDED_VIRTUALIZATION_FEATURES,
+      )
+    ) {
+      redirectToTab(SETTINGS_TABS.CLUSTER);
       return;
     }
 
     if (useFeaturesConfigurationTabLayout && previewFeaturesPathRegex.test(location.pathname)) {
-      const basePath = location.pathname.replace(
-        new RegExp(`/${settingsPath}.*$`),
-        `/${settingsPath}`,
-      );
-      navigate(`${basePath}/${SETTINGS_TABS.FEATURES_CONFIGURATION}${location.hash}`, {
-        replace: true,
-      });
+      redirectToTab(SETTINGS_TABS.FEATURES_CONFIGURATION);
       return;
     }
 
@@ -108,8 +142,15 @@ export const useSettingsTabs = () => {
     navigate,
     redirectTab,
     tabs,
+    settingsTabsLayoutMode,
     useFeaturesConfigurationTabLayout,
   ]);
 
-  return { activeTab, redirectTab, tabs, useFeaturesConfigurationTabLayout };
+  return {
+    activeTab,
+    redirectTab,
+    tabs,
+    useFeaturesConfigurationTabLayout,
+    useRecommendedVirtualizationFeaturesTabLayout,
+  };
 };

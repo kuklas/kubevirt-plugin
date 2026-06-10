@@ -4,7 +4,10 @@ import KebabToggle from '@kubevirt-utils/components/toggles/KebabToggle';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Dropdown, DropdownItem, DropdownList } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
+import { ManagedObjectAlignmentStatus } from '../utils/getManagedObjectAlignmentStatus';
+import { hidesStopManagingActions } from '../utils/inventoryLayoutVariants';
 import { CapabilityInventoryItem } from '../utils/types';
 
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
@@ -13,11 +16,13 @@ import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
 type CapabilityAssetActionsCopyVariant = 'autopilot' | 'enforcement';
 
 type CapabilityAssetActionsMenuProps = {
+  alignmentStatus?: ManagedObjectAlignmentStatus | null;
   asset: ResolvedAutopilotAsset;
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   copyVariant: CapabilityAssetActionsCopyVariant;
   disabledAssets: Record<string, boolean>;
+  onAlignManagedObject?: () => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestViewConfiguration: (target: AssetConfigViewTarget) => void;
   onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
@@ -26,11 +31,13 @@ type CapabilityAssetActionsMenuProps = {
 };
 
 const CapabilityAssetActionsMenu: FC<CapabilityAssetActionsMenuProps> = ({
+  alignmentStatus = null,
   asset,
   canManageAutopilot,
   capability,
   copyVariant,
   disabledAssets,
+  onAlignManagedObject,
   onRequestAssetOptOut,
   onRequestViewConfiguration,
   onToggleAssetAutopilot,
@@ -38,8 +45,10 @@ const CapabilityAssetActionsMenu: FC<CapabilityAssetActionsMenuProps> = ({
   perAssetManagementEnabled,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
   const [isOpen, setIsOpen] = useState(false);
   const isEnforcementCopy = copyVariant === 'enforcement';
+  const hideStopManagingActions = hidesStopManagingActions(layoutVariantId);
   const isAssetOptedOut = Boolean(disabledAssets?.[asset.asset]);
 
   const configViewTarget: AssetConfigViewTarget = useMemo(
@@ -51,8 +60,24 @@ const CapabilityAssetActionsMenu: FC<CapabilityAssetActionsMenuProps> = ({
     [asset, capability, operatorAutopilotEnabled],
   );
 
+  const alignItem =
+    hideStopManagingActions &&
+    alignmentStatus === 'drifted' &&
+    canManageAutopilot &&
+    onAlignManagedObject ? (
+      <DropdownItem
+        onClick={() => {
+          setIsOpen(false);
+          onAlignManagedObject();
+        }}
+        key="align-managed-object"
+      >
+        {t('Apply recommended')}
+      </DropdownItem>
+    ) : null;
+
   const managementItem = (() => {
-    if (!perAssetManagementEnabled || !canManageAutopilot) {
+    if (hideStopManagingActions || !perAssetManagementEnabled || !canManageAutopilot) {
       return null;
     }
 
@@ -102,8 +127,19 @@ const CapabilityAssetActionsMenu: FC<CapabilityAssetActionsMenuProps> = ({
           }}
           key="view-configuration"
         >
-          {isEnforcementCopy ? t('View configuration') : t('View autopilot-managed configuration')}
+          {(() => {
+            if (isEnforcementCopy && hideStopManagingActions) {
+              return t('View details');
+            }
+
+            if (isEnforcementCopy) {
+              return t('View configuration');
+            }
+
+            return t('View autopilot-managed configuration');
+          })()}
         </DropdownItem>
+        {alignItem}
         {managementItem}
       </DropdownList>
     </Dropdown>

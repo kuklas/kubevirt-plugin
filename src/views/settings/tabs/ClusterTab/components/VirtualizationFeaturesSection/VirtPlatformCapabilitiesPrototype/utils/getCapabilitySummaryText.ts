@@ -25,7 +25,7 @@ export const getCapabilityInstallSummaryHint = (
   }
 
   if (healthy === 0 && total > 0) {
-    return t('No features active yet');
+    return t('{{installed}} of {{total}} installed', { installed: healthy, total });
   }
 
   return null;

@@ -26,6 +26,12 @@ describe('resolveCapabilityAssetStates', () => {
     expect(metallb?.reason).toBe('Conditions not met');
   });
 
+  it('marks drift demo conditional assets included when capability is healthy', () => {
+    const assets = resolveCapabilityAssetStates(baseCapability({ id: 'numa' }));
+    const numaTopology = assets.find((asset) => asset.asset === 'numa-topology');
+    expect(numaTopology?.status).toBe('INCLUDED');
+  });
+
   it('marks first asset as error when capability is degraded', () => {
     const assets = resolveCapabilityAssetStates(baseCapability({ installStatus: 'degraded' }));
     expect(assets[0]?.status).toBe('ERROR');

@@ -2,14 +2,17 @@ import { FC } from 'react';
 import { TFunction } from 'i18next';
 
 import ClusterTab from './tabs/ClusterTab/ClusterTab';
+import { SettingsTabsLayoutMode } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 import FeaturesConfigurationTab from './tabs/FeaturesConfigurationTab/FeaturesConfigurationTab';
 import PreviewFeaturesTab from './tabs/PreviewFeaturesTab/PreviewFeaturesTab';
+import RecommendedVirtualizationFeaturesTab from './tabs/RecommendedVirtualizationFeaturesTab/RecommendedVirtualizationFeaturesTab';
 import UserTab from './tabs/UserTab/UserTab';
 
 export const SETTINGS_TABS = {
   CLUSTER: 'cluster',
   FEATURES: 'features',
   FEATURES_CONFIGURATION: 'features-configuration',
+  RECOMMENDED_VIRTUALIZATION_FEATURES: 'recommended-virtualization-features',
   USER: 'user',
 } as const;
 
@@ -28,7 +31,7 @@ export type SettingsTabConfig = {
 export const getTabs = (
   isAdmin: boolean,
   t: TFunction,
-  useFeaturesConfigurationTabLayout = false,
+  layoutMode: SettingsTabsLayoutMode = 'default',
 ): SettingsTabConfig[] => {
   const clusterTab: SettingsTabConfig = {
     Component: ClusterTab,
@@ -46,7 +49,15 @@ export const getTabs = (
     title: t('User'),
   };
 
-  if (useFeaturesConfigurationTabLayout) {
+  const previewFeaturesTab: SettingsTabConfig = {
+    Component: PreviewFeaturesTab,
+    dataTest: 'preview-features',
+    isEnabled: isAdmin,
+    name: SETTINGS_TABS.FEATURES,
+    title: t('Preview features'),
+  };
+
+  if (layoutMode === 'features-configuration') {
     return [
       clusterTab,
       userTab,
@@ -55,20 +66,25 @@ export const getTabs = (
         dataTest: 'features-configuration',
         isEnabled: isAdmin,
         name: SETTINGS_TABS.FEATURES_CONFIGURATION,
-        title: t('Features configuration'),
+        title: t('Capabilities configuration'),
       },
     ];
   }
 
-  return [
-    clusterTab,
-    userTab,
-    {
-      Component: PreviewFeaturesTab,
-      dataTest: 'preview-features',
-      isEnabled: isAdmin,
-      name: SETTINGS_TABS.FEATURES,
-      title: t('Preview features'),
-    },
-  ];
+  if (layoutMode === 'recommended-virtualization-features') {
+    return [
+      clusterTab,
+      userTab,
+      {
+        Component: RecommendedVirtualizationFeaturesTab,
+        dataTest: 'recommended-virtualization-features',
+        isEnabled: isAdmin,
+        name: SETTINGS_TABS.RECOMMENDED_VIRTUALIZATION_FEATURES,
+        title: t('Recommended features'),
+      },
+      previewFeaturesTab,
+    ];
+  }
+
+  return [clusterTab, userTab, previewFeaturesTab];
 };

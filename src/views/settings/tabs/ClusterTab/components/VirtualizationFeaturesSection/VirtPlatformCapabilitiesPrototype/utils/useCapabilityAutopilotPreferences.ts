@@ -25,6 +25,9 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
   const [disabledOperatorsById, setDisabledOperatorsById] = useState<
     Partial<Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>>
   >({});
+  const [alignedManagedObjectsById, setAlignedManagedObjectsById] = useState<
+    Partial<Record<CapabilityId, Record<string, boolean>>>
+  >({});
   const [alternativeOperatorsById, setAlternativeOperatorsById] = useState<
     Partial<Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>>
   >({});
@@ -55,6 +58,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
         setAutopilotById(getDefaultAutopilotById());
         setDisabledAssetsById({});
         setDisabledOperatorsById({});
+        setAlignedManagedObjectsById({});
         setAlternativeOperatorsById({});
       }
       return;
@@ -68,6 +72,7 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     setAutopilotById(resolveScenarioAutopilotById(activeScenario));
     setDisabledAssetsById({});
     setDisabledOperatorsById({});
+    setAlignedManagedObjectsById({});
     setAlternativeOperatorsById(resolveScenarioAlternativeOperatorsById(activeScenario));
   }, [activeScenario, capabilityIds, isLiveScenario, scenarioId]);
 
@@ -91,6 +96,27 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     },
     [],
   );
+
+  const alignManagedObject = useCallback((id: CapabilityId, assetName: string) => {
+    setAlignedManagedObjectsById((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] ?? {}), [assetName]: true },
+    }));
+  }, []);
+
+  const alignManagedObjects = useCallback((id: CapabilityId, assetNames: string[]) => {
+    if (assetNames.length === 0) {
+      return;
+    }
+
+    setAlignedManagedObjectsById((prev) => ({
+      ...prev,
+      [id]: {
+        ...(prev[id] ?? {}),
+        ...Object.fromEntries(assetNames.map((assetName) => [assetName, true])),
+      },
+    }));
+  }, []);
 
   const setOperatorAutopilotEnabled = useCallback(
     (id: CapabilityId, operatorName: VirtualizationFeatureOperators, enabled: boolean) => {
@@ -164,6 +190,9 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
   const canManageAutopilotResolved = canManageAutopilotLoaded && canManageAutopilot;
 
   return {
+    alignedManagedObjectsById,
+    alignManagedObject,
+    alignManagedObjects,
     alternativeOperatorsById,
     autopilotById,
     canManageAutopilot: canManageAutopilotResolved,

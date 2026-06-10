@@ -14,7 +14,10 @@ import PersistentReservationSection from './components/PersistentReservationSect
 import ResourceManagementSection from './components/ResourceManagementSection/ResourceManagementSection';
 import { VirtualizationFeaturesContextProvider } from './components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 import { useVirtCapabilityDemo } from './components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
-import { isFeaturesConfigurationTabLayout } from './components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
+import {
+  hidesClusterVirtualizationFeaturesSection,
+  isFeaturesConfigurationTabLayout,
+} from './components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 import VirtualizationFeaturesList from './components/VirtualizationFeaturesSection/VirtualizationFeaturesList/VirtualizationFeaturesList';
 
 const ClusterTab: FC = () => {
@@ -24,6 +27,8 @@ const ClusterTab: FC = () => {
   const { installedCSV, ...CSVDetails } = useKubevirtCSVDetails(cluster);
   const newBadge = isNewBadgeNeeded(installedCSV);
   const { layoutVariantId } = useVirtCapabilityDemo();
+  const hideVirtualizationFeaturesSection =
+    hidesClusterVirtualizationFeaturesSection(layoutVariantId);
   const useFeaturesConfigurationTabLayout = isFeaturesConfigurationTabLayout(layoutVariantId);
 
   return (
@@ -32,7 +37,7 @@ const ClusterTab: FC = () => {
         <Card variant="secondary">
           <GeneralInformation {...CSVDetails} />
         </Card>
-        {!useFeaturesConfigurationTabLayout && (
+        {!hideVirtualizationFeaturesSection && (
           <>
             <Divider className="settings-tab__section-divider" />
             <VirtualizationFeaturesList />

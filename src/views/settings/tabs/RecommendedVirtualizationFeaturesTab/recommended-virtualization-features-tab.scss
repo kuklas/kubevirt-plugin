@@ -1,0 +1,5 @@
+.settings-tab__content:has(
+    .recommended-virtualization-features-tab .virt-platform-capabilities-section
+  ) {
+  max-width: none;
+}

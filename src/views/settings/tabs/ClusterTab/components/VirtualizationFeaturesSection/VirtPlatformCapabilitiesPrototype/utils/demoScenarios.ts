@@ -1,6 +1,7 @@
 import { TFunction } from 'i18next';
 
 import {
+  DESCHEDULER_OPERATOR_NAME,
   FENCE_AGENTS_OPERATOR_NAME,
   NODE_HEALTH_OPERATOR_NAME,
 } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
@@ -12,6 +13,7 @@ import { CapabilityInstallStatus } from './types';
 export type DemoScenarioId =
   | 'all-healthy-autopilot-off'
   | 'all-healthy-autopilot-on'
+  | 'all-healthy-needs-operator-config'
   | 'all-missing-autopilot-off'
   | 'degraded-autopilot-off'
   | 'degraded-autopilot-on'
@@ -39,6 +41,8 @@ export type DemoScenario = {
   isGlobalAutopilotEnabled?: boolean;
   label: string;
   loaded: boolean;
+  /** Operators with real post-install configuration UI to surface in demo (e.g. descheduler threshold). */
+  operatorAdditionalConfigPending?: VirtualizationFeatureOperators[];
   /** Internal demo only: disconnected preflight checklist required before install. */
   requiresDisconnectedPreflight?: boolean;
   savedAutopilotById?: Partial<Record<CapabilityId, boolean>>;
@@ -140,6 +144,18 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
     label: t('Nothing is installed'),
     loaded: true,
     statusByCapability: allMissing(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    description: t(
+      'All bundle operators installed. Expand Load balancing and open Kube Descheduler to configure the deviation threshold.',
+    ),
+    id: 'all-healthy-needs-operator-config',
+    isGlobalAutopilotEnabled: true,
+    label: t('All installed, needs config'),
+    loaded: true,
+    operatorAdditionalConfigPending: [DESCHEDULER_OPERATOR_NAME],
+    statusByCapability: allHealthy(),
   },
   {
     autopilotById: allAutopilotOff(),

@@ -67,14 +67,28 @@
     border-radius: var(--pf-t--global--border--radius--medium);
     color: var(--pf-t--global--icon--color--regular);
     display: inline-flex;
+    flex-shrink: 0;
     height: 2.5rem;
     justify-content: center;
+    overflow: hidden;
     width: 2.5rem;
 
     svg {
       height: 1.25rem;
       width: 1.25rem;
     }
+
+    &--drawer {
+      height: 3rem;
+      width: 3rem;
+    }
+  }
+
+  &__card-icon-image {
+    height: 100%;
+    object-fit: contain;
+    padding: var(--pf-t--global--spacer--xs);
+    width: 100%;
   }
 
   &__card-badge {
@@ -102,12 +116,137 @@
     padding-block-start: var(--pf-t--global--spacer--xs);
   }
 
+  &__card-vendor {
+    --pf-v6-c-content--MarginBlockEnd: 0;
+    --pf-v6-c-content--MarginBlockStart: 0;
+    color: var(--pf-t--global--text--color--subtle);
+  }
+
+  &__card-meta {
+    --pf-v6-c-content--MarginBlockEnd: 0;
+    --pf-v6-c-content--MarginBlockStart: 0;
+    color: var(--pf-t--global--text--color--subtle);
+    margin-block-start: auto;
+    padding-block-start: var(--pf-t--global--spacer--xs);
+  }
+
   &__drawer-panel {
+    padding-block-end: var(--pf-t--global--spacer--md);
+  }
+
+  &__page {
+    overflow: hidden;
+  }
+
+  &__sidebar {
+    border-inline-end: var(--pf-t--global--border--width--regular) solid
+      var(--pf-t--global--border--color--default);
+    box-sizing: border-box;
+    max-width: 15rem;
+    min-width: 15rem;
+    overflow: hidden;
+    padding-block: var(--pf-t--global--spacer--md);
+    width: 15rem;
+  }
+
+  &__content-intro {
+    margin-block-end: var(--pf-t--global--spacer--xl);
+    padding-block-start: var(--pf-t--global--spacer--md);
+    padding-inline: 0;
+  }
+
+  &__content-intro-title {
+    margin-block-end: var(--pf-t--global--spacer--sm);
+    margin-block-start: 0;
+  }
+
+  &__content-intro-description {
+    --pf-v6-c-content--MarginBlockEnd: 0;
+    --pf-v6-c-content--MarginBlockStart: 0;
+    color: var(--pf-t--global--text--color--subtle);
+    margin-block-end: 0;
+    margin-block-start: 0;
+  }
+
+  &__install-summary {
+    color: var(--pf-t--global--text--color--subtle);
+    font-weight: var(--pf-t--global--font--weight--body--default);
+  }
+
+  &__sidebar-divider {
+    margin-block: var(--pf-t--global--spacer--sm) var(--pf-t--global--spacer--md);
+    padding-inline: var(--pf-t--global--spacer--md);
+  }
+
+  &__sidebar-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--xs);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__sidebar-item {
+    background: transparent;
+    border: 0;
+    border-radius: var(--pf-t--global--border--radius--medium);
+    color: var(--pf-t--global--text--color--regular);
+    cursor: pointer;
+    font-size: var(--pf-t--global--font--size--body--default);
+    line-height: var(--pf-t--global--font--line-height--body);
+    padding-block: var(--pf-t--global--spacer--sm);
+    padding-inline: var(--pf-t--global--spacer--md);
+    position: relative;
+    text-align: start;
+    width: 100%;
+
+    &:hover {
+      background-color: var(--pf-t--global--background--color--secondary--default);
+    }
+
+    &:focus-visible {
+      outline: var(--pf-t--global--border--width--strong) solid
+        var(--pf-t--global--border--color--brand--default);
+      outline-offset: -2px;
+    }
+
+    &--active {
+      background-color: var(--pf-t--global--background--color--secondary--default);
+      font-weight: var(--pf-t--global--font--weight--body--bold);
+
+      &::before {
+        background-color: var(--pf-t--global--color--brand--default);
+        border-radius: var(--pf-t--global--border--radius--small);
+        content: '';
+        height: 100%;
+        inset-block: 0;
+        inset-inline-start: 0;
+        position: absolute;
+        width: 3px;
+      }
+    }
+  }
+
+  &__header {
+    margin-block-end: var(--pf-t--global--spacer--md);
+    padding-block-start: 0;
+    padding-inline: 0;
+
+    .co-catalog-page__input {
+      margin: 0;
+      min-width: 16rem;
+    }
+  }
+
+  &__content {
+    min-width: 0;
     padding-block-end: var(--pf-t--global--spacer--md);
   }
 }
 
 .settings-tab__content:has(.virt-platform-capability-catalog__grid),
-.settings-tab__content:has(.virt-platform-capability-catalog__detail) {
+.settings-tab__content:has(.virt-platform-capability-catalog__detail),
+.settings-tab__content:has(.virt-platform-capability-catalog__page) {
   max-width: none;
 }

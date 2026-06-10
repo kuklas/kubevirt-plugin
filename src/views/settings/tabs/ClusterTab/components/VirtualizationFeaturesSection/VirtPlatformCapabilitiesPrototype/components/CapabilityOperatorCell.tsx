@@ -9,6 +9,7 @@ import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/comp
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
+import { getCapabilityFeatureInlineInstallActionLabel } from '../utils/getCapabilityFeatureInstallActionLabel';
 import { getCapabilityNavigationUrl } from '../utils/getCapabilityNavigationUrl';
 import {
   getCapabilityOperatorOverview,
@@ -93,8 +94,14 @@ const CapabilityOperatorCell: FC<CapabilityOperatorCellProps> = ({ capability })
     ],
   );
 
+  const inlineInstallActionLabel = useMemo(
+    () =>
+      getCapabilityFeatureInlineInstallActionLabel(operatorOverview, missingOperators.length, t),
+    [missingOperators.length, operatorOverview, t],
+  );
+
   const installAllMissingAction = (() => {
-    if (missingOperators.length === 0) {
+    if (!inlineInstallActionLabel) {
       return null;
     }
 
@@ -112,7 +119,7 @@ const CapabilityOperatorCell: FC<CapabilityOperatorCellProps> = ({ capability })
 
     return (
       <Button onClick={handleInstallAllMissing} variant={ButtonVariant.link}>
-        {t('Install all missing')}
+        {inlineInstallActionLabel}
       </Button>
     );
   })();

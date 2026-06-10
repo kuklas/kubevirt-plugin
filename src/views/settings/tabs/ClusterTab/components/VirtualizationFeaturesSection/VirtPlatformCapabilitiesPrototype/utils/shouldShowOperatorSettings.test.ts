@@ -27,4 +27,24 @@ describe('shouldShowOperatorSettings', () => {
       false,
     );
   });
+
+  it('shows settings in the operator bundle layout without autopilot', () => {
+    expect(
+      shouldShowOperatorSettings(DESCHEDULER_OPERATOR_NAME, 'healthy', capability, false, {
+        copyVariant: 'operators-only',
+        isLiveScenario: false,
+        scenario: { operatorAdditionalConfigPending: [DESCHEDULER_OPERATOR_NAME] },
+      }),
+    ).toBe(true);
+  });
+
+  it('hides settings for operators not listed on a restricted demo scenario', () => {
+    expect(
+      shouldShowOperatorSettings(DESCHEDULER_OPERATOR_NAME, 'healthy', capability, false, {
+        copyVariant: 'operators-only',
+        isLiveScenario: false,
+        scenario: { operatorAdditionalConfigPending: [] },
+      }),
+    ).toBe(false);
+  });
 });

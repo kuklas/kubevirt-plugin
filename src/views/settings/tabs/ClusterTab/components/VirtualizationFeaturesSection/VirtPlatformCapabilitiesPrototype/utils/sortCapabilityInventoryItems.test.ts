@@ -23,7 +23,7 @@ const buildItem = (
 
 describe('sortCapabilityInventoryItems', () => {
   const items = [
-    buildItem('vm-migration', 'Migrate VMs to OpenShift', 'healthy'),
+    buildItem('vm-migration', 'Migrate VMs', 'healthy'),
     buildItem('backup-restore', 'Backup and recovery', 'missing'),
     buildItem('host-network', 'Host network management', 'installing'),
   ];
@@ -35,13 +35,14 @@ describe('sortCapabilityInventoryItems', () => {
       SortByDirection.asc,
       'enforcement',
       true,
+      'nested-inventory',
       t,
     );
 
     expect(sorted.map((item) => item.title)).toEqual([
       'Backup and recovery',
       'Host network management',
-      'Migrate VMs to OpenShift',
+      'Migrate VMs',
     ]);
   });
 
@@ -52,6 +53,7 @@ describe('sortCapabilityInventoryItems', () => {
       SortByDirection.asc,
       'enforcement',
       true,
+      'nested-inventory',
       t,
     );
 

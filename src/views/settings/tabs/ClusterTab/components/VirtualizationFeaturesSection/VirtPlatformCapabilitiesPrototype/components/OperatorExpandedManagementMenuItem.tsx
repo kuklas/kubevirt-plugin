@@ -4,7 +4,12 @@ import { TFunction } from 'i18next';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { DropdownItem, Tooltip } from '@patternfly/react-core';
 
-import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { hidesStopManagingActions } from '../utils/inventoryLayoutVariants';
+import {
+  InventoryTableCopyVariant,
+  isOperatorsOnlyCopyVariant,
+} from '../utils/inventoryTableCopyVariant';
 import { CapabilityInventoryItem } from '../utils/types';
 
 const getManagementActionLabel = (
@@ -61,8 +66,13 @@ const OperatorExpandedManagementMenuItem: FC<OperatorExpandedManagementMenuItemP
   operatorStatus,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
   const isEnforcementCopy = copyVariant === 'enforcement';
   const isBlocked = operatorStatus === 'installing' || operatorStatus === 'degraded';
+  if (isOperatorsOnlyCopyVariant(copyVariant) || hidesStopManagingActions(layoutVariantId)) {
+    return null;
+  }
+
   if (!capability.autopilotEnabled || operatorStatus === 'missing') {
     return null;
   }

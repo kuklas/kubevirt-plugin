@@ -1,8 +1,12 @@
 import React, { FC } from 'react';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
 import { CapabilityOperatorRow } from '../utils/getCapabilityOperatorOverview';
-import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
+import {
+  InventoryTableCopyVariant,
+  isOperatorsOnlyCopyVariant,
+} from '../utils/inventoryTableCopyVariant';
 import { shouldShowOperatorSettings } from '../utils/shouldShowOperatorSettings';
 import { CapabilityInventoryItem } from '../utils/types';
 
@@ -18,6 +22,7 @@ type CapabilityOperatorExpandedContentProps = {
   capability: CapabilityInventoryItem;
   copyVariant: InventoryTableCopyVariant;
   disabledAssets: Record<string, boolean>;
+  highlightedAssetId?: null | string;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
   onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
@@ -31,6 +36,7 @@ const CapabilityOperatorExpandedContent: FC<CapabilityOperatorExpandedContentPro
   capability,
   copyVariant,
   disabledAssets,
+  highlightedAssetId = null,
   onRequestAssetOptOut,
   onRequestViewConfiguration,
   onToggleAssetAutopilot,
@@ -38,12 +44,16 @@ const CapabilityOperatorExpandedContent: FC<CapabilityOperatorExpandedContentPro
   operatorRow,
 }) => {
   const isEnforcementCopy = copyVariant === 'enforcement';
+  const isOperatorsOnlyCopy = isOperatorsOnlyCopyVariant(copyVariant);
+  const { activeScenario, scenarioId } = useVirtCapabilityDemo();
+  const isLiveScenario = scenarioId === 'live';
   const hasManagedAssets = assets.length > 0;
   const showOperatorSettings = shouldShowOperatorSettings(
     operatorRow.operatorName,
     operatorRow.status,
     capability,
     operatorAutopilotEnabled,
+    { copyVariant, isLiveScenario, scenario: activeScenario },
   );
 
   return (
@@ -55,13 +65,15 @@ const CapabilityOperatorExpandedContent: FC<CapabilityOperatorExpandedContentPro
           showDivider={hasManagedAssets}
         />
       )}
-      {hasManagedAssets &&
+      {!isOperatorsOnlyCopy &&
+        hasManagedAssets &&
         (isEnforcementCopy && onRequestViewConfiguration ? (
           <CapabilityEnforcedAssetsPanel
             assets={assets}
             canManageAutopilot={canManageAutopilot}
             capability={capability}
             disabledAssets={disabledAssets}
+            highlightedAssetId={highlightedAssetId}
             onRequestAssetOptOut={onRequestAssetOptOut}
             onRequestViewConfiguration={onRequestViewConfiguration}
             onToggleAssetAutopilot={onToggleAssetAutopilot}

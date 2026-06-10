@@ -4,6 +4,7 @@ import HelpTextIcon from '@kubevirt-utils/components/HelpTextIcon/HelpTextIcon';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Flex, FlexItem, PopoverPosition } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import {
   getInventoryManagementColumnHelpText,
   getInventoryManagementColumnLabel,
@@ -18,8 +19,9 @@ const CapabilityInventoryManagementColumnHeader: FC<
   CapabilityInventoryManagementColumnHeaderProps
 > = ({ copyVariant }) => {
   const { t } = useKubevirtTranslation();
-  const label = getInventoryManagementColumnLabel(copyVariant, t);
-  const helpText = getInventoryManagementColumnHelpText(copyVariant, t);
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const label = getInventoryManagementColumnLabel(copyVariant, t, layoutVariantId);
+  const helpText = getInventoryManagementColumnHelpText(copyVariant, t, layoutVariantId);
 
   if (!helpText) {
     return <>{label}</>;

@@ -75,7 +75,7 @@ const CapabilityCatalogInventory: FC<CapabilityCatalogInventoryProps> = ({
           <Content component={ContentVariants.p}>{t('No matching features or operators')}</Content>
         ) : (
           <div
-            aria-label={t('Recommended virtualization features')}
+            aria-label={t('Recommended virtualization capabilities')}
             className="virt-platform-capability-catalog__grid"
             role="list"
           >

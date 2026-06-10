@@ -1,0 +1,92 @@
+// Right-side catalog overlay positioning (mirrors console co-catalog-page__overlay--right).
+.virt-platform-operator-catalog-drawer {
+  &.co-catalog-page__overlay--right.pf-v6-c-modal-box,
+  &.co-catalog-page__overlay.co-catalog-page__overlay--right {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    inset-block: 4.75rem 0;
+    inset-inline: auto 0;
+    left: auto;
+    margin: 0;
+    max-height: none;
+    overflow: hidden;
+    position: fixed;
+    right: 0;
+    top: 4.75rem;
+    transform: none;
+
+    @media screen and (min-width: 576px) {
+      --pf-v6-c-modal-box--Width: 37.5rem;
+      max-width: var(--pf-v6-c-modal-box--Width);
+      width: var(--pf-v6-c-modal-box--Width);
+    }
+
+    @media screen and (min-width: 768px) {
+      --pf-v6-c-modal-box--Width: 56.25rem;
+      max-width: var(--pf-v6-c-modal-box--Width);
+      width: var(--pf-v6-c-modal-box--Width);
+    }
+  }
+
+  .co-catalog-page__overlay-header {
+    width: 100%;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  &__toolbar {
+    border-block-end: var(--pf-t--global--border--width--regular) solid
+      var(--pf-t--global--border--color--default);
+    flex-shrink: 0;
+    min-height: 3.5rem;
+    padding: var(--pf-t--global--spacer--lg) var(--pf-t--global--spacer--xl);
+  }
+
+  &__install {
+    display: flex;
+  }
+
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .co-catalog-page__overlay-body {
+    padding: var(--pf-t--global--spacer--lg) var(--pf-t--global--spacer--xl)
+      var(--pf-t--global--spacer--xl);
+  }
+
+  &__metadata {
+    margin: 0;
+  }
+
+  &__section-title {
+    margin-block-end: var(--pf-t--global--spacer--sm);
+    margin-block-start: 0;
+
+    &:not(:first-child) {
+      margin-block-start: var(--pf-t--global--spacer--lg);
+    }
+  }
+}

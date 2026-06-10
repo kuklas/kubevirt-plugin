@@ -46,7 +46,7 @@ const CapabilityCatalogDetailPage: FC<CapabilityCatalogDetailPageProps> = ({
     <div className="virt-platform-capability-catalog__detail" data-test="capability-catalog-detail">
       <div className="virt-platform-capability-catalog__detail-toolbar">
         <Button icon={<ArrowLeftIcon />} onClick={onClose} variant="link">
-          {t('Back to recommended features')}
+          {t('Back to recommended capabilities')}
         </Button>
       </div>
       <div className="virt-platform-capability-catalog__detail-header">

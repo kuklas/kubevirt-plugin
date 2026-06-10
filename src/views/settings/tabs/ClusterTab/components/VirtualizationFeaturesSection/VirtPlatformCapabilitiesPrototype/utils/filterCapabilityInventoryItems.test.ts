@@ -40,7 +40,7 @@ describe('filterCapabilityInventoryItems', () => {
       'cluster-kube-descheduler-operator',
       'metallb-operator',
     ]),
-    buildItem('vm-migration', 'Migrate VMs to OpenShift', ['mtv-operator']),
+    buildItem('vm-migration', 'Migrate VMs', ['mtv-operator']),
   ];
 
   it('returns all items when search is empty', () => {

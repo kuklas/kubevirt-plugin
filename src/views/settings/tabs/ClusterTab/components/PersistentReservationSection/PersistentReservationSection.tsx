@@ -1,6 +1,7 @@
 import React, { FC, useState } from 'react';
 
 import { HyperConvergedModel } from '@kubevirt-ui-ext/kubevirt-api/console';
+import SearchItem from '@kubevirt-utils/components/SearchItem/SearchItem';
 import SectionWithSwitch from '@kubevirt-utils/components/SectionWithSwitch/SectionWithSwitch';
 import {
   FEATURE_HCO_PERSISTENT_RESERVATION,
@@ -17,10 +18,12 @@ import ExpandSection from '@settings/ExpandSection/ExpandSection';
 import { CLUSTER_TAB_IDS } from '@settings/search/constants';
 
 type PersistentReservationSectionProps = {
+  flatLayout?: boolean;
   hyperConvergeConfiguration: [hyperConvergeConfig: HyperConverged, loaded: boolean, error: Error];
 };
 
 const PersistentReservationSection: FC<PersistentReservationSectionProps> = ({
+  flatLayout = false,
   hyperConvergeConfiguration,
 }) => {
   const { t } = useKubevirtTranslation();
@@ -63,22 +66,28 @@ const PersistentReservationSection: FC<PersistentReservationSectionProps> = ({
     }
   };
 
-  return (
-    <ExpandSection
-      searchItemId={CLUSTER_TAB_IDS.persistentReservation}
-      toggleText={t('SCSI persistent reservation')}
-    >
+  const switchRow = (
+    <>
       <SectionWithSwitch
         helpTextIconContent={t(
           'The SCSI reservation for disk makes the disk attached to the VirtualMachine as a SCSI LUN. This option should only be used for cluster-aware applications',
         )}
+        title={
+          flatLayout ? (
+            <SearchItem id={CLUSTER_TAB_IDS.persistentReservation}>
+              {t('Enable persistent reservation')}
+            </SearchItem>
+          ) : (
+            t('Enable persistent reservation')
+          )
+        }
         dataTestID="persistent-reservation"
+        id={flatLayout ? CLUSTER_TAB_IDS.persistentReservation : undefined}
         isDisabled={!hyperLoaded || !hyperConverge}
         isLoading={isLoading}
         olsObj={hyperConvergeConfiguration?.[0]}
         olsPromptType={OLSPromptType.ENABLE_PERSISTENT_RESERVATION}
         switchIsOn={persistentReservation}
-        title={t('Enable persistent reservation')}
         turnOnSwitch={onChange}
       />
       {error && (
@@ -86,6 +95,19 @@ const PersistentReservationSection: FC<PersistentReservationSectionProps> = ({
           {error}
         </Alert>
       )}
+    </>
+  );
+
+  if (flatLayout) {
+    return switchRow;
+  }
+
+  return (
+    <ExpandSection
+      searchItemId={CLUSTER_TAB_IDS.persistentReservation}
+      toggleText={t('SCSI persistent reservation')}
+    >
+      {switchRow}
     </ExpandSection>
   );
 };

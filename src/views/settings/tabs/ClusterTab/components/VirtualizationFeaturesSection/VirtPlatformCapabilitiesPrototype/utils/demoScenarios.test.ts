@@ -177,6 +177,15 @@ describe('demoScenarios', () => {
       },
     ],
     [
+      'all-healthy-needs-operator-config',
+      {
+        degradedCount: 0,
+        healthyCount: CAPABILITY_TOTAL,
+        preferenceOnCount: CAPABILITY_TOTAL,
+        summaryIncludes: 'All {{total}} capabilities are active',
+      },
+    ],
+    [
       'partial-autopilot-on-no-permissions',
       {
         degradedCount: 0,
@@ -247,6 +256,13 @@ describe('demoScenarios', () => {
     expect(scenario.requiresDisconnectedPreflight).toBe(true);
     expect(scenario.statusByCapability['virtualization-dashboards']).toBe('missing');
     expect(scenario.statusByCapability['host-network']).toBe('healthy');
+  });
+
+  it('lists mock additional configuration for the all-installed demo scenario', () => {
+    const scenario = getScenario('all-healthy-needs-operator-config');
+
+    expect(scenario.statusByCapability['load-balancing']).toBe('healthy');
+    expect(scenario.operatorAdditionalConfigPending).toEqual(['cluster-kube-descheduler-operator']);
   });
 
   it('keeps cluster autopilot on while allowing per-capability opt-out', () => {

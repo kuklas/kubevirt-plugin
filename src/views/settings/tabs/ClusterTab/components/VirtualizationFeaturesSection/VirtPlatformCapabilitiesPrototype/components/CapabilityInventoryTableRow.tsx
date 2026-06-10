@@ -5,12 +5,18 @@ import { Flex, FlexItem, Tooltip } from '@patternfly/react-core';
 import { AngleRightIcon } from '@patternfly/react-icons';
 import { ExpandableRowContent, Tbody, Td, Tr } from '@patternfly/react-table';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { filterBundleOperatorNames } from '../utils/capabilityOperatorConstants';
 import { getCapabilityAutopilotDisplay } from '../utils/getCapabilityAutopilotDisplay';
 import {
+  getCapabilityTableColumnCount,
+  getFeatureStatusColumnVariant,
   getInventoryManagementColumnLabel,
   InventoryTableCopyVariant,
+  isOperatorsOnlyCopyVariant,
+  showsManagedObjectsColumn,
+  usesSplitInstalledStatusLayout,
 } from '../utils/inventoryTableCopyVariant';
 import { resolveCapabilityAssetStates } from '../utils/resolveCapabilityAssetStates';
 import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
@@ -21,9 +27,12 @@ import CapabilityAssetsExpandedPanel from './CapabilityAssetsExpandedPanel';
 import CapabilityAutopilotCell from './CapabilityAutopilotCell';
 import CapabilityCardHelpIcon from './CapabilityCardHelpIcon';
 import CapabilityEnforcementCell from './CapabilityEnforcementCell';
+import CapabilityFeatureInstalledCountCell from './CapabilityFeatureInstalledCountCell';
+import CapabilityFeatureStatusCell from './CapabilityFeatureStatusCell';
 import CapabilityInventoryTableRowActionsMenu from './CapabilityInventoryTableRowActionsMenu';
 import CapabilityOperatorCell from './CapabilityOperatorCell';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import CapabilityOperatorStatusCell from './CapabilityOperatorStatusCell';
 
 type CapabilityInventoryTableRowProps = {
   canManageAutopilot: boolean;
@@ -63,6 +72,12 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
   rowIndex,
 }) => {
   const isEnforcementCopy = copyVariant === 'enforcement';
+  const isOperatorsOnlyCopy = isOperatorsOnlyCopyVariant(copyVariant);
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const splitInstalledStatusLayout = usesSplitInstalledStatusLayout(copyVariant, layoutVariantId);
+  const statusColumnVariant = getFeatureStatusColumnVariant(copyVariant, layoutVariantId);
+  const showManagementColumn = showsManagedObjectsColumn(copyVariant, layoutVariantId);
+  const tableColumnCount = getCapabilityTableColumnCount(copyVariant, layoutVariantId);
   const { t } = useKubevirtTranslation();
   const { disabledAssetsById, disabledOperatorsById, setAssetAutopilotEnabled } =
     useVirtPlatformCapabilitiesAutopilot();
@@ -87,7 +102,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
   const hasAssets = assets.length > 0;
   const hasOperators = filterBundleOperatorNames(capability.operators).length > 0;
   const isOptedOut = !capability.autopilotEnabled;
-  const isExpandable = hasOperators || hasAssets;
+  const isExpandable = isOperatorsOnlyCopy ? hasOperators : hasOperators || hasAssets;
 
   return (
     <Tbody isExpanded={isExpanded}>
@@ -129,23 +144,48 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
           </Flex>
         </Td>
         <Td className="virt-platform-cascade-table__installed-cell" dataLabel={t('Installed')}>
-          <CapabilityOperatorCell capability={capability} />
-        </Td>
-        <Td
-          className="virt-platform-cascade-table__management-cell"
-          dataLabel={getInventoryManagementColumnLabel(copyVariant, t)}
-        >
-          {isEnforcementCopy ? (
-            <CapabilityEnforcementCell capability={capability} />
-          ) : (
-            <CapabilityAutopilotCell
-              autopilotDisplay={autopilotDisplay}
+          {splitInstalledStatusLayout ? (
+            <CapabilityFeatureInstalledCountCell
               canManageAutopilot={canManageAutopilot}
               capability={capability}
-              isGlobalAutopilotEnabled={isGlobalAutopilotEnabled}
             />
+          ) : (
+            <CapabilityOperatorCell capability={capability} />
           )}
         </Td>
+        {statusColumnVariant === 'operator-configuration' && (
+          <Td
+            className="virt-platform-cascade-table__status-cell"
+            dataLabel={t('Status (Operator / Configuration)')}
+          >
+            <CapabilityFeatureStatusCell
+              canManageAutopilot={canManageAutopilot}
+              capability={capability}
+            />
+          </Td>
+        )}
+        {statusColumnVariant === 'operator-only' && (
+          <Td className="virt-platform-cascade-table__status-cell" dataLabel={t('Status')}>
+            <CapabilityOperatorStatusCell capability={capability} />
+          </Td>
+        )}
+        {showManagementColumn && (
+          <Td
+            className="virt-platform-cascade-table__management-cell"
+            dataLabel={getInventoryManagementColumnLabel(copyVariant, t, layoutVariantId)}
+          >
+            {isEnforcementCopy ? (
+              <CapabilityEnforcementCell capability={capability} />
+            ) : (
+              <CapabilityAutopilotCell
+                autopilotDisplay={autopilotDisplay}
+                canManageAutopilot={canManageAutopilot}
+                capability={capability}
+                isGlobalAutopilotEnabled={isGlobalAutopilotEnabled}
+              />
+            )}
+          </Td>
+        )}
         <Td className="virt-platform-capability-table__actions-cell" dataLabel={t('Actions')}>
           <CapabilityInventoryTableRowActionsMenu
             canManageAutopilot={canManageAutopilot}
@@ -161,7 +201,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
       </Tr>
       {isExpandable && (
         <Tr isExpanded={isExpanded}>
-          <Td colSpan={5} noPadding>
+          <Td colSpan={tableColumnCount} noPadding>
             <ExpandableRowContent>
               <CapabilityAssetsExpandedPanel
                 onToggleAssetAutopilot={(assetName, enabled) =>

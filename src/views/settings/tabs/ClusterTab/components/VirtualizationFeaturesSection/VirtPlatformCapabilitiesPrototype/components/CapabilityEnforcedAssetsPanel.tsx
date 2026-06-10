@@ -4,13 +4,16 @@ import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTransla
 import { Content, ContentVariants } from '@patternfly/react-core';
 import { Table, TableVariant, Tbody, Th, Thead, Tr } from '@patternfly/react-table';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
+import { usesOperatorBundleManagedInventory } from '../utils/inventoryLayoutVariants';
 import { isPerAssetManagementEnabled } from '../utils/isPerAssetManagementEnabled';
 import { CapabilityInstallStatus, CapabilityInventoryItem } from '../utils/types';
 
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
 import CapabilityCascadeTableColGroup from './CapabilityCascadeTableColGroup';
+import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import EnforcedAssetTableRow from './EnforcedAssetTableRow';
 
 type CapabilityEnforcedAssetsPanelProps = {
@@ -18,6 +21,7 @@ type CapabilityEnforcedAssetsPanelProps = {
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   disabledAssets: Record<string, boolean>;
+  highlightedAssetId?: null | string;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestViewConfiguration: (target: AssetConfigViewTarget) => void;
   onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
@@ -30,6 +34,7 @@ const CapabilityEnforcedAssetsPanel: FC<CapabilityEnforcedAssetsPanelProps> = ({
   canManageAutopilot,
   capability,
   disabledAssets,
+  highlightedAssetId = null,
   onRequestAssetOptOut,
   onRequestViewConfiguration,
   onToggleAssetAutopilot,
@@ -37,6 +42,8 @@ const CapabilityEnforcedAssetsPanel: FC<CapabilityEnforcedAssetsPanelProps> = ({
   operatorInstallStatus,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const useRecommendedConfigurationCopy = usesOperatorBundleManagedInventory(layoutVariantId);
   const perAssetManagementEnabled = useMemo(
     () => isPerAssetManagementEnabled(capability, operatorAutopilotEnabled, operatorInstallStatus),
     [capability, operatorAutopilotEnabled, operatorInstallStatus],
@@ -48,14 +55,16 @@ const CapabilityEnforcedAssetsPanel: FC<CapabilityEnforcedAssetsPanelProps> = ({
         className="virt-platform-capability-assets-panel__empty"
         component={ContentVariants.small}
       >
-        {t('No configured objects for this operator.')}
+        {useRecommendedConfigurationCopy
+          ? t('No recommended settings for this operator.')
+          : t('No configured objects for this operator.')}
       </Content>
     );
   }
 
   return (
     <Table
-      aria-label={t('Configured objects')}
+      aria-label={useRecommendedConfigurationCopy ? t('Settings') : t('Configured objects')}
       className="virt-platform-capability-operator-assets-panel__table"
       variant={TableVariant.compact}
     >
@@ -65,14 +74,22 @@ const CapabilityEnforcedAssetsPanel: FC<CapabilityEnforcedAssetsPanelProps> = ({
           <Th className="virt-platform-cascade-table__expand-cell" />
           <Th className="virt-platform-cascade-table__name-cell">
             <span className="virt-platform-cascade-table__name-indent--asset">
-              {t('Configured object')}
+              {useRecommendedConfigurationCopy ? t('Setting') : t('Configured object')}
             </span>
           </Th>
-          <Th
-            className="virt-platform-cascade-table__installed-cell"
-            screenReaderText={t('Installed')}
-          />
-          <Th className="virt-platform-cascade-table__management-cell">{t('Status')}</Th>
+          {!useRecommendedConfigurationCopy && (
+            <Th
+              className="virt-platform-cascade-table__installed-cell"
+              screenReaderText={t('Installed')}
+            />
+          )}
+          <Th className="virt-platform-cascade-table__management-cell">
+            {useRecommendedConfigurationCopy ? (
+              <CapabilityInventoryManagementColumnHeader copyVariant="enforcement" />
+            ) : (
+              t('Status')
+            )}
+          </Th>
           <Th
             className="virt-platform-cascade-table__actions-cell"
             screenReaderText={t('Actions')}
@@ -86,6 +103,7 @@ const CapabilityEnforcedAssetsPanel: FC<CapabilityEnforcedAssetsPanelProps> = ({
             canManageAutopilot={canManageAutopilot}
             capability={capability}
             disabledAssets={disabledAssets}
+            isHighlighted={highlightedAssetId === asset.asset}
             key={asset.asset}
             onRequestAssetOptOut={onRequestAssetOptOut}
             onRequestViewConfiguration={onRequestViewConfiguration}

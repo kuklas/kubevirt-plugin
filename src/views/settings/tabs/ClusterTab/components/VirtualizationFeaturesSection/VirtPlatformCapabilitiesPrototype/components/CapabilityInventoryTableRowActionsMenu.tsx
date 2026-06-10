@@ -7,16 +7,26 @@ import { Dropdown, DropdownItem, DropdownList, Tooltip } from '@patternfly/react
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
 import { filterBundleOperatorNames } from '../utils/capabilityOperatorConstants';
+import { getCapabilityFeatureKebabInstallActionLabel } from '../utils/getCapabilityFeatureInstallActionLabel';
+import {
+  getCapabilityOperatorOverview,
+  getMissingOperatorsForCapability,
+} from '../utils/getCapabilityOperatorOverview';
 import {
   capabilityHasInstalledOperators,
   getCapabilityOperatorSubscriptions,
 } from '../utils/getCapabilityOperatorSubscriptions';
-import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
+import { hidesStopManagingActions } from '../utils/inventoryLayoutVariants';
+import {
+  InventoryTableCopyVariant,
+  isOperatorsOnlyCopyVariant,
+} from '../utils/inventoryTableCopyVariant';
 import { CapabilityId, CapabilityInventoryItem } from '../utils/types';
+import { useInstallPlatformBundle } from '../utils/useInstallPlatformBundle';
 import { useUninstallCapabilityOperators } from '../utils/useUninstallCapabilityOperators';
-
-import InsufficientPermissionsTooltip from './InsufficientPermissionsTooltip';
 
 const getManagementActionLabel = (
   isEnforcementCopy: boolean,
@@ -72,10 +82,49 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
   const { t } = useKubevirtTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const isEnforcementCopy = copyVariant === 'enforcement';
-  const { scenarioId } = useVirtCapabilityDemo();
+  const isOperatorsOnlyCopy = isOperatorsOnlyCopyVariant(copyVariant);
+  const {
+    isDisconnectedPreflightComplete,
+    layoutVariantId,
+    requiresDisconnectedPreflight,
+    scenarioId,
+  } = useVirtCapabilityDemo();
+  const hideStopManagingActions = hidesStopManagingActions(layoutVariantId);
   const isLiveScenario = scenarioId === 'live';
-  const { operatorItemsMap } = useVirtualizationFeaturesContext();
+  const isBundleInstallBlocked = requiresDisconnectedPreflight && !isDisconnectedPreflightComplete;
+  const { alternativeOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
+  const { operatorDetailsMap, operatorItemsMap } = useVirtualizationFeaturesContext();
+  const { canInstallOperators, canInstallOperatorsLoaded, installBundle } =
+    useInstallPlatformBundle();
   const { canUninstallOperators, canUninstallOperatorsLoaded } = useUninstallCapabilityOperators();
+
+  const operatorOverview = useMemo(
+    () =>
+      getCapabilityOperatorOverview(
+        capability,
+        operatorDetailsMap,
+        isLiveScenario,
+        alternativeOperatorsById,
+      ),
+    [alternativeOperatorsById, capability, isLiveScenario, operatorDetailsMap],
+  );
+
+  const missingOperators = useMemo(
+    () =>
+      getMissingOperatorsForCapability(
+        capability,
+        operatorDetailsMap,
+        isLiveScenario,
+        alternativeOperatorsById,
+      ),
+    [alternativeOperatorsById, capability, isLiveScenario, operatorDetailsMap],
+  );
+
+  const installActionLabel = getCapabilityFeatureKebabInstallActionLabel(
+    operatorOverview,
+    missingOperators.length,
+    t,
+  );
 
   const isBlocked =
     capability.installStatus === 'installing' || capability.installStatus === 'degraded';
@@ -101,6 +150,10 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
   );
 
   const managementItem = (() => {
+    if (isOperatorsOnlyCopy || hideStopManagingActions) {
+      return null;
+    }
+
     if (isBlocked) {
       return (
         <Tooltip content={blockedTooltip} key="management">
@@ -176,6 +229,48 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
     );
   })();
 
+  const installAllItem = (() => {
+    if (!installActionLabel) {
+      return null;
+    }
+
+    const disabledItem = (tooltip: string) => (
+      <Tooltip content={tooltip} key="install-all">
+        <div>
+          <DropdownItem isAriaDisabled>{installActionLabel}</DropdownItem>
+        </div>
+      </Tooltip>
+    );
+
+    if (isBundleInstallBlocked) {
+      return disabledItem(
+        t(
+          'Complete the catalog verification checklist before you can install recommended operators.',
+        ),
+      );
+    }
+
+    if (!canInstallOperatorsLoaded) {
+      return disabledItem(t('Loading permissions'));
+    }
+
+    if (!canInstallOperators) {
+      return disabledItem(t('Insufficient permissions'));
+    }
+
+    return (
+      <DropdownItem
+        onClick={() => {
+          setIsOpen(false);
+          installBundle(buildOperatorsToInstall(missingOperators));
+        }}
+        key="install-all"
+      >
+        {installActionLabel}
+      </DropdownItem>
+    );
+  })();
+
   const uninstallAllItem = (() => {
     if (!canUninstallAll) {
       return null;
@@ -214,16 +309,8 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
     );
   })();
 
-  if (!managementItem && !uninstallAllItem) {
+  if (!managementItem && !installAllItem && !uninstallAllItem) {
     return <span className="virt-platform-capability-table__action-muted">—</span>;
-  }
-
-  if (!canManageAutopilot && !uninstallAllItem) {
-    return (
-      <InsufficientPermissionsTooltip showTooltip>
-        <span className="virt-platform-capability-table__action-muted">—</span>
-      </InsufficientPermissionsTooltip>
-    );
   }
 
   return (
@@ -238,6 +325,7 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
       popperProps={{ position: 'right' }}
     >
       <DropdownList>
+        {installAllItem}
         {managementItem}
         {uninstallAllItem}
       </DropdownList>

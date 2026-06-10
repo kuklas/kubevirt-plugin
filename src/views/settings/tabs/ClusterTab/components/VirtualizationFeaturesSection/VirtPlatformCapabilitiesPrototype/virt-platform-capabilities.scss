@@ -60,6 +60,339 @@
         margin-block-start: 0;
       }
     }
+
+    &--bundle,
+    &--bundle-managed {
+      --virt-platform-cascade-installed-count-col: 10rem;
+      --virt-platform-cascade-status-col: 20rem;
+
+      .virt-platform-capability-table--split-feature-status {
+        .virt-platform-cascade-col-installed-count {
+          width: var(--virt-platform-cascade-installed-count-col);
+        }
+
+        .virt-platform-cascade-col-status {
+          width: var(--virt-platform-cascade-status-col);
+        }
+
+        .virt-platform-cascade-table__installed-cell,
+        > thead > tr > :is(th, td):nth-child(3),
+        > tbody > tr > :is(th, td):nth-child(3) {
+          box-sizing: border-box;
+          max-width: var(--virt-platform-cascade-installed-count-col);
+          min-width: var(--virt-platform-cascade-installed-count-col);
+          padding-inline-end: var(--pf-t--global--spacer--sm);
+          width: var(--virt-platform-cascade-installed-count-col);
+        }
+
+        .virt-platform-cascade-table__status-cell,
+        > thead > tr > :is(th, td):nth-child(4),
+        > tbody > tr > :is(th, td):nth-child(4) {
+          box-sizing: border-box;
+          max-width: var(--virt-platform-cascade-status-col);
+          min-width: var(--virt-platform-cascade-status-col);
+          padding-inline-end: var(--pf-t--global--spacer--md);
+          width: var(--virt-platform-cascade-status-col);
+        }
+
+        .virt-platform-cascade-table__actions-cell,
+        > thead > tr > :is(th, td):nth-child(5),
+        > tbody > tr > :is(th, td):nth-child(5) {
+          @extend %virt-platform-cascade-actions-cell;
+        }
+      }
+
+      .virt-platform-feature-status-label {
+        max-width: 100%;
+
+        .pf-v6-c-label__content {
+          text-align: start;
+          white-space: normal;
+        }
+
+        &__category {
+          font-weight: var(--pf-t--global--font--weight--body--bold);
+        }
+      }
+
+      .virt-platform-capability-table__status-column-help-wrapper {
+        display: inline-flex;
+      }
+
+      .virt-platform-inventory-overview {
+        margin-block-end: var(--pf-t--global--spacer--md);
+
+        &__card {
+          background-color: var(--pf-t--global--background--color--secondary--default);
+          border: var(--pf-t--global--border--width--regular) solid
+            var(--pf-t--global--border--color--default);
+          border-radius: var(--pf-t--global--border--radius--medium);
+          padding: var(--pf-t--global--spacer--md);
+
+          &--needs-attention {
+            border-color: var(--pf-t--global--border--color--status--warning--default);
+          }
+
+          .pf-v6-c-expandable-section__toggle-text {
+            font-weight: var(--pf-t--global--font--weight--body--bold);
+          }
+        }
+
+        &__actions {
+          margin-block-end: var(--pf-t--global--spacer--md);
+        }
+
+        &__sections {
+          display: grid;
+          gap: var(--pf-t--global--spacer--md);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          margin-block-start: var(--pf-t--global--spacer--sm);
+
+          @media (width < 48rem) {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        &__section {
+          border-inline-start: var(--pf-t--global--border--width--regular) solid
+            var(--pf-t--global--border--color--default);
+          min-width: 0;
+          padding-inline: var(--pf-t--global--spacer--md);
+
+          &:first-child {
+            border-inline-start: 0;
+            padding-inline-start: 0;
+          }
+
+          @media (width < 48rem) {
+            border-block-start: var(--pf-t--global--border--width--regular) solid
+              var(--pf-t--global--border--color--default);
+            border-inline-start: 0;
+            padding-block-start: var(--pf-t--global--spacer--md);
+            padding-inline: 0;
+
+            &:first-child {
+              border-block-start: 0;
+              padding-block-start: 0;
+            }
+          }
+        }
+
+        &__metric {
+          align-items: flex-start;
+          min-width: 0;
+        }
+
+        &__metric-title {
+          color: var(--pf-t--global--text--color--regular);
+          font-weight: var(--pf-t--global--font--weight--body--bold);
+        }
+
+        &__metric-value {
+          font-size: var(--pf-t--global--font--size--heading--md);
+          font-weight: var(--pf-t--global--font--weight--heading--heading);
+          line-height: 1;
+        }
+
+        &__metric-healthy-message,
+        &__attention-hint {
+          color: var(--pf-t--global--text--color--subtle);
+        }
+
+        &__attention-list-title {
+          color: var(--pf-t--global--text--color--regular);
+          font-weight: var(--pf-t--global--font--weight--body--bold);
+          margin-block-end: var(--pf-t--global--spacer--xs);
+        }
+
+        &__attention-items {
+          display: flex;
+          flex-direction: column;
+          gap: var(--pf-t--global--spacer--sm);
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          width: 100%;
+        }
+
+        &__attention-item {
+          margin: 0;
+        }
+
+        &__attention-card {
+          align-items: center;
+          background-color: var(--pf-t--global--background--color--primary--default);
+          border: var(--pf-t--global--border--width--regular) solid
+            var(--pf-t--global--border--color--default);
+          border-radius: var(--pf-t--global--border--radius--medium);
+          display: flex;
+          gap: var(--pf-t--global--spacer--sm);
+          justify-content: space-between;
+          padding: var(--pf-t--global--spacer--sm) var(--pf-t--global--spacer--md);
+          text-align: start;
+          width: 100%;
+
+          &:hover {
+            background-color: var(--pf-t--global--background--color--secondary--default);
+            border-color: var(--pf-t--global--border--color--status--warning--default);
+          }
+        }
+
+        &__attention-card-content {
+          display: flex;
+          flex-direction: column;
+          gap: var(--pf-t--global--spacer--xs);
+          min-width: 0;
+        }
+
+        &__attention-card-label {
+          font-weight: var(--pf-t--global--font--weight--body--bold);
+        }
+
+        &__attention-card-description {
+          color: var(--pf-t--global--text--color--subtle);
+        }
+
+        &__attention-card-icon {
+          color: var(--pf-t--global--icon--color--status--warning--default);
+          flex-shrink: 0;
+        }
+
+        &__metric-attention {
+          margin-block-start: var(--pf-t--global--spacer--xs);
+          width: 100%;
+        }
+
+        &__metric-status {
+          color: var(--pf-t--global--text--color--subtle);
+        }
+
+        &__metric--success &__metric-status {
+          color: var(--pf-t--global--text--color--status--success--default);
+        }
+
+        &__metric--warning &__metric-status {
+          color: var(--pf-t--global--text--color--status--warning--default);
+        }
+      }
+
+      .virt-platform-inventory-navigation__attention-icon {
+        color: var(--pf-t--global--icon--color--status--warning--default);
+      }
+
+      .virt-platform-inventory-navigation__attention-feature-row,
+      .virt-platform-inventory-navigation__attention-operator-row {
+        > .pf-v6-c-table__td {
+          background-color: var(--pf-t--global--background--color--status--warning--100);
+        }
+      }
+
+      .virt-platform-inventory-navigation__highlighted-row {
+        > .pf-v6-c-table__td {
+          animation: virt-platform-attention-pulse 1.5s ease-in-out 1;
+          background-color: var(--pf-t--global--background--color--highlight--default);
+        }
+      }
+
+      @keyframes virt-platform-attention-pulse {
+        0%,
+        100% {
+          background-color: var(--pf-t--global--background--color--highlight--default);
+        }
+
+        50% {
+          background-color: var(--pf-t--global--background--color--status--warning--100);
+        }
+      }
+
+      .virt-platform-feature-health-inbox {
+        &__banner {
+          margin-block-end: var(--pf-t--global--spacer--sm);
+        }
+
+        &__filters {
+          margin-block-end: var(--pf-t--global--spacer--md);
+        }
+
+        &__status {
+          font-size: var(--pf-t--global--font--size--body--default);
+          line-height: var(--pf-t--global--font--line-height--body--default);
+
+          &--success {
+            color: var(--pf-t--global--text--color--status--success--default);
+          }
+
+          &--warning {
+            color: var(--pf-t--global--text--color--status--warning--default);
+          }
+
+          &--danger {
+            color: var(--pf-t--global--text--color--status--danger--default);
+          }
+
+          &--default,
+          &--muted {
+            color: var(--pf-t--global--text--color--subtle);
+          }
+        }
+      }
+
+      .virt-platform-health-inbox-col-expand {
+        width: 2.5rem;
+      }
+
+      .virt-platform-health-inbox-col-feature,
+      .virt-platform-health-inbox-col-operator,
+      .virt-platform-health-inbox-col-setting {
+        width: 28%;
+      }
+
+      .virt-platform-health-inbox-col-status {
+        width: 36%;
+      }
+
+      .virt-platform-health-inbox-col-action {
+        width: 18%;
+      }
+
+      .virt-platform-health-inbox-col-actions {
+        width: 3rem;
+      }
+
+      .virt-platform-capability-operators-panel__table--health-inbox {
+        --virt-platform-operator-name-col: 28%;
+      }
+
+      .virt-platform-capability-operator-assets-panel__table--health-inbox {
+        --virt-platform-cascade-name-col: 28%;
+        --virt-platform-cascade-management-col: 36%;
+      }
+
+      .virt-platform-capability-operators-panel__table {
+        --virt-platform-operator-name-col: 6.5rem;
+        --virt-platform-operator-lifecycle-status-col: 7.5rem;
+        --virt-platform-operator-version-col: 4.5rem;
+        --virt-platform-operator-update-plan-col: 7rem;
+        --virt-platform-operator-installed-col: 8rem;
+        --virt-platform-operator-management-col: 12.5rem;
+
+        @extend %virt-platform-operator-table-fixed-name-columns;
+      }
+
+      .virt-platform-capability-operator-assets-panel__table {
+        --virt-platform-cascade-management-col: 15rem;
+        --virt-platform-cascade-name-col: 11rem;
+      }
+    }
+  }
+
+  .virt-platform-managed-object-alignment-label {
+    max-width: 100%;
+
+    .pf-v6-c-label__content {
+      text-align: start;
+      white-space: normal;
+    }
   }
 
   .virt-platform-disconnected-preflight {
@@ -418,23 +751,44 @@
     max-width: 48rem;
   }
 
+  %virt-platform-operator-table-fixed-name-columns {
+    .virt-platform-operator-col-name,
+    .virt-platform-operator-table__name-cell {
+      max-width: var(--virt-platform-operator-name-col);
+      min-width: var(--virt-platform-operator-name-col);
+      width: var(--virt-platform-operator-name-col);
+    }
+
+    .virt-platform-operator-table__version-cell,
+    .virt-platform-operator-table__update-plan-cell {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+    }
+
+    > thead .virt-platform-operator-table__version-cell,
+    > thead .virt-platform-operator-table__update-plan-cell {
+      white-space: nowrap;
+    }
+
+    .virt-platform-operator-table__installed-cell,
+    .virt-platform-operator-table__lifecycle-status-cell,
+    .virt-platform-operator-table__management-cell {
+      white-space: normal;
+    }
+  }
+
   %virt-platform-operator-table-columns {
     max-width: 100%;
     table-layout: fixed;
     width: 100%;
 
-    --virt-platform-operator-lifecycle-status-col: 5.5rem;
-    --virt-platform-operator-version-col: 3.5rem;
-    --virt-platform-operator-update-plan-col: 4.25rem;
-    --virt-platform-operator-installed-col: 7rem;
-    --virt-platform-operator-management-col: 9.5rem;
-    --virt-platform-operator-name-col: calc(
-      100% - var(--virt-platform-cascade-expand-col) -
-        var(--virt-platform-operator-lifecycle-status-col) -
-        var(--virt-platform-operator-version-col) - var(--virt-platform-operator-update-plan-col) -
-        var(--virt-platform-operator-installed-col) - var(--virt-platform-operator-management-col) -
-        var(--virt-platform-cascade-actions-col)
-    );
+    --virt-platform-operator-lifecycle-status-col: 7.5rem;
+    --virt-platform-operator-version-col: 4.5rem;
+    --virt-platform-operator-update-plan-col: 7rem;
+    --virt-platform-operator-installed-col: 8rem;
+    --virt-platform-operator-management-col: 12.5rem;
+    --virt-platform-operator-name-col: 6.5rem;
 
     .virt-platform-operator-col-expand {
       width: var(--virt-platform-cascade-expand-col);
@@ -498,7 +852,17 @@
       max-width: var(--virt-platform-operator-lifecycle-status-col);
       min-width: var(--virt-platform-operator-lifecycle-status-col);
       overflow: hidden;
+      padding-inline-end: var(--pf-t--global--spacer--xs);
+      white-space: normal;
       width: var(--virt-platform-operator-lifecycle-status-col);
+    }
+
+    > thead .virt-platform-operator-table__lifecycle-status-cell {
+      hyphens: auto;
+      line-height: var(--pf-t--global--font--line-height--body--sm);
+      overflow-wrap: anywhere;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .virt-platform-operator-table__version-cell {
@@ -541,7 +905,16 @@
       overflow: hidden;
       padding-inline-end: var(--pf-t--global--spacer--xs);
       padding-inline-start: var(--pf-t--global--spacer--sm);
+      white-space: normal;
       width: var(--virt-platform-operator-management-col);
+    }
+
+    > thead .virt-platform-operator-table__management-cell {
+      hyphens: auto;
+      line-height: var(--pf-t--global--font--line-height--body--sm);
+      overflow-wrap: anywhere;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .virt-platform-operator-table__actions-cell {
@@ -558,19 +931,30 @@
 
     &__operator-name {
       font-weight: var(--pf-t--global--font--weight--body--bold);
-      hyphens: auto;
       min-width: 0;
-      overflow-wrap: anywhere;
-      white-space: normal;
-      word-break: break-word;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     &__table {
       @extend %virt-platform-operator-table-columns;
+      @extend %virt-platform-operator-table-fixed-name-columns;
 
       box-sizing: border-box;
       max-width: 100%;
       overflow-x: clip;
+
+      &--operators-only {
+        --virt-platform-operator-name-col: 11rem;
+        --virt-platform-operator-lifecycle-status-col: 6rem;
+        --virt-platform-operator-version-col: 5.5rem;
+        --virt-platform-operator-update-plan-col: 7rem;
+        --virt-platform-operator-installed-col: 10.5rem;
+        --virt-platform-operator-lifecycle-status-col: 7rem;
+
+        @extend %virt-platform-operator-table-fixed-name-columns;
+      }
 
       > tbody > .pf-v6-c-table__expandable-row > .pf-v6-c-table__td {
         background-color: transparent;
@@ -890,5 +1274,40 @@
   &__unavailable {
     color: var(--pf-t--global--text--color--subtle);
     margin: 0;
+  }
+}
+
+// Popover renders in a portal — keep help table styles at root scope.
+.virt-platform-feature-status-column-help {
+  --virt-platform-feature-status-column-gap: 2rem;
+
+  min-width: 26rem;
+
+  &__table {
+    border-collapse: separate;
+    border-spacing: var(--virt-platform-feature-status-column-gap) 0;
+    font-size: var(--pf-t--global--font--size--body--sm);
+    margin-block-start: var(--pf-t--global--spacer--sm);
+    width: 100%;
+
+    th,
+    td {
+      border-block-start: var(--pf-t--global--border--width--regular) solid
+        var(--pf-t--global--border--color--default);
+      padding-block: var(--pf-t--global--spacer--xs);
+      padding-inline: 0;
+      text-align: start;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: var(--pf-t--global--font--weight--body--bold);
+    }
+
+    th:first-child,
+    td:first-child {
+      min-width: 10rem;
+      white-space: nowrap;
+    }
   }
 }

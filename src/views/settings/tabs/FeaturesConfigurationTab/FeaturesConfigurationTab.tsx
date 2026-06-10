@@ -21,13 +21,13 @@ const FeaturesConfigurationTab: FC = () => {
         <Tab
           eventKey={recommendedSubtabKey}
           onClick={() => setSubtab(recommendedSubtabKey)}
-          title={<TabTitleText>{t('Recommended features')}</TabTitleText>}
+          title={<TabTitleText>{t('Recommended capabilities')}</TabTitleText>}
         />
         <Tab
           data-test="features-configuration-feature-enablement-subtab"
           eventKey={featureEnablementSubtabKey}
           onClick={() => setSubtab(featureEnablementSubtabKey)}
-          title={<TabTitleText>{t('Feature enablement')}</TabTitleText>}
+          title={<TabTitleText>{t('Capability enablement')}</TabTitleText>}
         />
       </Tabs>
       <div className="features-configuration-tab__content">

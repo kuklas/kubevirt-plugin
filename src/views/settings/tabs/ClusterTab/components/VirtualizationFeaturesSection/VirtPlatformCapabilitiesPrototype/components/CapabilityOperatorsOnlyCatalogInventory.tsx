@@ -1,0 +1,175 @@
+import React, { FC, useCallback, useMemo, useState } from 'react';
+
+import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { Card, Content, ContentVariants, Flex, FlexItem, Stack } from '@patternfly/react-core';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
+
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import { buildOperatorStatusOverview } from '../utils/buildOperatorStatusOverview';
+import {
+  buildCapabilityOperatorCatalogEntries,
+  CapabilityOperatorCatalogEntry,
+  CapabilityOperatorCatalogFeatureFilter,
+  filterCapabilityOperatorCatalogByFeature,
+  filterCapabilityOperatorCatalogBySearch,
+} from '../utils/capabilityOperatorCatalogEntries';
+import {
+  CapabilityOperatorCatalogSortOption,
+  sortCapabilityOperatorCatalogEntries,
+} from '../utils/sortCapabilityOperatorCatalogEntries';
+import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
+
+import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import CapabilityOperatorsOnlyCatalogCard from './CapabilityOperatorsOnlyCatalogCard';
+import CapabilityOperatorsOnlyCatalogContentIntro from './CapabilityOperatorsOnlyCatalogContentIntro';
+import CapabilityOperatorsOnlyCatalogDrawer from './CapabilityOperatorsOnlyCatalogDrawer';
+import CapabilityOperatorsOnlyCatalogHeader from './CapabilityOperatorsOnlyCatalogHeader';
+import CapabilityOperatorsOnlyCatalogSidebar from './CapabilityOperatorsOnlyCatalogSidebar';
+
+type CapabilityOperatorsOnlyCatalogInventoryProps = {
+  canManageAutopilot: boolean;
+  items: CapabilityInventoryItem[];
+  onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
+  onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
+};
+
+const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalogInventoryProps> = ({
+  canManageAutopilot,
+  items,
+  onRequestOperatorOptOut,
+  onRequestOperatorUninstall,
+}) => {
+  const { t } = useKubevirtTranslation();
+  const { scenarioId } = useVirtCapabilityDemo();
+  const isLiveScenario = scenarioId === 'live';
+  const { operatorDetailsMap } = useVirtualizationFeaturesContext();
+  const { alternativeOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
+  const [selectedEntry, setSelectedEntry] = useState<CapabilityOperatorCatalogEntry | null>(null);
+  const [featureFilter, setFeatureFilter] = useState<CapabilityOperatorCatalogFeatureFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortOption, setSortOption] = useState<CapabilityOperatorCatalogSortOption>('status');
+
+  const handleCloseDetail = useCallback(() => setSelectedEntry(null), []);
+
+  const catalogEntries = useMemo(
+    () =>
+      buildCapabilityOperatorCatalogEntries(
+        items,
+        operatorDetailsMap,
+        isLiveScenario,
+        t,
+        alternativeOperatorsById,
+      ),
+    [alternativeOperatorsById, isLiveScenario, items, operatorDetailsMap, t],
+  );
+
+  const featureScopedEntries = useMemo(
+    () => filterCapabilityOperatorCatalogByFeature(catalogEntries, featureFilter),
+    [catalogEntries, featureFilter],
+  );
+
+  const filteredEntries = useMemo(() => {
+    const searchedEntries = filterCapabilityOperatorCatalogBySearch(
+      featureScopedEntries,
+      searchQuery,
+      t,
+    );
+
+    return sortCapabilityOperatorCatalogEntries(searchedEntries, sortOption);
+  }, [featureScopedEntries, searchQuery, sortOption, t]);
+
+  const selectedFeature = useMemo(
+    () => (featureFilter === 'all' ? undefined : items.find((item) => item.id === featureFilter)),
+    [featureFilter, items],
+  );
+
+  const contentTitle =
+    featureFilter === 'all' ? t('Recommended bundle') : selectedFeature?.title ?? '';
+  const contentDescription =
+    featureFilter === 'all'
+      ? t(
+          'Install the recommended operator bundle to enable virtualization features on your cluster. Browse operators by feature or select an operator to review installation status.',
+        )
+      : selectedFeature?.description;
+
+  const bundleOperatorOverview = useMemo(
+    () =>
+      buildOperatorStatusOverview(
+        items,
+        operatorDetailsMap,
+        isLiveScenario,
+        alternativeOperatorsById,
+        t,
+      ),
+    [alternativeOperatorsById, isLiveScenario, items, operatorDetailsMap, t],
+  );
+
+  return (
+    <>
+      <Card className="virt-platform-capability-catalog__page pf-v6-u-pt-md" isPlain>
+        <Flex flexWrap={{ default: 'nowrap' }}>
+          <FlexItem className="pf-v6-u-flex-shrink-0">
+            <CapabilityOperatorsOnlyCatalogSidebar
+              featureFilter={featureFilter}
+              items={items}
+              onFeatureFilterChange={setFeatureFilter}
+            />
+          </FlexItem>
+          <FlexItem grow={{ default: 'grow' }}>
+            <Stack className="co-catalog-page__content virt-platform-capability-catalog__content">
+              <CapabilityOperatorsOnlyCatalogContentIntro
+                description={contentDescription}
+                title={contentTitle}
+              />
+              <CapabilityOperatorsOnlyCatalogHeader
+                canManageAutopilot={canManageAutopilot}
+                installedCount={bundleOperatorOverview.healthyCount}
+                installScopeEntries={catalogEntries}
+                itemCount={filteredEntries.length}
+                onSearchChange={setSearchQuery}
+                onSortChange={setSortOption}
+                searchQuery={searchQuery}
+                sortOption={sortOption}
+                totalCount={bundleOperatorOverview.totalCount}
+              />
+              {filteredEntries.length === 0 ? (
+                <Content component={ContentVariants.p}>
+                  {t('No matching features or operators')}
+                </Content>
+              ) : (
+                <div
+                  aria-label={t('Recommended virtualization operators')}
+                  className="virt-platform-capability-catalog__grid co-catalog-page__grid"
+                  role="list"
+                >
+                  {filteredEntries.map((entry) => (
+                    <div
+                      key={`${entry.capability.id}-${entry.operatorRow.operatorName}`}
+                      role="listitem"
+                    >
+                      <CapabilityOperatorsOnlyCatalogCard
+                        entry={entry}
+                        onSelect={setSelectedEntry}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Stack>
+          </FlexItem>
+        </Flex>
+      </Card>
+      <CapabilityOperatorsOnlyCatalogDrawer
+        canManageAutopilot={canManageAutopilot}
+        entry={selectedEntry}
+        isOpen={selectedEntry !== null}
+        onClose={handleCloseDetail}
+        onRequestOperatorOptOut={onRequestOperatorOptOut}
+        onRequestOperatorUninstall={onRequestOperatorUninstall}
+      />
+    </>
+  );
+};
+
+export default CapabilityOperatorsOnlyCatalogInventory;

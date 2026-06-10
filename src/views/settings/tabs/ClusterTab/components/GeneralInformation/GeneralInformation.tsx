@@ -12,7 +12,6 @@ import {
   Button,
   DescriptionList,
   Divider,
-  Label,
   Skeleton,
   Split,
   SplitItem,
@@ -20,8 +19,13 @@ import {
 import SettingsLink from '@settings/context/SettingsLink';
 import { SETTINGS_TABS } from '@settings/tabs';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
+import CapabilityFeaturesInstallSummaryText from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/components/CapabilityFeaturesInstallSummaryText';
 import { useVirtCapabilityDemo } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
-import { isFeaturesConfigurationTabLayout } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
+import { getRecommendedInventoryTitle } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/getRecommendedInventoryTitle';
+import {
+  getSettingsTabsLayoutMode,
+  hidesClusterVirtualizationFeaturesSection,
+} from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 
 import { useCapabilityInstallCounts } from '../VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/useCapabilityInstallCounts';
 
@@ -54,27 +58,39 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
   const location = useLocation();
   const { layoutVariantId } = useVirtCapabilityDemo();
   const { operatorResourcesLoaded } = useVirtualizationFeaturesContext();
-  const useFeaturesConfigurationTabLayout = isFeaturesConfigurationTabLayout(layoutVariantId);
+  const settingsTabsLayoutMode = getSettingsTabsLayoutMode(layoutVariantId);
+  const useRecommendedVirtualizationFeaturesTabLayout =
+    settingsTabsLayoutMode === 'recommended-virtualization-features';
+  const hideVirtualizationFeaturesOnClusterTab =
+    hidesClusterVirtualizationFeaturesSection(layoutVariantId);
+  const recommendedInventoryTitle = getRecommendedInventoryTitle(layoutVariantId, t);
 
   const capabilityInstallCounts = useCapabilityInstallCounts();
 
   const onJumpToCapabilities = useCallback(() => {
-    if (useFeaturesConfigurationTabLayout) {
+    if (hideVirtualizationFeaturesOnClusterTab) {
       const settingsPath = VIRTUALIZATION_PATHS.SETTINGS;
       const basePath = location.pathname.replace(
         new RegExp(`/${settingsPath}.*$`),
         `/${settingsPath}`,
       );
-      navigate(
-        `${basePath}/${SETTINGS_TABS.FEATURES_CONFIGURATION}#virt-platform-capability-table`,
-      );
+      const targetTab = useRecommendedVirtualizationFeaturesTabLayout
+        ? SETTINGS_TABS.RECOMMENDED_VIRTUALIZATION_FEATURES
+        : SETTINGS_TABS.FEATURES_CONFIGURATION;
+
+      navigate(`${basePath}/${targetTab}#virt-platform-capability-table`);
       return;
     }
 
     document
       .getElementById('virt-platform-capability-table')
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [location.pathname, navigate, useFeaturesConfigurationTabLayout]);
+  }, [
+    hideVirtualizationFeaturesOnClusterTab,
+    location.pathname,
+    navigate,
+    useRecommendedVirtualizationFeaturesTabLayout,
+  ]);
 
   const getUpdateStatusContent = () => {
     if (!loaded) return <Skeleton />;
@@ -126,31 +142,28 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
       <SplitItem>
         <DescriptionList>
           <DescriptionItem
-            bodyContent={t(
-              'Recommended features are based on the Assisted Installer virtualization bundle.',
-            )}
+            bodyContent={
+              useRecommendedVirtualizationFeaturesTabLayout
+                ? t(
+                    'Recommended features are based on the Assisted Installer virtualization bundle.',
+                  )
+                : t(
+                    'Recommended capabilities are based on the Assisted Installer virtualization bundle.',
+                  )
+            }
             descriptionData={
               operatorResourcesLoaded ? (
                 <Button isInline onClick={onJumpToCapabilities} variant="link">
-                  <Label
-                    color={
-                      capabilityInstallCounts.healthy === capabilityInstallCounts.total
-                        ? 'green'
-                        : 'orange'
-                    }
-                    isCompact
-                  >
-                    {t('{{active}}/{{total}} installed', {
-                      active: capabilityInstallCounts.healthy,
-                      total: capabilityInstallCounts.total,
-                    })}
-                  </Label>
+                  <CapabilityFeaturesInstallSummaryText
+                    installed={capabilityInstallCounts.healthy}
+                    total={capabilityInstallCounts.total}
+                  />
                 </Button>
               ) : (
                 <Skeleton />
               )
             }
-            descriptionHeader={t('Recommended features')}
+            descriptionHeader={recommendedInventoryTitle}
             isPopover
           />
         </DescriptionList>

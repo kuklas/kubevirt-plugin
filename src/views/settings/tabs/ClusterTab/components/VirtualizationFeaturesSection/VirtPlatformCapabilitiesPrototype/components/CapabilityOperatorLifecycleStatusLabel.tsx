@@ -16,7 +16,7 @@ const CapabilityOperatorLifecycleStatusLabel: FC<CapabilityOperatorLifecycleStat
   const { t } = useKubevirtTranslation();
 
   if (lifecycleStatus === 'none') {
-    return null;
+    return <span className="virt-platform-capability-card__action-muted">—</span>;
   }
 
   if (lifecycleStatus === 'update-available') {

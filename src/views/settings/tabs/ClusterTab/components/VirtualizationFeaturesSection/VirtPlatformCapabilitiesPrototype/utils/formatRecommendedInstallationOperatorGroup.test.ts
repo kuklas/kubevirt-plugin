@@ -5,9 +5,9 @@ describe('formatRecommendedInstallationOperatorGroup', () => {
     expect(
       formatRecommendedInstallationOperatorGroup({
         operators: ['Migration Toolkit for Virtualization'],
-        title: 'Migrate VMs to OpenShift',
+        title: 'Migrate VMs',
       }),
-    ).toBe('Migrate VMs to OpenShift — Migration Toolkit for Virtualization');
+    ).toBe('Migrate VMs — Migration Toolkit for Virtualization');
   });
 
   it('joins multiple operators on one line', () => {

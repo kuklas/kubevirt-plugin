@@ -1,11 +1,26 @@
 import React, { FC } from 'react';
 
-const CapabilityCascadeTableColGroup: FC = () => (
+type CapabilityCascadeTableColGroupProps = {
+  showManagementColumn?: boolean;
+  usesSplitFeatureStatusLayout?: boolean;
+};
+
+const CapabilityCascadeTableColGroup: FC<CapabilityCascadeTableColGroupProps> = ({
+  showManagementColumn = true,
+  usesSplitFeatureStatusLayout = false,
+}) => (
   <colgroup>
     <col className="virt-platform-cascade-col-expand" />
     <col className="virt-platform-cascade-col-name" />
-    <col className="virt-platform-cascade-col-installed" />
-    <col className="virt-platform-cascade-col-management" />
+    {usesSplitFeatureStatusLayout ? (
+      <>
+        <col className="virt-platform-cascade-col-installed-count" />
+        <col className="virt-platform-cascade-col-status" />
+      </>
+    ) : (
+      <col className="virt-platform-cascade-col-installed" />
+    )}
+    {showManagementColumn && <col className="virt-platform-cascade-col-management" />}
     <col className="virt-platform-cascade-col-actions" />
   </colgroup>
 );

@@ -4,7 +4,9 @@ import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/compon
 
 import { filterBundleOperatorNames } from './capabilityOperatorConstants';
 import { CapabilityOperatorRow } from './getCapabilityOperatorOverview';
+import { getManagedAssetDisplayLabel } from './getManagedAssetDisplayLabel';
 import { getOperatorCatalogLabel } from './getOperatorCatalogLabel';
+import { resolveCapabilityAssetStates } from './resolveCapabilityAssetStates';
 import { CapabilityInventoryItem } from './types';
 
 export const normalizeCapabilityInventorySearchQuery = (searchQuery: string): string =>
@@ -22,11 +24,21 @@ const getCapabilityOperatorSearchableText = (
     .join(' ')
     .toLowerCase();
 
+const getCapabilityAssetSearchableText = (item: CapabilityInventoryItem, t: TFunction): string =>
+  resolveCapabilityAssetStates(item)
+    .flatMap((asset) => [asset.asset, getManagedAssetDisplayLabel(asset.asset, t)])
+    .join(' ')
+    .toLowerCase();
+
 export const getCapabilityInventorySearchableText = (
   item: CapabilityInventoryItem,
   t: TFunction,
 ): string =>
-  [getCapabilityFeatureSearchableText(item), getCapabilityOperatorSearchableText(item.operators, t)]
+  [
+    getCapabilityFeatureSearchableText(item),
+    getCapabilityOperatorSearchableText(item.operators, t),
+    getCapabilityAssetSearchableText(item, t),
+  ]
     .join(' ')
     .toLowerCase();
 

@@ -15,22 +15,64 @@
   &__content {
     min-width: 0;
   }
+
+  &__capability-enablement {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--lg);
+    max-width: 52.25rem;
+  }
+
+  &__enablement-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--md);
+  }
+
+  &__section-header {
+    margin-block-end: calc(-1 * var(--pf-t--global--spacer--xs));
+  }
+
+  &__section-title {
+    margin-block-end: 0;
+  }
+
+  &__section-divider {
+    margin-block: 0;
+  }
+
+  &__preview-note {
+    --pf-v6-c-content--MarginBlockEnd: 0;
+    --pf-v6-c-content--MarginBlockStart: 0;
+    color: var(--pf-t--global--text--color--subtle);
+  }
+
+  &__toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--md);
+  }
 }
 
 .settings-tab__content:has(.features-configuration-tab .virt-platform-capabilities-section) {
   max-width: none;
 }
 
-.features-configuration-tab__section-divider {
-  margin-block: var(--pf-t--global--spacer--md);
+.settings-tab__content:has(.features-configuration-tab__capability-enablement) {
+  max-width: none;
 }
 
-.features-configuration-tab__section-title {
-  margin-block-end: 0;
-}
-
-.features-configuration-tab__feature-enablement {
+.features-configuration-tab__capability-enablement {
   .preview-features-tab__features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--md);
     max-width: none;
+  }
+
+  .preview-features-tab__preview-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--md);
   }
 }

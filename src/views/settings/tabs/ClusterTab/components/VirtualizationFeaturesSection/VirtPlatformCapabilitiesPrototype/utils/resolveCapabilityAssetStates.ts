@@ -7,6 +7,7 @@ import {
   ResolvedAutopilotAsset,
 } from './autopilotAssetTypes';
 import { CAPABILITY_ASSET_CATALOG } from './capabilityAssetCatalog';
+import { MANAGED_OBJECT_DRIFT_DEMO_ASSETS } from './managedObjectAlignmentDemo';
 import { CapabilityInventoryItem } from './types';
 
 const CONDITIONAL_ASSETS = new Set([
@@ -79,6 +80,13 @@ const resolveAssetStatus = (
   }
 
   if (CONDITIONAL_ASSETS.has(definition.asset)) {
+    if (
+      capability.installStatus === 'healthy' &&
+      MANAGED_OBJECT_DRIFT_DEMO_ASSETS.has(definition.asset)
+    ) {
+      return { status: 'INCLUDED' };
+    }
+
     return {
       details: 'platform.kubevirt.io/openshift: expected=true, actual=',
       reason: 'Conditions not met',

@@ -12,9 +12,13 @@ import PreviewFeaturesPopover from '../PreviewFeaturesPopover';
 
 type PreviewFeaturesListProps = {
   showHelpIcon?: boolean;
+  showIntro?: boolean;
 };
 
-const PreviewFeaturesList: FC<PreviewFeaturesListProps> = ({ showHelpIcon = true }) => {
+const PreviewFeaturesList: FC<PreviewFeaturesListProps> = ({
+  showHelpIcon = true,
+  showIntro = true,
+}) => {
   const { t } = useKubevirtTranslation();
   const cluster = useSettingsCluster();
   const { features } = usePreviewFeaturesData(cluster);
@@ -26,14 +30,16 @@ const PreviewFeaturesList: FC<PreviewFeaturesListProps> = ({ showHelpIcon = true
           <PreviewFeaturesPopover />
         </div>
       )}
-      <Content component={ContentVariants.p}>
-        <div>
-          {t(
-            'Preview features are for testing purposes and should not be used in production environments.',
-          )}
-        </div>
-        <div>{t('Preview features apply to the entire cluster.')}</div>
-      </Content>
+      {showIntro && (
+        <Content component={ContentVariants.p}>
+          <div>
+            {t(
+              'Preview features are for testing purposes and should not be used in production environments.',
+            )}
+          </div>
+          <div>{t('Preview features apply to the entire cluster.')}</div>
+        </Content>
+      )}
       <div className="preview-features-tab__features">
         {features.map((feature) => (
           <SectionWithSwitch

@@ -4,7 +4,7 @@ import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTransla
 import { Label, Tooltip } from '@patternfly/react-core';
 import { LockIcon } from '@patternfly/react-icons';
 
-/** Shown in the section header when Recommended virtualization features is collapsed. */
+/** Shown in the section header when Recommended features is collapsed. */
 const PlatformManagementModeSummary: FC = () => {
   const { t } = useKubevirtTranslation();
 

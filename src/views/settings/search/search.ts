@@ -1,6 +1,7 @@
 import { idIsHighlighted } from '@kubevirt-utils/components/SearchItem/useIsHighlighted';
 import { VIRTUALIZATION_PATHS } from '@kubevirt-utils/constants/constants';
 import { t } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { SettingsTabsLayoutMode } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 import {
   SearchItem,
   SearchItemGetter,
@@ -67,20 +68,29 @@ const getPreviewFeaturesTabIds: SearchItemGetter = () => [
 const getFeaturesConfigurationTabIds: SearchItemGetter = () => [
   {
     id: FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures,
-    title: t('Recommended virtualization features'),
+    title: t('Recommended virtualization capabilities'),
   },
-  { id: FEATURES_CONFIGURATION_TAB_IDS.featureEnablement, title: t('Feature enablement') },
+  { id: FEATURES_CONFIGURATION_TAB_IDS.featureEnablement, title: t('Capability enablement') },
   { id: CLUSTER_TAB_IDS.loadBalance, title: t('Load balance') },
   { id: CLUSTER_TAB_IDS.advancedCDROMFeatures, title: t('Advanced CD-ROM features') },
   { id: CLUSTER_TAB_IDS.persistentReservation, title: t('SCSI persistent reservation') },
   ...getPreviewFeaturesTabIds(),
 ];
 
+const getRecommendedVirtualizationFeaturesTabIds: SearchItemGetter = () => [
+  {
+    id: FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures,
+    title: t('Recommended features'),
+  },
+  { id: CLUSTER_TAB_IDS.loadBalance, title: t('Load balance') },
+];
+
 export const getSettingsSearchItems = (
-  useFeaturesConfigurationTabLayout: boolean,
+  layoutMode: SettingsTabsLayoutMode = 'default',
 ): SearchItemWithTab[] => {
-  const tabsIds: { [key: string]: SearchItem[] } = useFeaturesConfigurationTabLayout
-    ? {
+  const tabsIds: { [key: string]: SearchItem[] } = (() => {
+    if (layoutMode === 'features-configuration') {
+      return {
         cluster: getClusterTabIds().filter(
           (item) =>
             item.id !== CLUSTER_TAB_IDS.virtualizationFeatures &&
@@ -90,12 +100,28 @@ export const getSettingsSearchItems = (
         ),
         'features-configuration': getFeaturesConfigurationTabIds(),
         user: getUserTabIds(),
-      }
-    : {
-        cluster: getClusterTabIds(),
+      };
+    }
+
+    if (layoutMode === 'recommended-virtualization-features') {
+      return {
+        cluster: getClusterTabIds().filter(
+          (item) =>
+            item.id !== CLUSTER_TAB_IDS.virtualizationFeatures &&
+            item.id !== CLUSTER_TAB_IDS.loadBalance,
+        ),
         features: getPreviewFeaturesTabIds(),
+        'recommended-virtualization-features': getRecommendedVirtualizationFeaturesTabIds(),
         user: getUserTabIds(),
       };
+    }
+
+    return {
+      cluster: getClusterTabIds(),
+      features: getPreviewFeaturesTabIds(),
+      user: getUserTabIds(),
+    };
+  })();
 
   return Object.entries(tabsIds)
     .map(([tab, value]) => value.map((element) => ({ element, tab })))
@@ -103,7 +129,7 @@ export const getSettingsSearchItems = (
     .sort((a, b) => a.element.title.localeCompare(b.element.title));
 };
 
-export const SEARCH_ITEMS: SearchItemWithTab[] = getSettingsSearchItems(false);
+export const SEARCH_ITEMS: SearchItemWithTab[] = getSettingsSearchItems('default');
 
 export const createSettingsSearchURL = (
   tab: string,

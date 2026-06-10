@@ -22,6 +22,7 @@ type BundleOperatorsInstallBarProps = {
   manualAutopilotOperatorCount: number;
   onFeatureSearchChange: (value: string) => void;
   onRequestGlobalOptOut: () => void;
+  showFeatureSearch?: boolean;
   showGlobalAutopilotControl?: boolean;
 };
 
@@ -33,6 +34,7 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
   manualAutopilotOperatorCount,
   onFeatureSearchChange,
   onRequestGlobalOptOut,
+  showFeatureSearch = true,
   showGlobalAutopilotControl = true,
 }) => {
   const { t } = useKubevirtTranslation();
@@ -79,18 +81,22 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
       <FlexItem>
         <BundleOperatorsInstallButton installButtonLabel={installButtonLabel} items={items} />
       </FlexItem>
-      <FlexItem className="virt-platform-capability-toolbar__divider">
-        <Divider orientation={{ default: 'vertical' }} />
-      </FlexItem>
-      <FlexItem className="virt-platform-capability-toolbar__feature-search">
-        <SearchInput
-          aria-label={t('Search features and operators')}
-          onChange={(_event, value) => onFeatureSearchChange(value)}
-          onClear={() => onFeatureSearchChange('')}
-          placeholder={t('Search features and operators')}
-          value={featureSearch}
-        />
-      </FlexItem>
+      {showFeatureSearch && (
+        <>
+          <FlexItem className="virt-platform-capability-toolbar__divider">
+            <Divider orientation={{ default: 'vertical' }} />
+          </FlexItem>
+          <FlexItem className="virt-platform-capability-toolbar__feature-search">
+            <SearchInput
+              aria-label={t('Search features and operators')}
+              onChange={(_event, value) => onFeatureSearchChange(value)}
+              onClear={() => onFeatureSearchChange('')}
+              placeholder={t('Search features and operators')}
+              value={featureSearch}
+            />
+          </FlexItem>
+        </>
+      )}
       {showGlobalAutopilotControl && (
         <>
           <FlexItem className="virt-platform-capability-toolbar__divider">

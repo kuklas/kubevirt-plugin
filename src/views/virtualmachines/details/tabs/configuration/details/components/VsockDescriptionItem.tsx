@@ -12,12 +12,14 @@ import VsockToggle from './VsockToggle';
 type VsockDescriptionItemProps = {
   isFeatureAvailable: boolean;
   isFeatureLoading: boolean;
+  onToggle?: (enabled: boolean) => Promise<unknown>;
   vm: V1VirtualMachine;
 };
 
 const VsockDescriptionItem: FC<VsockDescriptionItemProps> = ({
   isFeatureAvailable,
   isFeatureLoading,
+  onToggle,
   vm,
 }) => {
   const { t } = useKubevirtTranslation();
@@ -28,11 +30,10 @@ const VsockDescriptionItem: FC<VsockDescriptionItemProps> = ({
         isFeatureLoading ? (
           <Skeleton height="24px" width="44px" />
         ) : (
-          <VsockToggle isFeatureAvailable={isFeatureAvailable} vm={vm} />
+          <VsockToggle isFeatureAvailable={isFeatureAvailable} onToggle={onToggle} vm={vm} />
         )
       }
       bodyContent={<VsockPopoverContent />}
-      breadcrumb="VirtualMachine.spec.template.spec.domain.devices.autoattachVSOCK"
       data-test-id="vsock"
       descriptionHeader={<SearchItem id="vsock">{t('Enable VSOCK')}</SearchItem>}
       isPopover
