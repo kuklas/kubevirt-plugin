@@ -5,6 +5,7 @@ import { OperatorDetailsMap } from '@settings/tabs/ClusterTab/components/Virtual
 
 import { normalizeCapabilityInventorySearchQuery } from './filterCapabilityInventoryItems';
 import { CapabilityOperatorRow, getCapabilityOperatorRows } from './getCapabilityOperatorOverview';
+import { getOperatorInstallLabelDisplay } from './getInstallStatusLabelDisplay';
 import { getOperatorHelpDescription } from './getOperatorHelpDescription';
 import { CapabilityId, CapabilityInventoryItem } from './types';
 
@@ -14,6 +15,13 @@ export type CapabilityOperatorCatalogEntry = {
 };
 
 export type CapabilityOperatorCatalogFeatureFilter = 'all' | CapabilityId;
+
+export type CapabilityOperatorCatalogInstallFilter = 'all' | 'installed' | 'not-installed';
+
+export const isOperatorCatalogEntryInstalled = ({
+  operatorRow,
+}: CapabilityOperatorCatalogEntry): boolean =>
+  !operatorRow.usingAlternativeSolution && operatorRow.status !== 'missing';
 
 export const buildCapabilityOperatorCatalogEntries = (
   items: CapabilityInventoryItem[],
@@ -55,9 +63,27 @@ export const getCapabilityOperatorCatalogEntrySearchText = (
     entry.capability.title,
     entry.capability.description,
     getOperatorHelpDescription(entry.operatorRow.operatorName, t),
+    getOperatorInstallLabelDisplay(entry.operatorRow, t).text,
+    t('Installed'),
+    t('Not installed'),
   ]
     .join(' ')
     .toLowerCase();
+
+export const filterCapabilityOperatorCatalogByInstallStatus = (
+  entries: CapabilityOperatorCatalogEntry[],
+  installFilter: CapabilityOperatorCatalogInstallFilter,
+): CapabilityOperatorCatalogEntry[] => {
+  if (installFilter === 'all') {
+    return entries;
+  }
+
+  return entries.filter((entry) => {
+    const isInstalled = isOperatorCatalogEntryInstalled(entry);
+
+    return installFilter === 'installed' ? isInstalled : !isInstalled;
+  });
+};
 
 export const getMissingOperatorsFromCatalogEntries = (
   entries: CapabilityOperatorCatalogEntry[],

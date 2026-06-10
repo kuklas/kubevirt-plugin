@@ -6,13 +6,15 @@ import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/comp
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
-import { buildOperatorStatusOverview } from '../utils/buildOperatorStatusOverview';
 import {
   buildCapabilityOperatorCatalogEntries,
   CapabilityOperatorCatalogEntry,
   CapabilityOperatorCatalogFeatureFilter,
+  CapabilityOperatorCatalogInstallFilter,
   filterCapabilityOperatorCatalogByFeature,
+  filterCapabilityOperatorCatalogByInstallStatus,
   filterCapabilityOperatorCatalogBySearch,
+  isOperatorCatalogEntryInstalled,
 } from '../utils/capabilityOperatorCatalogEntries';
 import {
   CapabilityOperatorCatalogSortOption,
@@ -47,6 +49,7 @@ const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalog
   const { alternativeOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
   const [selectedEntry, setSelectedEntry] = useState<CapabilityOperatorCatalogEntry | null>(null);
   const [featureFilter, setFeatureFilter] = useState<CapabilityOperatorCatalogFeatureFilter>('all');
+  const [installFilter, setInstallFilter] = useState<CapabilityOperatorCatalogInstallFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOption, setSortOption] = useState<CapabilityOperatorCatalogSortOption>('status');
 
@@ -69,15 +72,29 @@ const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalog
     [catalogEntries, featureFilter],
   );
 
+  const installFilterCounts = useMemo(() => {
+    const installed = featureScopedEntries.filter(isOperatorCatalogEntryInstalled).length;
+
+    return {
+      all: featureScopedEntries.length,
+      installed,
+      notInstalled: featureScopedEntries.length - installed,
+    };
+  }, [featureScopedEntries]);
+
   const filteredEntries = useMemo(() => {
-    const searchedEntries = filterCapabilityOperatorCatalogBySearch(
+    const installFilteredEntries = filterCapabilityOperatorCatalogByInstallStatus(
       featureScopedEntries,
+      installFilter,
+    );
+    const searchedEntries = filterCapabilityOperatorCatalogBySearch(
+      installFilteredEntries,
       searchQuery,
       t,
     );
 
     return sortCapabilityOperatorCatalogEntries(searchedEntries, sortOption);
-  }, [featureScopedEntries, searchQuery, sortOption, t]);
+  }, [featureScopedEntries, installFilter, searchQuery, sortOption, t]);
 
   const selectedFeature = useMemo(
     () => (featureFilter === 'all' ? undefined : items.find((item) => item.id === featureFilter)),
@@ -92,18 +109,6 @@ const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalog
           'Install the recommended operator bundle to enable virtualization features on your cluster. Browse operators by feature or select an operator to review installation status.',
         )
       : selectedFeature?.description;
-
-  const bundleOperatorOverview = useMemo(
-    () =>
-      buildOperatorStatusOverview(
-        items,
-        operatorDetailsMap,
-        isLiveScenario,
-        alternativeOperatorsById,
-        t,
-      ),
-    [alternativeOperatorsById, isLiveScenario, items, operatorDetailsMap, t],
-  );
 
   return (
     <>
@@ -124,14 +129,14 @@ const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalog
               />
               <CapabilityOperatorsOnlyCatalogHeader
                 canManageAutopilot={canManageAutopilot}
-                installedCount={bundleOperatorOverview.healthyCount}
+                installFilter={installFilter}
+                installFilterCounts={installFilterCounts}
                 installScopeEntries={catalogEntries}
-                itemCount={filteredEntries.length}
+                onInstallFilterChange={setInstallFilter}
                 onSearchChange={setSearchQuery}
                 onSortChange={setSortOption}
                 searchQuery={searchQuery}
                 sortOption={sortOption}
-                totalCount={bundleOperatorOverview.totalCount}
               />
               {filteredEntries.length === 0 ? (
                 <Content component={ContentVariants.p}>

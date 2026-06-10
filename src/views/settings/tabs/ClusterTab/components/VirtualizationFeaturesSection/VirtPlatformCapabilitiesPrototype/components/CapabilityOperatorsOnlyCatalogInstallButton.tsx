@@ -42,7 +42,7 @@ const CapabilityOperatorsOnlyCatalogInstallButton: FC<
     return (
       <InsufficientPermissionsTooltip showTooltip>
         <Button isDisabled variant={ButtonVariant.primary}>
-          {t('Install recommended bundle')}
+          {t('Install recommended')}
         </Button>
       </InsufficientPermissionsTooltip>
     );
@@ -54,7 +54,7 @@ const CapabilityOperatorsOnlyCatalogInstallButton: FC<
       onClick={handleInstall}
       variant={ButtonVariant.primary}
     >
-      {t('Install recommended bundle')}
+      {t('Install recommended')}
     </Button>
   );
 
