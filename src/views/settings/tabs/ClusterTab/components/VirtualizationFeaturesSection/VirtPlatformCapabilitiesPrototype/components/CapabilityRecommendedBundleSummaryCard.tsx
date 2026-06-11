@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useMemo, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Card, CardBody } from '@patternfly/react-core';
+import { ExpandableSection } from '@patternfly/react-core';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
@@ -37,6 +37,7 @@ const CapabilityRecommendedBundleSummaryCard: FC<CapabilityRecommendedBundleSumm
   const isLiveScenario = scenarioId === 'live';
   const { installBundle } = useInstallPlatformBundle();
   const [installPhase, setInstallPhase] = useState<BundleInstallFeedbackPhase>('idle');
+  const [isFeaturesExpanded, setIsFeaturesExpanded] = useState(false);
 
   const sortedFeatureSummaries = useMemo(
     () => sortRecommendedBundleFeatureSummaries(featureSummaries),
@@ -86,23 +87,26 @@ const CapabilityRecommendedBundleSummaryCard: FC<CapabilityRecommendedBundleSumm
   ]);
 
   return (
-    <Card
-      className="virt-platform-bundle-install-choice__section-card virt-platform-bundle-install-choice__section-card--recommended"
-      isPlain
-    >
-      <CardBody className="virt-platform-bundle-install-choice__section-body">
-        <CapabilityRecommendedBundleToolbar
-          capabilities={capabilities}
-          installButtonLabel={installButtonLabel}
-          isInstallDisabled={missingFeatures.length === 0}
-          onInstall={handleInstall}
-        />
-        <CapabilityBundleInstallFeedback
-          featureSummaries={featureSummaries}
-          items={items}
-          onPhaseChange={setInstallPhase}
-          phase={installPhase}
-        />
+    <div className="virt-platform-bundle-install-choice__recommended">
+      <CapabilityRecommendedBundleToolbar
+        capabilities={capabilities}
+        installButtonLabel={installButtonLabel}
+        isInstallDisabled={missingFeatures.length === 0}
+        onInstall={handleInstall}
+      />
+      <CapabilityBundleInstallFeedback
+        featureSummaries={featureSummaries}
+        items={items}
+        onPhaseChange={setInstallPhase}
+        phase={installPhase}
+      />
+      <ExpandableSection
+        className="virt-platform-bundle-install-choice__recommended-features-expand"
+        data-test="virt-platform-recommended-bundle-features"
+        isExpanded={isFeaturesExpanded}
+        onToggle={(_event, expanded) => setIsFeaturesExpanded(expanded)}
+        toggleText={t('Learn more about included features')}
+      >
         <div className="virt-platform-bundle-install-choice__recommended-grid">
           {sortedFeatureSummaries.map((featureSummary) => (
             <CapabilityRecommendedBundleFeatureCard
@@ -111,8 +115,8 @@ const CapabilityRecommendedBundleSummaryCard: FC<CapabilityRecommendedBundleSumm
             />
           ))}
         </div>
-      </CardBody>
-    </Card>
+      </ExpandableSection>
+    </div>
   );
 };
 

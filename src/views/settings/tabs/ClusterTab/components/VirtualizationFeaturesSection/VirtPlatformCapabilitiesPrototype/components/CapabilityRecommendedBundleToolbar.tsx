@@ -1,7 +1,7 @@
 import React, { FC } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Content, ContentVariants, Flex, FlexItem, Title } from '@patternfly/react-core';
+import { Content, ContentVariants, Flex, FlexItem, Label, Title } from '@patternfly/react-core';
 
 import { getRecommendedBundleInstallSummaryLabel } from '../utils/getRecommendedBundleInstallButtonLabel';
 import { CapabilityInventoryItem } from '../utils/types';
@@ -28,27 +28,49 @@ const CapabilityRecommendedBundleToolbar: FC<CapabilityRecommendedBundleToolbarP
     <Flex
       alignItems={{ default: 'alignItemsCenter' }}
       className="virt-platform-bundle-install-choice__recommended-toolbar"
-      gap={{ default: 'gapSm' }}
-      wrap="wrap"
+      gap={{ default: 'gapMd' }}
+      wrap={{ default: 'wrap', lg: 'nowrap' }}
     >
-      <FlexItem className="virt-platform-bundle-install-choice__recommended-toolbar-heading">
-        <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }} wrap="wrap">
+      <FlexItem className="virt-platform-bundle-install-choice__recommended-toolbar-title-item">
+        <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
           <Title
             className="virt-platform-bundle-install-choice__recommended-toolbar-title"
             headingLevel="h3"
             size="md"
           >
-            {t('Recommended bundle')}
+            {t('Virtualization bundle')}
           </Title>
-          <Content
-            className="virt-platform-bundle-install-choice__recommended-toolbar-summary"
-            component={ContentVariants.small}
+          <Label
+            className="virt-platform-bundle-install-choice__recommended-toolbar-label"
+            color="blue"
+            isCompact
           >
-            {installSummaryLabel}
-          </Content>
+            {t('Recommended')}
+          </Label>
         </Flex>
       </FlexItem>
-      <FlexItem>
+      <FlexItem className="virt-platform-bundle-install-choice__recommended-toolbar-summary-item">
+        <Content
+          className="virt-platform-bundle-install-choice__recommended-toolbar-summary"
+          component={ContentVariants.small}
+        >
+          {installSummaryLabel}
+        </Content>
+      </FlexItem>
+      <FlexItem
+        className="virt-platform-bundle-install-choice__recommended-toolbar-description-item"
+        flex={{ default: 'flex_1' }}
+      >
+        <Content
+          className="virt-platform-bundle-install-choice__recommended-toolbar-description"
+          component={ContentVariants.p}
+        >
+          {t(
+            'Installs the Virtualization bundle with features to support VM workloads, high availability, networking, and migration.',
+          )}
+        </Content>
+      </FlexItem>
+      <FlexItem className="virt-platform-bundle-install-choice__recommended-toolbar-action-item">
         <CapabilityBundleInstallActionButton
           data-test="virt-platform-recommended-bundle-install"
           isDisabled={isInstallDisabled}

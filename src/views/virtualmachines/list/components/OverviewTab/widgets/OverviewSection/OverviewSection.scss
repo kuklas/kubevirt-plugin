@@ -68,6 +68,25 @@
       grid-template-columns: 1fr;
     }
 
+    &--migration-labels {
+      > .overview-section {
+        min-width: 0;
+      }
+
+      > .overview-section:first-child .migrations-widget {
+        justify-self: start;
+        width: max-content;
+      }
+
+      > .overview-section:last-child .namespace-labels-card {
+        width: 100%;
+      }
+
+      @media (max-width: 100rem) {
+        grid-template-columns: max-content 1fr;
+      }
+    }
+
     &--single-column-wide {
       @media (max-width: 100rem) {
         grid-template-columns: 1fr;

@@ -1,7 +1,7 @@
 import React, { FC, useMemo, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Card, CardBody } from '@patternfly/react-core';
+import { Divider } from '@patternfly/react-core';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
@@ -66,34 +66,33 @@ const CapabilityAdvancedBundlePickerTable: FC<CapabilityAdvancedBundlePickerTabl
   );
 
   return (
-    <Card className="virt-platform-bundle-install-choice__section-card" isPlain>
-      <CardBody className="virt-platform-bundle-install-choice__section-body">
-        <CapabilityAdvancedBundlePickerToolbar
-          featureCount={filteredItems.length}
-          featureSummaries={filteredFeatureSummaries}
-          installFilter={installFilter}
-          onInstallFilterChange={setInstallFilter}
-          onSearchChange={setSearchQuery}
-          onSelectionChange={onSelectionChange}
-          searchQuery={searchQuery}
-          selection={selection}
-        />
-        <CapabilityInventoryTable
-          bundleSelection={selection}
-          canManageAutopilot={canManageAutopilot}
-          copyVariant="operators-only"
-          inventorySearch={searchQuery}
-          items={filteredItems}
-          onAllowAutopilot={() => undefined}
-          onBundleSelectionChange={onSelectionChange}
-          onRequestAssetOptOut={onRequestAssetOptOut}
-          onRequestOperatorOptOut={onRequestOperatorOptOut}
-          onRequestOperatorUninstall={onRequestOperatorUninstall}
-          onRequestOptOut={() => undefined}
-          onRequestUninstallAll={onRequestUninstallAll}
-        />
-      </CardBody>
-    </Card>
+    <div className="virt-platform-bundle-install-choice__advanced">
+      <CapabilityAdvancedBundlePickerToolbar
+        featureCount={filteredItems.length}
+        featureSummaries={filteredFeatureSummaries}
+        installFilter={installFilter}
+        onInstallFilterChange={setInstallFilter}
+        onSearchChange={setSearchQuery}
+        onSelectionChange={onSelectionChange}
+        searchQuery={searchQuery}
+        selection={selection}
+      />
+      <Divider className="virt-platform-bundle-install-choice__section-divider" />
+      <CapabilityInventoryTable
+        bundleSelection={selection}
+        canManageAutopilot={canManageAutopilot}
+        copyVariant="operators-only"
+        inventorySearch={searchQuery}
+        items={filteredItems}
+        onAllowAutopilot={() => undefined}
+        onBundleSelectionChange={onSelectionChange}
+        onRequestAssetOptOut={onRequestAssetOptOut}
+        onRequestOperatorOptOut={onRequestOperatorOptOut}
+        onRequestOperatorUninstall={onRequestOperatorUninstall}
+        onRequestOptOut={() => undefined}
+        onRequestUninstallAll={onRequestUninstallAll}
+      />
+    </div>
   );
 };
 

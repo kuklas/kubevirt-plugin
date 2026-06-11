@@ -1,0 +1,24 @@
+.metadata-labels--truncate {
+  max-width: 100%;
+  min-width: 0;
+
+  .pf-v6-c-label-group__list {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
+.metadata-labels__label--truncate {
+  max-width: min(100%, 12rem);
+  min-width: 0;
+
+  .pf-v6-c-label__content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pf-v6-c-truncate {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

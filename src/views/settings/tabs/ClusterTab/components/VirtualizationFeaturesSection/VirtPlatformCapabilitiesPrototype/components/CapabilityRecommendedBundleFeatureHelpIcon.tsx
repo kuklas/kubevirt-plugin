@@ -4,7 +4,6 @@ import HelpTextIcon from '@kubevirt-utils/components/HelpTextIcon/HelpTextIcon';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { useActiveNamespace } from '@openshift-console/dynamic-plugin-sdk';
 import { List, ListItem, PopoverPosition, Title } from '@patternfly/react-core';
-import { CheckIcon } from '@patternfly/react-icons';
 import SettingsLink from '@settings/context/SettingsLink';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
@@ -37,6 +36,13 @@ const CapabilityRecommendedBundleFeatureHelpIcon: FC<
     [activeNamespace, operatorDetailsMap, operatorItemsMap, operatorLabels, operatorNames],
   );
 
+  const operatorListBullet = (
+    <span
+      aria-hidden="true"
+      className="virt-platform-bundle-install-choice__recommended-feature-popover-bullet"
+    />
+  );
+
   const bodyContent = (
     <div className="virt-platform-bundle-install-choice__recommended-feature-popover">
       {operatorLinks.length > 0 && (
@@ -53,7 +59,7 @@ const CapabilityRecommendedBundleFeatureHelpIcon: FC<
             isPlain
           >
             {operatorLinks.map(({ label, operatorName, url }) => (
-              <ListItem icon={<CheckIcon />} key={operatorName}>
+              <ListItem icon={operatorListBullet} key={operatorName}>
                 <SettingsLink forceExternal isInline showExternalIcon to={url}>
                   {label}
                 </SettingsLink>

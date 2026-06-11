@@ -11,6 +11,7 @@ import useMigrationCardDataAndFilters from '@overview/MigrationsTab/hooks/useMig
 
 import { determineOverviewLevel } from '../../config';
 import {
+  GRID_MIGRATION_WITH_LABELS,
   GRID_THREE_EQUAL,
   OVERVIEW_LEVEL_CLUSTER,
   OVERVIEW_LEVEL_MULTICLUSTER,
@@ -21,6 +22,7 @@ import OverviewSection from '../OverviewSection/OverviewSection';
 import OverviewSectionRow from '../OverviewSection/OverviewSectionRow';
 import StorageMigrationPlansWidget from '../StorageMigrationPlansWidget/StorageMigrationPlansWidget';
 
+import NamespaceLabelsCard from './components/NamespaceLabelsCard';
 import MultiClusterMigrationStatusSection from './MultiClusterMigrationStatusSection';
 import { buildMigrationsSpokePath, getMigrationsTabPath, MIGRATIONS_DURATION } from './utils';
 
@@ -64,17 +66,39 @@ const MigrationStatusSection: FC<OverviewSectionData> = ({
     return <MultiClusterMigrationStatusSection title={title} />;
   }
 
+  const showNamespaceLabels = Boolean(namespace);
+
+  const migrationsWidget = (
+    <MigrationsWidget
+      cardTitle={t('Compute migrations')}
+      isLoading={!migrationsLoaded}
+      migrationsTabHref={migrationsTabHref}
+      migrationsTabPath={migrationsTabPath}
+      subHeader={t('Last day')}
+      vmims={folderFilteredVMIMS}
+    />
+  );
+
+  if (showNamespaceLabels && namespace) {
+    return (
+      <OverviewSectionRow
+        className="overview-section__row--migration-labels"
+        gridColumns={GRID_MIGRATION_WITH_LABELS}
+      >
+        <OverviewSection dataTestId="migration-status-section" title={title}>
+          {migrationsWidget}
+        </OverviewSection>
+        <OverviewSection dataTestId="namespace-labels-section" title={t('Labels')}>
+          <NamespaceLabelsCard cluster={cluster} namespace={namespace} />
+        </OverviewSection>
+      </OverviewSectionRow>
+    );
+  }
+
   return (
     <OverviewSection dataTestId="migration-status-section" title={title}>
       <OverviewSectionRow gridColumns={isClusterLevel ? GRID_THREE_EQUAL : undefined}>
-        <MigrationsWidget
-          cardTitle={t('Compute migrations')}
-          isLoading={!migrationsLoaded}
-          migrationsTabHref={migrationsTabHref}
-          migrationsTabPath={migrationsTabPath}
-          subHeader={t('Last day')}
-          vmims={folderFilteredVMIMS}
-        />
+        {migrationsWidget}
         {isClusterLevel && <StorageMigrationPlansWidget cluster={cluster} />}
       </OverviewSectionRow>
     </OverviewSection>

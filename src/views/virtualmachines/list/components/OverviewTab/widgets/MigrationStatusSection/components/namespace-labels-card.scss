@@ -1,0 +1,30 @@
+.namespace-labels-card {
+  &.health-card {
+    .pf-v6-c-card__body {
+      padding-top: 0;
+    }
+  }
+
+  .pf-v6-c-label-group {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  &__label-group {
+    width: 100%;
+  }
+
+  .metadata-labels__label--truncate {
+    max-width: min(100%, 10rem);
+  }
+
+  .pf-v6-c-label.pf-m-overflow {
+    flex-shrink: 0;
+  }
+
+  &__header-actions {
+    .view-all-link {
+      margin-top: 0;
+    }
+  }
+}

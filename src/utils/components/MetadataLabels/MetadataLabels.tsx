@@ -1,20 +1,33 @@
 import React, { FC } from 'react';
 import { useNavigate } from 'react-router';
+import classNames from 'classnames';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { isEmpty } from '@kubevirt-utils/utils/utils';
 import { K8sModel } from '@openshift-console/dynamic-plugin-sdk';
-import { Label, LabelGroup } from '@patternfly/react-core';
+import { Label, LabelGroup, Truncate } from '@patternfly/react-core';
 
 import { getSearchLabelHREF } from '../Labels/utils';
 
+import './metadata-labels.scss';
+
 type MetadataLabelsProps = {
+  className?: string;
   cluster?: string;
   labels?: { [key: string]: string };
   model: K8sModel;
+  numLabels?: number;
+  truncate?: boolean;
 };
 
-const MetadataLabels: FC<MetadataLabelsProps> = ({ cluster, labels, model }) => {
+const MetadataLabels: FC<MetadataLabelsProps> = ({
+  className,
+  cluster,
+  labels,
+  model,
+  numLabels = 10,
+  truncate = false,
+}) => {
   const { t } = useKubevirtTranslation();
   const navigate = useNavigate();
 
@@ -25,18 +38,21 @@ const MetadataLabels: FC<MetadataLabelsProps> = ({ cluster, labels, model }) => 
   }
 
   return (
-    <LabelGroup numLabels={10}>
+    <LabelGroup
+      className={classNames({ 'metadata-labels--truncate': truncate }, className)}
+      numLabels={numLabels}
+    >
       {labelsKeys.map((key) => {
         const labelText = labels[key] ? `${key}=${labels[key]}` : key;
 
         return (
           <Label
-            className="co-label"
+            className={classNames('co-label', { 'metadata-labels__label--truncate': truncate })}
             isClickable
             key={key}
             onClick={() => navigate(getSearchLabelHREF(model.kind, key, labels[key], cluster))}
           >
-            {labelText}
+            {truncate ? <Truncate content={labelText} /> : labelText}
           </Label>
         );
       })}

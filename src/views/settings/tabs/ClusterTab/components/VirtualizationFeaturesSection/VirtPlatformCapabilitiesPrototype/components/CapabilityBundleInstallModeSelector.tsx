@@ -1,8 +1,8 @@
-import React, { FC } from 'react';
+import React, { FC, ReactNode } from 'react';
 import classNames from 'classnames';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Flex, FlexItem, Radio } from '@patternfly/react-core';
+import { Flex, FlexItem, Label, Radio } from '@patternfly/react-core';
 
 export type BundleInstallMode = 'advanced' | 'recommended';
 
@@ -19,7 +19,7 @@ const CapabilityBundleInstallModeSelector: FC<CapabilityBundleInstallModeSelecto
 
   const renderModeOption = (
     mode: BundleInstallMode,
-    label: string,
+    label: ReactNode,
     body: string,
     testId: string,
   ) => (
@@ -51,8 +51,13 @@ const CapabilityBundleInstallModeSelector: FC<CapabilityBundleInstallModeSelecto
       >
         {renderModeOption(
           'recommended',
-          t('Recommended bundle'),
-          t('Install the full Assisted Installer bundle in one step.'),
+          <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
+            <span>{t('Virtualization bundle')}</span>
+            <Label color="blue" isCompact>
+              {t('Recommended')}
+            </Label>
+          </Flex>,
+          t('Install the Virtualization bundle in one step.'),
           'virt-platform-bundle-install-mode-recommended',
         )}
         {renderModeOption(

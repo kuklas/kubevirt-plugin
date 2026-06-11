@@ -21,6 +21,7 @@ export const GRID_TWO_EQUAL = '1fr 1fr';
 export const GRID_NARROW_WIDE = '1fr 3fr';
 export const GRID_FOUR_EQUAL = '1fr 1fr 1fr 1fr';
 export const GRID_VM_HEALTH = '2fr 3fr 1fr';
+export const GRID_MIGRATION_WITH_LABELS = 'max-content 1fr';
 
 export type OverviewSectionData = {
   cluster?: string;

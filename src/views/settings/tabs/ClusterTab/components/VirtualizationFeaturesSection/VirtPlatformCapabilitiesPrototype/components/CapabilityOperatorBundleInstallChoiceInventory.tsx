@@ -1,7 +1,7 @@
 import React, { FC, useMemo, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Stack, StackItem } from '@patternfly/react-core';
+import { Divider, Stack, StackItem } from '@patternfly/react-core';
 
 import { AdvancedBundleSelection } from '../utils/advancedBundleSelection';
 import { getBundleFeatureSummaries } from '../utils/getBundleFeatureSummaries';
@@ -45,6 +45,9 @@ const CapabilityOperatorBundleInstallChoiceInventory: FC<
             installMode={installMode}
             onInstallModeChange={setInstallMode}
           />
+        </StackItem>
+        <StackItem>
+          <Divider className="virt-platform-bundle-install-choice__section-divider" />
         </StackItem>
         <StackItem>
           {installMode === 'recommended' ? (
