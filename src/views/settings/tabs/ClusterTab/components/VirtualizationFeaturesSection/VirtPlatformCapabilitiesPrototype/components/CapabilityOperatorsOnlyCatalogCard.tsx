@@ -6,8 +6,8 @@ import { Card, CardBody, Content, ContentVariants, Title } from '@patternfly/rea
 import { CapabilityOperatorCatalogEntry } from '../utils/capabilityOperatorCatalogEntries';
 import { getOperatorHelpDescription } from '../utils/getOperatorHelpDescription';
 
-import CapabilityOperatorCatalogCardInstallStatus from './CapabilityOperatorCatalogCardInstallStatus';
-import CapabilityOperatorCatalogCardLifecycleStatus from './CapabilityOperatorCatalogCardLifecycleStatus';
+import CapabilityOperatorCatalogCardFooter from './CapabilityOperatorCatalogCardFooter';
+import CapabilityOperatorCatalogCardHeaderStatus from './CapabilityOperatorCatalogCardHeaderStatus';
 import CapabilityOperatorCatalogIcon from './CapabilityOperatorCatalogIcon';
 
 type CapabilityOperatorsOnlyCatalogCardProps = {
@@ -47,7 +47,7 @@ const CapabilityOperatorsOnlyCatalogCard: FC<CapabilityOperatorsOnlyCatalogCardP
       <CardBody className="virt-platform-capability-catalog__card-body">
         <div className="virt-platform-capability-catalog__card-header">
           <CapabilityOperatorCatalogIcon operatorName={operatorRow.operatorName} />
-          <CapabilityOperatorCatalogCardInstallStatus operatorRow={operatorRow} />
+          <CapabilityOperatorCatalogCardHeaderStatus entry={entry} />
         </div>
         <Title className="virt-platform-capability-catalog__card-title" headingLevel="h3">
           {operatorRow.label}
@@ -64,7 +64,7 @@ const CapabilityOperatorsOnlyCatalogCard: FC<CapabilityOperatorsOnlyCatalogCardP
         >
           {description}
         </Content>
-        <CapabilityOperatorCatalogCardLifecycleStatus entry={entry} />
+        <CapabilityOperatorCatalogCardFooter entry={entry} />
       </CardBody>
     </Card>
   );

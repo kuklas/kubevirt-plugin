@@ -59,6 +59,7 @@ describe('getCapabilityNavigationUrl', () => {
           { metadata: { name: csvName, namespace: 'openshift-mtv' } } as never,
         ],
         operatorGroups: [],
+        packageManifests: [],
         subscriptions: [],
       },
       undefined,

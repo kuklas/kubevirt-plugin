@@ -23,6 +23,7 @@ export const useInstallPlatformBundle = () => {
     isDisconnectedPreflightComplete,
     requiresDisconnectedPreflight,
     scenarioId,
+    simulateDemoBundleInstall,
   } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
   const { operatorItemsMap, operatorResources, operatorResourcesLoaded } =
@@ -72,6 +73,7 @@ export const useInstallPlatformBundle = () => {
   const installBundle = useCallback(
     (toInstall: OperatorsToInstall) => {
       if (!isLiveScenario) {
+        simulateDemoBundleInstall(toInstall);
         kubevirtConsole.log('Demo: install platform bundle', toInstall);
         return;
       }
@@ -105,6 +107,7 @@ export const useInstallPlatformBundle = () => {
       namespaceNames,
       operatorGroups,
       operatorItemsMap,
+      simulateDemoBundleInstall,
       subscriptions,
     ],
   );

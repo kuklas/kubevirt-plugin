@@ -65,30 +65,56 @@
     border: var(--pf-t--global--border--width--regular) solid
       var(--pf-t--global--border--color--default);
     border-radius: var(--pf-t--global--border--radius--medium);
+    box-sizing: border-box;
     color: var(--pf-t--global--icon--color--regular);
     display: inline-flex;
     flex-shrink: 0;
     height: 2.5rem;
     justify-content: center;
     overflow: hidden;
+    padding: var(--pf-t--global--spacer--xs);
     width: 2.5rem;
 
     svg {
-      height: 1.25rem;
-      width: 1.25rem;
+      height: 1.125rem;
+      width: 1.125rem;
     }
 
     &--drawer {
       height: 3rem;
+      padding: var(--pf-t--global--spacer--sm);
       width: 3rem;
     }
   }
 
   &__card-icon-image {
-    height: 100%;
+    display: block;
+    max-height: 100%;
+    max-width: 100%;
     object-fit: contain;
-    padding: var(--pf-t--global--spacer--xs);
-    width: 100%;
+  }
+
+  &__card-operator-status {
+    align-items: flex-end;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--pf-t--global--spacer--xs);
+    text-align: end;
+  }
+
+  &__card-operator-status-primary {
+    align-items: center;
+    display: inline-flex;
+    font-size: var(--pf-t--global--font--size--body--default);
+    gap: var(--pf-t--global--spacer--xs);
+    line-height: var(--pf-t--global--font--line-height--body);
+  }
+
+  &__card-operator-status-secondary {
+    color: var(--pf-t--global--text--color--subtle);
+    font-size: var(--pf-t--global--font--size--body--sm);
+    line-height: var(--pf-t--global--font--line-height--body--sm);
   }
 
   &__card-badge {
@@ -120,6 +146,7 @@
   &__card-footer {
     margin-block-start: auto;
     padding-block-start: var(--pf-t--global--spacer--xs);
+    text-align: start;
   }
 
   &__card-vendor {
@@ -172,6 +199,16 @@
     color: var(--pf-t--global--text--color--subtle);
     margin-block-end: 0;
     margin-block-start: 0;
+  }
+
+  &__sidebar-section-title {
+    color: var(--pf-t--global--text--color--subtle);
+    font-size: var(--pf-t--global--font--size--body--sm);
+    font-weight: var(--pf-t--global--font--weight--body--default);
+    line-height: var(--pf-t--global--font--line-height--body);
+    margin-block: 0 var(--pf-t--global--spacer--xs);
+    margin-inline: 0;
+    padding-inline: var(--pf-t--global--spacer--md);
   }
 
   &__sidebar-divider {
@@ -255,7 +292,7 @@
     flex-shrink: 0;
   }
 
-  &__header-sort {
+  &__header-status-filter {
     min-width: 10rem;
   }
 

@@ -1,5 +1,6 @@
 import {
   hidesStopManagingActions,
+  usesOperatorBundleInstallChoiceInventory,
   usesOperatorBundleManagedInventory,
   usesOperatorsOnlyCatalogInventory,
   usesOperatorsOnlyInventory,
@@ -21,8 +22,14 @@ describe('inventoryLayoutVariants', () => {
   it('treats operator bundle layouts as recommended features tab layouts', () => {
     expect(usesRecommendedFeaturesTabLayout('operator-bundle')).toBe(true);
     expect(usesRecommendedFeaturesTabLayout('operator-bundle-catalog')).toBe(true);
+    expect(usesRecommendedFeaturesTabLayout('operator-bundle-install-choice')).toBe(true);
     expect(usesRecommendedFeaturesTabLayout('operator-bundle-managed')).toBe(true);
     expect(usesRecommendedFeaturesTabLayout('nested-inventory')).toBe(false);
+  });
+
+  it('distinguishes operator bundle install choice inventory', () => {
+    expect(usesOperatorBundleInstallChoiceInventory('operator-bundle-install-choice')).toBe(true);
+    expect(usesOperatorBundleInstallChoiceInventory('operator-bundle-catalog')).toBe(false);
   });
 
   it('distinguishes operator bundle table from catalog inventory', () => {
@@ -60,9 +67,15 @@ describe('inventoryLayoutVariants', () => {
   it('uses split installed and operator-only status columns for operator bundle', () => {
     expect(usesSplitOperatorStatusLayout('operators-only', 'operator-bundle')).toBe(true);
     expect(usesSplitOperatorStatusLayout('operators-only', 'operator-bundle-catalog')).toBe(true);
+    expect(usesSplitOperatorStatusLayout('operators-only', 'operator-bundle-install-choice')).toBe(
+      false,
+    );
     expect(usesSplitOperatorStatusLayout('operators-only', 'operator-bundle-managed')).toBe(false);
     expect(usesSplitInstalledStatusLayout('operators-only', 'operator-bundle')).toBe(true);
     expect(usesSplitInstalledStatusLayout('operators-only', 'operator-bundle-catalog')).toBe(true);
+    expect(usesSplitInstalledStatusLayout('operators-only', 'operator-bundle-install-choice')).toBe(
+      false,
+    );
     expect(getCapabilityTableColumnCount('operators-only', 'operator-bundle')).toBe(5);
     expect(getCapabilityTableColumnCount('operators-only', 'operator-bundle-catalog')).toBe(5);
     expect(getFeatureStatusColumnVariant('operators-only', 'operator-bundle')).toBe(

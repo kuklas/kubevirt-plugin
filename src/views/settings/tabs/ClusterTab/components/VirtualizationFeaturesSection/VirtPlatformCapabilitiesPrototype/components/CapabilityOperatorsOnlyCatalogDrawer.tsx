@@ -10,7 +10,9 @@ import { CapabilityOperatorCatalogEntry } from '../utils/capabilityOperatorCatal
 import { getOperatorCatalogIconUrl } from '../utils/getOperatorCatalogIconUrl';
 import { OperatorUninstallTarget } from '../utils/types';
 
+import CapabilityOperatorExpandedActionsMenu from './CapabilityOperatorExpandedActionsMenu';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import CapabilityOperatorsOnlyCatalogDrawerInstallButton from './CapabilityOperatorsOnlyCatalogDrawerInstallButton';
 import CapabilityOperatorsOnlyCatalogDrawerPanel from './CapabilityOperatorsOnlyCatalogDrawerPanel';
 
 import './virt-platform-operator-catalog-drawer.scss';
@@ -72,24 +74,36 @@ const CapabilityOperatorsOnlyCatalogDrawer: FC<CapabilityOperatorsOnlyCatalogDra
       isOpen={isOpen}
       onClose={onClose}
     >
-      <ModalHeader>
-        <CatalogItemHeader
-          className="co-catalog-page__overlay-header"
-          iconImg={iconUrl}
-          title={operatorRow.label}
-          vendor={providerLabel}
-        />
+      <ModalHeader className="virt-platform-operator-catalog-drawer__header">
+        <div className="virt-platform-operator-catalog-drawer__header-inner">
+          <CatalogItemHeader
+            className="co-catalog-page__overlay-header"
+            iconImg={iconUrl}
+            title={operatorRow.label}
+            vendor={providerLabel}
+          />
+          <div className="virt-platform-operator-catalog-drawer__header-actions">
+            <CapabilityOperatorsOnlyCatalogDrawerInstallButton entry={entry} />
+            <CapabilityOperatorExpandedActionsMenu
+              onSetOperatorAlternativeSolution={(enabled) =>
+                setOperatorAlternativeSolution(capability.id, operatorRow.operatorName, enabled)
+              }
+              canManageAutopilot={canManageAutopilot}
+              capability={capability}
+              copyVariant="operators-only"
+              onRequestOperatorOptOut={onRequestOperatorOptOut}
+              onRequestUninstall={onRequestOperatorUninstall}
+              operatorAutopilotEnabled={false}
+              operatorLabel={operatorRow.label}
+              operatorName={operatorRow.operatorName}
+              operatorRow={operatorRow}
+              operatorStatus={operatorRow.status}
+            />
+          </div>
+        </div>
       </ModalHeader>
       <ModalBody className="virt-platform-operator-catalog-drawer__body">
-        <CapabilityOperatorsOnlyCatalogDrawerPanel
-          onSetOperatorAlternativeSolution={(enabled) =>
-            setOperatorAlternativeSolution(capability.id, operatorRow.operatorName, enabled)
-          }
-          canManageAutopilot={canManageAutopilot}
-          entry={entry}
-          onRequestOperatorOptOut={onRequestOperatorOptOut}
-          onRequestOperatorUninstall={onRequestOperatorUninstall}
-        />
+        <CapabilityOperatorsOnlyCatalogDrawerPanel entry={entry} />
       </ModalBody>
     </Modal>
   );

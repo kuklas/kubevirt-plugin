@@ -6,6 +6,7 @@ export type InventoryLayoutVariantId =
   | 'features-configuration-tab'
   | 'nested-inventory'
   | 'operator-bundle-catalog'
+  | 'operator-bundle-install-choice'
   | 'operator-bundle-managed'
   | 'operator-bundle';
 
@@ -44,6 +45,10 @@ export const usesOperatorsOnlyCatalogInventory = (
   layoutVariantId: InventoryLayoutVariantId,
 ): boolean => layoutVariantId === 'operator-bundle-catalog';
 
+export const usesOperatorBundleInstallChoiceInventory = (
+  layoutVariantId: InventoryLayoutVariantId,
+): boolean => layoutVariantId === 'operator-bundle-install-choice';
+
 export const usesOperatorBundleManagedInventory = (
   layoutVariantId: InventoryLayoutVariantId,
 ): boolean => layoutVariantId === 'operator-bundle-managed';
@@ -55,7 +60,8 @@ export const usesRecommendedFeaturesTabLayout = (
   layoutVariantId: InventoryLayoutVariantId,
 ): boolean =>
   usesOperatorsOnlyInventory(layoutVariantId) ||
-  usesOperatorBundleManagedInventory(layoutVariantId);
+  usesOperatorBundleManagedInventory(layoutVariantId) ||
+  usesOperatorBundleInstallChoiceInventory(layoutVariantId);
 
 export const usesInstallAllMissingPresentation = (
   layoutVariantId: InventoryLayoutVariantId,
@@ -137,6 +143,13 @@ export const getInventoryLayoutVariants = (t: TFunction): InventoryLayoutVariant
     ),
     id: 'operator-bundle-catalog',
     label: t('Operator bundle catalog'),
+  },
+  {
+    description: t(
+      'Recommended features settings tab with Preview features; radio to choose recommended bundle or advanced feature and operator picker.',
+    ),
+    id: 'operator-bundle-install-choice',
+    label: t('Operator bundle install choice'),
   },
   {
     description: t(

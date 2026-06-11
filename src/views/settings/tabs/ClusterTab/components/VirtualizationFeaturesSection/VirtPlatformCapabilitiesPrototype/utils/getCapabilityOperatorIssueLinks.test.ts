@@ -42,6 +42,7 @@ describe('getCapabilityOperatorIssueLinks', () => {
           } as never,
         ],
         operatorGroups: [],
+        packageManifests: [],
         subscriptions: [],
       },
       undefined,

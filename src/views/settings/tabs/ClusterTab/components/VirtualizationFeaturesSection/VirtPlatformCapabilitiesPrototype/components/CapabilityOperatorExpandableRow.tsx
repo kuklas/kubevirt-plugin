@@ -2,13 +2,18 @@ import React, { FC, useCallback, useMemo } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { useActiveNamespace } from '@openshift-console/dynamic-plugin-sdk';
-import { Button, ButtonVariant, Flex, FlexItem } from '@patternfly/react-core';
+import { Button, ButtonVariant, Checkbox, Flex, FlexItem } from '@patternfly/react-core';
 import { ExpandableRowContent, Tbody, Td, Tr } from '@patternfly/react-table';
 import SettingsLink from '@settings/context/SettingsLink';
 import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import {
+  AdvancedBundleSelection,
+  isOperatorSelectableForBundleInstall,
+  setOperatorSelection,
+} from '../utils/advancedBundleSelection';
 import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
 import { CapabilityOperatorRow } from '../utils/getCapabilityOperatorOverview';
 import { getOperatorInstallLabelDisplay } from '../utils/getInstallStatusLabelDisplay';
@@ -45,12 +50,14 @@ import CapabilityOperatorRecommendedConfigurationCell from './CapabilityOperator
 import DisconnectedCatalogInstallTooltip from './DisconnectedCatalogInstallTooltip';
 
 type CapabilityOperatorExpandableRowProps = {
+  bundleSelection?: AdvancedBundleSelection;
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   copyVariant?: InventoryTableCopyVariant;
   disabledAssets: Record<string, boolean>;
   disabledOperators?: Partial<Record<VirtualizationFeatureOperators, boolean>>;
   isExpanded: boolean;
+  onBundleSelectionChange?: (selection: AdvancedBundleSelection) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
@@ -63,12 +70,14 @@ type CapabilityOperatorExpandableRowProps = {
 };
 
 const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> = ({
+  bundleSelection,
   canManageAutopilot,
   capability,
   copyVariant = 'autopilot',
   disabledAssets,
   disabledOperators,
   isExpanded,
+  onBundleSelectionChange,
   onRequestAssetOptOut,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
@@ -95,6 +104,8 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
     layoutVariantId,
   );
   const operatorTableColumnCount = getOperatorTableColumnCount(copyVariant, layoutVariantId);
+  const showBundleSelection = Boolean(bundleSelection && onBundleSelectionChange);
+  const totalOperatorColumnCount = operatorTableColumnCount + (showBundleSelection ? 1 : 0);
   const [activeNamespace] = useActiveNamespace();
   const isLiveScenario = scenarioId === 'live';
   const isBundleInstallBlocked = requiresDisconnectedPreflight && !isDisconnectedPreflightComplete;
@@ -258,6 +269,21 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
         ) : (
           <Td className="virt-platform-operator-table__expand-cell" />
         )}
+        {showBundleSelection && (
+          <Td className="virt-platform-operator-table__selection-cell" dataLabel={t('Select')}>
+            <Checkbox
+              onChange={(_event, checked) =>
+                onBundleSelectionChange?.(
+                  setOperatorSelection(bundleSelection ?? {}, operatorRow.operatorName, checked),
+                )
+              }
+              aria-label={t('Select {{operator}}', { operator: operatorRow.label })}
+              id={`virt-platform-bundle-operator-${operatorRow.operatorName}`}
+              isChecked={Boolean(bundleSelection?.[operatorRow.operatorName])}
+              isDisabled={!isOperatorSelectableForBundleInstall(operatorRow)}
+            />
+          </Td>
+        )}
         <Td className="virt-platform-operator-table__name-cell" dataLabel={t('Operator')}>
           <div className="virt-platform-cascade-table__name-indent--operator">
             <Flex
@@ -331,7 +357,7 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
       </Tr>
       {isExpandable && (
         <Tr isExpanded={isExpanded}>
-          <Td colSpan={operatorTableColumnCount} noPadding>
+          <Td colSpan={totalOperatorColumnCount} noPadding>
             <ExpandableRowContent>
               <CapabilityOperatorExpandedContent
                 assets={managedAssets}

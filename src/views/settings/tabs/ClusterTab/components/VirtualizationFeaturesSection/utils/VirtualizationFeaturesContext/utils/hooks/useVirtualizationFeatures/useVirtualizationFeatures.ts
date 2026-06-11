@@ -38,8 +38,13 @@ export const useVirtualizationFeatures: UseVirtualizationFeatures = () => {
   }, []);
 
   const operatorResources = useOperatorResources();
-  const { clusterServiceVersions, operatorGroups, operatorResourcesLoaded, subscriptions } =
-    operatorResources;
+  const {
+    clusterServiceVersions,
+    filteredPackageManifests,
+    operatorGroups,
+    operatorResourcesLoaded,
+    subscriptions,
+  } = operatorResources;
 
   const virtFeatureOperatorItems = getVirtualizationFeatureItems(operatorResources);
   const operatorItemsMap = groupOperatorItems(virtFeatureOperatorItems);
@@ -51,6 +56,7 @@ export const useVirtualizationFeatures: UseVirtualizationFeatures = () => {
     operatorResources: {
       clusterServiceVersions,
       operatorGroups,
+      packageManifests: filteredPackageManifests,
       subscriptions,
     },
     operatorResourcesLoaded,

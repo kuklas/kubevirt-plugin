@@ -5,16 +5,19 @@ import { Flex, FlexItem, SearchInput } from '@patternfly/react-core';
 
 import {
   CapabilityOperatorCatalogEntry,
+  CapabilityOperatorCatalogFeatureFilter,
   CapabilityOperatorCatalogInstallFilter,
+  isCapabilityOperatorCatalogBundleFilter,
 } from '../utils/capabilityOperatorCatalogEntries';
-import { CapabilityOperatorCatalogSortOption } from '../utils/sortCapabilityOperatorCatalogEntries';
+import { CapabilityOperatorCatalogStatusFilter } from '../utils/getOperatorCatalogEntryStatusFilter';
 
 import CapabilityOperatorsOnlyCatalogInstallButton from './CapabilityOperatorsOnlyCatalogInstallButton';
 import CapabilityOperatorsOnlyCatalogInstallFilterToggle from './CapabilityOperatorsOnlyCatalogInstallFilterToggle';
-import CapabilityOperatorsOnlyCatalogSortSelect from './CapabilityOperatorsOnlyCatalogSortSelect';
+import CapabilityOperatorsOnlyCatalogStatusFilterSelect from './CapabilityOperatorsOnlyCatalogStatusFilterSelect';
 
 type CapabilityOperatorsOnlyCatalogHeaderProps = {
   canManageAutopilot: boolean;
+  featureFilter: CapabilityOperatorCatalogFeatureFilter;
   installFilter: CapabilityOperatorCatalogInstallFilter;
   installFilterCounts: {
     all: number;
@@ -24,21 +27,22 @@ type CapabilityOperatorsOnlyCatalogHeaderProps = {
   installScopeEntries: CapabilityOperatorCatalogEntry[];
   onInstallFilterChange: (value: CapabilityOperatorCatalogInstallFilter) => void;
   onSearchChange: (value: string) => void;
-  onSortChange: (value: CapabilityOperatorCatalogSortOption) => void;
+  onStatusFilterChange: (value: CapabilityOperatorCatalogStatusFilter) => void;
   searchQuery: string;
-  sortOption: CapabilityOperatorCatalogSortOption;
+  statusFilter: CapabilityOperatorCatalogStatusFilter;
 };
 
 const CapabilityOperatorsOnlyCatalogHeader: FC<CapabilityOperatorsOnlyCatalogHeaderProps> = ({
   canManageAutopilot,
+  featureFilter,
   installFilter,
   installFilterCounts,
   installScopeEntries,
   onInstallFilterChange,
   onSearchChange,
-  onSortChange,
+  onStatusFilterChange,
   searchQuery,
-  sortOption,
+  statusFilter,
 }) => {
   const { t } = useKubevirtTranslation();
 
@@ -51,9 +55,9 @@ const CapabilityOperatorsOnlyCatalogHeader: FC<CapabilityOperatorsOnlyCatalogHea
         gap={{ default: 'gapSm' }}
       >
         <FlexItem className="virt-platform-capability-catalog__header-item">
-          <CapabilityOperatorsOnlyCatalogSortSelect
-            onSortChange={onSortChange}
-            sortOption={sortOption}
+          <CapabilityOperatorsOnlyCatalogStatusFilterSelect
+            onStatusFilterChange={onStatusFilterChange}
+            statusFilter={statusFilter}
           />
         </FlexItem>
         <FlexItem className="virt-platform-capability-catalog__header-search">
@@ -71,6 +75,9 @@ const CapabilityOperatorsOnlyCatalogHeader: FC<CapabilityOperatorsOnlyCatalogHea
         </FlexItem>
         <FlexItem className="virt-platform-capability-catalog__header-item">
           <CapabilityOperatorsOnlyCatalogInstallButton
+            installScope={
+              isCapabilityOperatorCatalogBundleFilter(featureFilter) ? 'bundle' : 'feature'
+            }
             canManageAutopilot={canManageAutopilot}
             installScopeEntries={installScopeEntries}
           />

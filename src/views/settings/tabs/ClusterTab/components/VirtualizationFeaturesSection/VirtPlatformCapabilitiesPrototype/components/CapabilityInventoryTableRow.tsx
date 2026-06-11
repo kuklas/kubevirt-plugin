@@ -1,14 +1,22 @@
 import React, { FC, useMemo } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { Flex, FlexItem, Tooltip } from '@patternfly/react-core';
+import { Checkbox, Flex, FlexItem, Tooltip } from '@patternfly/react-core';
 import { AngleRightIcon } from '@patternfly/react-icons';
 import { ExpandableRowContent, Tbody, Td, Tr } from '@patternfly/react-table';
+import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import {
+  AdvancedBundleSelection,
+  getCapabilityBundleCheckboxCheckedState,
+  isCapabilityFullyInstalled,
+  setCapabilitySelection,
+} from '../utils/advancedBundleSelection';
 import { filterBundleOperatorNames } from '../utils/capabilityOperatorConstants';
 import { getCapabilityAutopilotDisplay } from '../utils/getCapabilityAutopilotDisplay';
+import { getMissingOperatorsForCapability } from '../utils/getCapabilityOperatorOverview';
 import {
   getCapabilityTableColumnCount,
   getFeatureStatusColumnVariant,
@@ -35,12 +43,14 @@ import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 import CapabilityOperatorStatusCell from './CapabilityOperatorStatusCell';
 
 type CapabilityInventoryTableRowProps = {
+  bundleSelection?: AdvancedBundleSelection;
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   copyVariant?: InventoryTableCopyVariant;
   inventorySearch?: string;
   isExpanded: boolean;
   onAllowAutopilot: (id: CapabilityId) => void;
+  onBundleSelectionChange?: (selection: AdvancedBundleSelection) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestManualControl?: (capability: CapabilityInventoryItem) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
@@ -54,12 +64,14 @@ type CapabilityInventoryTableRowProps = {
 };
 
 const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
+  bundleSelection,
   canManageAutopilot,
   capability,
   copyVariant = 'autopilot',
   inventorySearch = '',
   isExpanded,
   onAllowAutopilot,
+  onBundleSelectionChange,
   onRequestAssetOptOut,
   onRequestManualControl,
   onRequestOperatorOptOut,
@@ -73,14 +85,22 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
 }) => {
   const isEnforcementCopy = copyVariant === 'enforcement';
   const isOperatorsOnlyCopy = isOperatorsOnlyCopyVariant(copyVariant);
-  const { layoutVariantId } = useVirtCapabilityDemo();
+  const { layoutVariantId, scenarioId } = useVirtCapabilityDemo();
+  const isLiveScenario = scenarioId === 'live';
+  const { operatorDetailsMap } = useVirtualizationFeaturesContext();
   const splitInstalledStatusLayout = usesSplitInstalledStatusLayout(copyVariant, layoutVariantId);
   const statusColumnVariant = getFeatureStatusColumnVariant(copyVariant, layoutVariantId);
   const showManagementColumn = showsManagedObjectsColumn(copyVariant, layoutVariantId);
   const tableColumnCount = getCapabilityTableColumnCount(copyVariant, layoutVariantId);
+  const showBundleSelection = Boolean(bundleSelection && onBundleSelectionChange);
+  const totalColumnCount = tableColumnCount + (showBundleSelection ? 1 : 0);
   const { t } = useKubevirtTranslation();
-  const { disabledAssetsById, disabledOperatorsById, setAssetAutopilotEnabled } =
-    useVirtPlatformCapabilitiesAutopilot();
+  const {
+    alternativeOperatorsById,
+    disabledAssetsById,
+    disabledOperatorsById,
+    setAssetAutopilotEnabled,
+  } = useVirtPlatformCapabilitiesAutopilot();
   const disabledAssets = disabledAssetsById?.[capability.id] ?? {};
   const disabledOperators = disabledOperatorsById?.[capability.id];
   const assets = useMemo(
@@ -103,6 +123,26 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
   const hasOperators = filterBundleOperatorNames(capability.operators).length > 0;
   const isOptedOut = !capability.autopilotEnabled;
   const isExpandable = isOperatorsOnlyCopy ? hasOperators : hasOperators || hasAssets;
+  const selectableOperatorNames = useMemo(
+    () =>
+      getMissingOperatorsForCapability(
+        capability,
+        operatorDetailsMap,
+        isLiveScenario,
+        alternativeOperatorsById,
+      ),
+    [alternativeOperatorsById, capability, isLiveScenario, operatorDetailsMap],
+  );
+  const isFeatureFullyInstalled =
+    showBundleSelection && hasOperators && isCapabilityFullyInstalled(selectableOperatorNames);
+  const featureCheckboxCheckedState =
+    showBundleSelection && bundleSelection
+      ? getCapabilityBundleCheckboxCheckedState(
+          capability,
+          bundleSelection,
+          selectableOperatorNames,
+        )
+      : false;
 
   return (
     <Tbody isExpanded={isExpanded}>
@@ -128,6 +168,28 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
                   <AngleRightIcon />
                 </span>
               </Tooltip>
+            )}
+          </Td>
+        )}
+        {showBundleSelection && (
+          <Td className="virt-platform-cascade-table__selection-cell" dataLabel={t('Select')}>
+            {hasOperators && (
+              <Checkbox
+                onChange={(_event, checked) =>
+                  onBundleSelectionChange?.(
+                    setCapabilitySelection(
+                      bundleSelection ?? {},
+                      capability,
+                      checked,
+                      selectableOperatorNames,
+                    ),
+                  )
+                }
+                aria-label={t('Select {{feature}}', { feature: capability.title })}
+                id={`virt-platform-bundle-feature-${capability.id}`}
+                isChecked={featureCheckboxCheckedState}
+                isDisabled={isFeatureFullyInstalled}
+              />
             )}
           </Td>
         )}
@@ -201,17 +263,19 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
       </Tr>
       {isExpandable && (
         <Tr isExpanded={isExpanded}>
-          <Td colSpan={tableColumnCount} noPadding>
+          <Td colSpan={totalColumnCount} noPadding>
             <ExpandableRowContent>
               <CapabilityAssetsExpandedPanel
                 onToggleAssetAutopilot={(assetName, enabled) =>
                   setAssetAutopilotEnabled(capability.id, assetName, enabled)
                 }
+                bundleSelection={bundleSelection}
                 canManageAutopilot={canManageAutopilot}
                 capability={capability}
                 copyVariant={copyVariant}
                 disabledAssets={disabledAssets}
                 inventorySearch={inventorySearch}
+                onBundleSelectionChange={onBundleSelectionChange}
                 onRequestAssetOptOut={onRequestAssetOptOut}
                 onRequestOperatorOptOut={onRequestOperatorOptOut}
                 onRequestOperatorUninstall={onRequestOperatorUninstall}

@@ -52,7 +52,7 @@ const CapabilityOperatorsOnlyCatalogSidebar: FC<CapabilityOperatorsOnlyCatalogSi
 
   return (
     <nav
-      aria-label={t('Features')}
+      aria-label={t('Catalog navigation')}
       className="virt-platform-capability-catalog__sidebar co-catalog-page__tabs"
     >
       <ul className="virt-platform-capability-catalog__sidebar-list" role="list">
@@ -61,6 +61,7 @@ const CapabilityOperatorsOnlyCatalogSidebar: FC<CapabilityOperatorsOnlyCatalogSi
       <div className="virt-platform-capability-catalog__sidebar-divider">
         <Divider />
       </div>
+      <p className="virt-platform-capability-catalog__sidebar-section-title">{t('Features')}</p>
       <ul className="virt-platform-capability-catalog__sidebar-list" role="list">
         {featureSidebarItems.map(({ filter, label }) => renderSidebarItem(filter, label))}
       </ul>

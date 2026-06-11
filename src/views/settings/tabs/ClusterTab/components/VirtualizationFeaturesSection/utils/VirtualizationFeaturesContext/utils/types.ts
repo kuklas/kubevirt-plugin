@@ -105,5 +105,6 @@ export type OperatorDetailsMap = { [key in VirtualizationFeatureOperators]: Oper
 export type OperatorResources = {
   clusterServiceVersions: ClusterServiceVersionKind[];
   operatorGroups: OperatorGroupKind[];
+  packageManifests: PackageManifestKind[];
   subscriptions: SubscriptionKind[];
 };

@@ -15,15 +15,18 @@ import InsufficientPermissionsTooltip from './InsufficientPermissionsTooltip';
 
 type CapabilityOperatorsOnlyCatalogInstallButtonProps = {
   canManageAutopilot: boolean;
+  installScope: 'bundle' | 'feature';
   installScopeEntries: CapabilityOperatorCatalogEntry[];
 };
 
 const CapabilityOperatorsOnlyCatalogInstallButton: FC<
   CapabilityOperatorsOnlyCatalogInstallButtonProps
-> = ({ canManageAutopilot, installScopeEntries }) => {
+> = ({ canManageAutopilot, installScope, installScopeEntries }) => {
   const { t } = useKubevirtTranslation();
   const { canInstallOperators, canInstallOperatorsLoaded, installBundle, isBundleInstallBlocked } =
     useInstallPlatformBundle();
+
+  const installLabel = installScope === 'bundle' ? t('Install bundle') : t('Install feature');
 
   const missingOperators = useMemo(
     () => getMissingOperatorsFromCatalogEntries(installScopeEntries),
@@ -42,7 +45,7 @@ const CapabilityOperatorsOnlyCatalogInstallButton: FC<
     return (
       <InsufficientPermissionsTooltip showTooltip>
         <Button isDisabled variant={ButtonVariant.primary}>
-          {t('Install recommended')}
+          {installLabel}
         </Button>
       </InsufficientPermissionsTooltip>
     );
@@ -54,7 +57,7 @@ const CapabilityOperatorsOnlyCatalogInstallButton: FC<
       onClick={handleInstall}
       variant={ButtonVariant.primary}
     >
-      {t('Install recommended')}
+      {installLabel}
     </Button>
   );
 

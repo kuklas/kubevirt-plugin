@@ -2,15 +2,18 @@ import React, { FC } from 'react';
 
 type CapabilityCascadeTableColGroupProps = {
   showManagementColumn?: boolean;
+  showSelectionColumn?: boolean;
   usesSplitFeatureStatusLayout?: boolean;
 };
 
 const CapabilityCascadeTableColGroup: FC<CapabilityCascadeTableColGroupProps> = ({
   showManagementColumn = true,
+  showSelectionColumn = false,
   usesSplitFeatureStatusLayout = false,
 }) => (
   <colgroup>
     <col className="virt-platform-cascade-col-expand" />
+    {showSelectionColumn && <col className="virt-platform-cascade-col-selection" />}
     <col className="virt-platform-cascade-col-name" />
     {usesSplitFeatureStatusLayout ? (
       <>

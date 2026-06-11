@@ -1,3 +1,5 @@
+import { getName } from '@kubevirt-utils/resources/shared';
+import { BASE_K8S_API_PATH } from '@multicluster/constants';
 import {
   ClusterServiceVersionIcon,
   ClusterServiceVersionKind,
@@ -20,12 +22,30 @@ const getIconDataUrl = (icon?: ClusterServiceVersionIcon): string | undefined =>
   return `data:${icon.mediatype};base64,${icon.base64data}`;
 };
 
-const getPackageManifestIconUrl = (packageManifest?: PackageManifestKind): string | undefined => {
+const getDefaultChannel = (packageManifest?: PackageManifestKind) => {
   const { channels, defaultChannel } = packageManifest?.status ?? {};
-  const channel = channels?.find(({ name }) => name === defaultChannel) ?? channels?.[0];
-  const icon = channel?.currentCSVDesc?.icon?.[0];
 
-  return getIconDataUrl(icon);
+  return channels?.find(({ name }) => name === defaultChannel) ?? channels?.[0];
+};
+
+const getPackageManifestIconUrl = (packageManifest?: PackageManifestKind): string | undefined =>
+  getIconDataUrl(getDefaultChannel(packageManifest)?.currentCSVDesc?.icon?.[0]);
+
+/** Same icon subresource URL the OpenShift Ecosystem uses when CSV icons are not inlined. */
+export const getPackageManifestIconSubresourceUrl = (
+  packageManifest?: PackageManifestKind,
+): string | undefined => {
+  const packageName = packageManifest?.metadata?.name;
+  const catalogSourceNamespace = packageManifest?.status?.catalogSourceNamespace;
+  const resourceVersion = getDefaultChannel(packageManifest)?.currentCSV;
+
+  if (!packageName || !catalogSourceNamespace || !resourceVersion) {
+    return undefined;
+  }
+
+  const query = new URLSearchParams({ resourceVersion }).toString();
+
+  return `${BASE_K8S_API_PATH}/apis/packages.operators.coreos.com/v1/namespaces/${catalogSourceNamespace}/packagemanifests/${packageName}/icon?${query}`;
 };
 
 const getInstalledCsvIconUrl = (
@@ -44,19 +64,43 @@ const getInstalledCsvIconUrl = (
 const getOperatorCatalogIconFallback = (): string | undefined =>
   typeof redhatImg === 'string' && redhatImg.length > 0 ? redhatImg : undefined;
 
-/** Resolves the Software Catalog operator icon from OLM package metadata or installed CSV. */
+const findPackageManifestForOperator = (
+  operatorName: VirtualizationFeatureOperators,
+  operatorItemsMap: undefined | VirtFeatureOperatorItemsMap,
+  packageManifests: PackageManifestKind[] | undefined,
+): PackageManifestKind | undefined => {
+  const operatorItem = operatorItemsMap?.[operatorName]?.[0];
+
+  if (operatorItem?.obj) {
+    return operatorItem.obj;
+  }
+
+  return packageManifests?.find((packageManifest) => getName(packageManifest) === operatorName);
+};
+
+/** Resolves the Ecosystem operator icon from OLM package metadata, icon subresource, or installed CSV. */
 export const getOperatorCatalogIconUrl = (
   operatorName: VirtualizationFeatureOperators,
   operatorItemsMap: undefined | VirtFeatureOperatorItemsMap,
   operatorResources: OperatorResources | undefined,
 ): string | undefined => {
-  const operatorItem = operatorItemsMap?.[operatorName]?.[0];
+  const packageManifest = findPackageManifestForOperator(
+    operatorName,
+    operatorItemsMap,
+    operatorResources?.packageManifests,
+  );
 
-  const packageIconUrl = getPackageManifestIconUrl(operatorItem?.obj);
+  const packageIconUrl = getPackageManifestIconUrl(packageManifest);
   if (packageIconUrl) {
     return packageIconUrl;
   }
 
+  const packageIconSubresourceUrl = getPackageManifestIconSubresourceUrl(packageManifest);
+  if (packageIconSubresourceUrl) {
+    return packageIconSubresourceUrl;
+  }
+
+  const operatorItem = operatorItemsMap?.[operatorName]?.[0];
   const installedCsvIconUrl = getInstalledCsvIconUrl(
     operatorItem?.subscription?.status?.installedCSV,
     operatorResources?.clusterServiceVersions,

@@ -6,6 +6,7 @@ import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/comp
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import { AdvancedBundleSelection } from '../utils/advancedBundleSelection';
 import { getRecommendedInventoryTitle } from '../utils/getRecommendedInventoryTitle';
 import {
   getCapabilityTableColumnCount,
@@ -28,11 +29,13 @@ import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 import OperatorStatusColumnHeader from './OperatorStatusColumnHeader';
 
 type CapabilityInventoryTableProps = {
+  bundleSelection?: AdvancedBundleSelection;
   canManageAutopilot: boolean;
   copyVariant?: InventoryTableCopyVariant;
   inventorySearch?: string;
   items: CapabilityInventoryItem[];
   onAllowAutopilot: (id: CapabilityId) => void;
+  onBundleSelectionChange?: (selection: AdvancedBundleSelection) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestManualControl?: (capability: CapabilityInventoryItem) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
@@ -44,11 +47,13 @@ type CapabilityInventoryTableProps = {
 };
 
 const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
+  bundleSelection,
   canManageAutopilot,
   copyVariant = 'autopilot',
   inventorySearch = '',
   items,
   onAllowAutopilot,
+  onBundleSelectionChange,
   onRequestAssetOptOut,
   onRequestManualControl,
   onRequestOperatorOptOut,
@@ -76,6 +81,8 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
   const statusColumnVariant = getFeatureStatusColumnVariant(copyVariant, layoutVariantId);
   const showManagementColumn = showsManagedObjectsColumn(copyVariant, layoutVariantId);
   const tableColumnCount = getCapabilityTableColumnCount(copyVariant, layoutVariantId);
+  const showBundleSelection = Boolean(bundleSelection && onBundleSelectionChange);
+  const totalColumnCount = tableColumnCount + (showBundleSelection ? 1 : 0);
 
   const { getSortType, sortedItems } = useCapabilityInventoryTableSort({
     copyVariant,
@@ -112,6 +119,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
       className={[
         'virt-platform-capability-table',
         splitInstalledStatusLayout && 'virt-platform-capability-table--split-feature-status',
+        showBundleSelection && 'virt-platform-capability-table--with-selection',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -122,11 +130,18 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
     >
       <CapabilityCascadeTableColGroup
         showManagementColumn={showsSecondaryInventoryColumn(copyVariant, layoutVariantId)}
+        showSelectionColumn={showBundleSelection}
         usesSplitFeatureStatusLayout={splitInstalledStatusLayout}
       />
       <Thead>
         <Tr>
           <Th className="virt-platform-cascade-table__expand-cell" />
+          {showBundleSelection && (
+            <Th
+              className="virt-platform-cascade-table__selection-cell"
+              screenReaderText={t('Select')}
+            />
+          )}
           <Th className="virt-platform-cascade-table__name-cell" sort={getSortType(1)}>
             {t('Features')}
           </Th>
@@ -157,7 +172,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
       {sortedItems.length === 0 ? (
         <Tbody>
           <Tr>
-            <Td className="virt-platform-capability-table__empty-cell" colSpan={tableColumnCount}>
+            <Td className="virt-platform-capability-table__empty-cell" colSpan={totalColumnCount}>
               {t('No matching features or operators')}
             </Td>
           </Tr>
@@ -165,6 +180,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
       ) : (
         sortedItems.map((capability, index) => (
           <CapabilityInventoryTableRow
+            bundleSelection={bundleSelection}
             canManageAutopilot={canManageAutopilot}
             capability={capability}
             copyVariant={copyVariant}
@@ -172,6 +188,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
             isExpanded={expandedIds.has(capability.id)}
             key={capability.id}
             onAllowAutopilot={onAllowAutopilot}
+            onBundleSelectionChange={onBundleSelectionChange}
             onRequestAssetOptOut={onRequestAssetOptOut}
             onRequestManualControl={onRequestManualControl}
             onRequestOperatorOptOut={onRequestOperatorOptOut}

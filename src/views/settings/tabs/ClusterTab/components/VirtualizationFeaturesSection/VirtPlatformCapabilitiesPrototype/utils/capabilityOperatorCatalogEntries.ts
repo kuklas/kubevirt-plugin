@@ -16,6 +16,10 @@ export type CapabilityOperatorCatalogEntry = {
 
 export type CapabilityOperatorCatalogFeatureFilter = 'all' | CapabilityId;
 
+export const isCapabilityOperatorCatalogBundleFilter = (
+  featureFilter: CapabilityOperatorCatalogFeatureFilter,
+): boolean => featureFilter === 'all';
+
 export type CapabilityOperatorCatalogInstallFilter = 'all' | 'installed' | 'not-installed';
 
 export const isOperatorCatalogEntryInstalled = ({
@@ -46,7 +50,7 @@ export const filterCapabilityOperatorCatalogByFeature = (
   entries: CapabilityOperatorCatalogEntry[],
   featureFilter: CapabilityOperatorCatalogFeatureFilter,
 ): CapabilityOperatorCatalogEntry[] => {
-  if (featureFilter === 'all') {
+  if (isCapabilityOperatorCatalogBundleFilter(featureFilter)) {
     return entries;
   }
 

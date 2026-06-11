@@ -14,12 +14,14 @@ import {
   filterCapabilityOperatorCatalogByFeature,
   filterCapabilityOperatorCatalogByInstallStatus,
   filterCapabilityOperatorCatalogBySearch,
+  isCapabilityOperatorCatalogBundleFilter,
   isOperatorCatalogEntryInstalled,
 } from '../utils/capabilityOperatorCatalogEntries';
 import {
-  CapabilityOperatorCatalogSortOption,
-  sortCapabilityOperatorCatalogEntries,
-} from '../utils/sortCapabilityOperatorCatalogEntries';
+  CapabilityOperatorCatalogStatusFilter,
+  filterCapabilityOperatorCatalogByStatus,
+} from '../utils/getOperatorCatalogEntryStatusFilter';
+import { sortCapabilityOperatorCatalogEntries } from '../utils/sortCapabilityOperatorCatalogEntries';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
@@ -45,13 +47,13 @@ const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalog
   const { t } = useKubevirtTranslation();
   const { scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
-  const { operatorDetailsMap } = useVirtualizationFeaturesContext();
+  const { operatorDetailsMap, operatorItemsMap } = useVirtualizationFeaturesContext();
   const { alternativeOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
   const [selectedEntry, setSelectedEntry] = useState<CapabilityOperatorCatalogEntry | null>(null);
   const [featureFilter, setFeatureFilter] = useState<CapabilityOperatorCatalogFeatureFilter>('all');
   const [installFilter, setInstallFilter] = useState<CapabilityOperatorCatalogInstallFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortOption, setSortOption] = useState<CapabilityOperatorCatalogSortOption>('status');
+  const [statusFilter, setStatusFilter] = useState<CapabilityOperatorCatalogStatusFilter>('all');
 
   const handleCloseDetail = useCallback(() => setSelectedEntry(null), []);
 
@@ -87,28 +89,45 @@ const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalog
       featureScopedEntries,
       installFilter,
     );
-    const searchedEntries = filterCapabilityOperatorCatalogBySearch(
+    const statusFilteredEntries = filterCapabilityOperatorCatalogByStatus(
       installFilteredEntries,
+      statusFilter,
+      isLiveScenario,
+      operatorItemsMap,
+    );
+    const searchedEntries = filterCapabilityOperatorCatalogBySearch(
+      statusFilteredEntries,
       searchQuery,
       t,
     );
 
-    return sortCapabilityOperatorCatalogEntries(searchedEntries, sortOption);
-  }, [featureScopedEntries, installFilter, searchQuery, sortOption, t]);
+    return sortCapabilityOperatorCatalogEntries(searchedEntries, 'status');
+  }, [
+    featureScopedEntries,
+    installFilter,
+    isLiveScenario,
+    operatorItemsMap,
+    searchQuery,
+    statusFilter,
+    t,
+  ]);
 
   const selectedFeature = useMemo(
-    () => (featureFilter === 'all' ? undefined : items.find((item) => item.id === featureFilter)),
+    () =>
+      isCapabilityOperatorCatalogBundleFilter(featureFilter)
+        ? undefined
+        : items.find((item) => item.id === featureFilter),
     [featureFilter, items],
   );
 
-  const contentTitle =
-    featureFilter === 'all' ? t('Recommended bundle') : selectedFeature?.title ?? '';
-  const contentDescription =
-    featureFilter === 'all'
-      ? t(
-          'Install the recommended operator bundle to enable virtualization features on your cluster. Browse operators by feature or select an operator to review installation status.',
-        )
-      : selectedFeature?.description;
+  const contentTitle = isCapabilityOperatorCatalogBundleFilter(featureFilter)
+    ? t('Recommended bundle')
+    : selectedFeature?.title ?? '';
+  const contentDescription = isCapabilityOperatorCatalogBundleFilter(featureFilter)
+    ? t(
+        'Install the recommended operator bundle to enable virtualization features on your cluster. Browse operators by feature or select an operator to review installation status.',
+      )
+    : selectedFeature?.description;
 
   return (
     <>
@@ -128,15 +147,20 @@ const CapabilityOperatorsOnlyCatalogInventory: FC<CapabilityOperatorsOnlyCatalog
                 title={contentTitle}
               />
               <CapabilityOperatorsOnlyCatalogHeader
+                installScopeEntries={
+                  isCapabilityOperatorCatalogBundleFilter(featureFilter)
+                    ? catalogEntries
+                    : featureScopedEntries
+                }
                 canManageAutopilot={canManageAutopilot}
+                featureFilter={featureFilter}
                 installFilter={installFilter}
                 installFilterCounts={installFilterCounts}
-                installScopeEntries={catalogEntries}
                 onInstallFilterChange={setInstallFilter}
                 onSearchChange={setSearchQuery}
-                onSortChange={setSortOption}
+                onStatusFilterChange={setStatusFilter}
                 searchQuery={searchQuery}
-                sortOption={sortOption}
+                statusFilter={statusFilter}
               />
               {filteredEntries.length === 0 ? (
                 <Content component={ContentVariants.p}>

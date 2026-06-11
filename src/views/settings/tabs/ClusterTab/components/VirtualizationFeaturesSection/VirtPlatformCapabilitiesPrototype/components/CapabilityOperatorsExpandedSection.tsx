@@ -7,6 +7,7 @@ import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/comp
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
+import { AdvancedBundleSelection } from '../utils/advancedBundleSelection';
 import { filterCapabilityOperatorRows } from '../utils/filterCapabilityInventoryItems';
 import { getCapabilityOperatorRows } from '../utils/getCapabilityOperatorOverview';
 import {
@@ -26,11 +27,13 @@ import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 import CapabilityOperatorTableColGroup from './CapabilityOperatorTableColGroup';
 
 type CapabilityOperatorsExpandedSectionProps = {
+  bundleSelection?: AdvancedBundleSelection;
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   copyVariant?: InventoryTableCopyVariant;
   disabledAssets: Record<string, boolean>;
   inventorySearch?: string;
+  onBundleSelectionChange?: (selection: AdvancedBundleSelection) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
@@ -39,11 +42,13 @@ type CapabilityOperatorsExpandedSectionProps = {
 };
 
 const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionProps> = ({
+  bundleSelection,
   canManageAutopilot,
   capability,
   copyVariant = 'autopilot',
   disabledAssets,
   inventorySearch = '',
+  onBundleSelectionChange,
   onRequestAssetOptOut,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
@@ -54,6 +59,7 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
   const { layoutVariantId, scenarioId } = useVirtCapabilityDemo();
   const showManagementColumn = showsOperatorManagementColumn(copyVariant, layoutVariantId);
   const isOperatorsOnlyCopy = isOperatorsOnlyCopyVariant(copyVariant);
+  const showBundleSelection = Boolean(bundleSelection && onBundleSelectionChange);
   const isLiveScenario = scenarioId === 'live';
   const { operatorDetailsMap } = useVirtualizationFeaturesContext();
   const { alternativeOperatorsById, disabledOperatorsById, setOperatorAlternativeSolution } =
@@ -99,6 +105,7 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
   const tableClassName = [
     'virt-platform-capability-operators-panel__table',
     isOperatorsOnlyCopy && 'virt-platform-capability-operators-panel__table--operators-only',
+    showBundleSelection && 'virt-platform-capability-operators-panel__table--with-selection',
   ]
     .filter(Boolean)
     .join(' ');
@@ -113,10 +120,17 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
       >
         <CapabilityOperatorTableColGroup
           showManagementColumn={showsOperatorSecondaryInventoryColumn(copyVariant, layoutVariantId)}
+          showSelectionColumn={showBundleSelection}
         />
         <Thead>
           <Tr>
             <Th className="virt-platform-operator-table__expand-cell" />
+            {showBundleSelection && (
+              <Th
+                className="virt-platform-operator-table__selection-cell"
+                screenReaderText={t('Select')}
+              />
+            )}
             <Th className="virt-platform-operator-table__name-cell">
               <span className="virt-platform-cascade-table__name-indent--operator">
                 {t('Operator')}
@@ -148,6 +162,7 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
             onSetOperatorAlternativeSolution={(enabled) =>
               setOperatorAlternativeSolution(capability.id, operatorRow.operatorName, enabled)
             }
+            bundleSelection={bundleSelection}
             canManageAutopilot={canManageAutopilot}
             capability={capability}
             copyVariant={copyVariant}
@@ -155,6 +170,7 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
             disabledOperators={disabledOperators}
             isExpanded={expandedOperatorIds.has(operatorRow.operatorName)}
             key={operatorRow.operatorName}
+            onBundleSelectionChange={onBundleSelectionChange}
             onRequestAssetOptOut={onRequestAssetOptOut}
             onRequestOperatorOptOut={onRequestOperatorOptOut}
             onRequestOperatorUninstall={onRequestOperatorUninstall}

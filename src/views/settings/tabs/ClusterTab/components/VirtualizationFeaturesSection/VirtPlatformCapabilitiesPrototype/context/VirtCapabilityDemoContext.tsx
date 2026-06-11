@@ -10,7 +10,12 @@ import React, {
 } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
+import { OperatorsToInstall } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 
+import {
+  DEMO_BUNDLE_INSTALL_DURATION_MS,
+  getDemoInstallStatusUpdates,
+} from '../utils/demoBundleInstallSimulation';
 import {
   DEFAULT_DEMO_SCENARIO_ID,
   DemoScenario,
@@ -29,6 +34,7 @@ import {
   InventoryLayoutVariant,
   InventoryLayoutVariantId,
 } from '../utils/inventoryLayoutVariants';
+import { CapabilityId, CapabilityInstallStatus } from '../utils/types';
 
 const DEMO_SCENARIO_STORAGE_KEY = 'virt-platform-capabilities-demo-scenario-v3';
 const INVENTORY_LAYOUT_STORAGE_KEY = 'virt-platform-capabilities-inventory-layout';
@@ -56,6 +62,7 @@ const readStoredLayoutVariantId = (
 type VirtCapabilityDemoContextValue = {
   activeLayoutVariant: InventoryLayoutVariant;
   activeScenario: DemoScenario;
+  demoStatusOverrides: Partial<Record<CapabilityId, CapabilityInstallStatus>>;
   disconnectedPreflightChecked: Partial<Record<DisconnectedCatalogPreflightItemId, boolean>>;
   isDisconnectedPreflightComplete: boolean;
   layoutVariantId: InventoryLayoutVariantId;
@@ -69,6 +76,7 @@ type VirtCapabilityDemoContextValue = {
   ) => void;
   setLayoutVariantId: (id: InventoryLayoutVariantId) => void;
   setScenarioId: (id: DemoScenarioId) => void;
+  simulateDemoBundleInstall: (toInstall: OperatorsToInstall) => void;
 };
 
 const VirtCapabilityDemoContext = createContext<null | VirtCapabilityDemoContextValue>(null);
@@ -96,6 +104,10 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
   const [disconnectedPreflightChecked, setDisconnectedPreflightChecked] = useState<
     Partial<Record<DisconnectedCatalogPreflightItemId, boolean>>
   >({});
+  const [demoStatusOverrides, setDemoStatusOverrides] = useState<
+    Partial<Record<CapabilityId, CapabilityInstallStatus>>
+  >({});
+  const demoInstallTimeoutRef = React.useRef<null | number>(null);
 
   const resolvedScenarioId = validScenarioIds.includes(scenarioId)
     ? scenarioId
@@ -156,6 +168,53 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
     }
   }, [requiresDisconnectedPreflight]);
 
+  useEffect(() => {
+    setDemoStatusOverrides({});
+    if (demoInstallTimeoutRef.current !== null) {
+      window.clearTimeout(demoInstallTimeoutRef.current);
+      demoInstallTimeoutRef.current = null;
+    }
+  }, [resolvedScenarioId]);
+
+  useEffect(
+    () => () => {
+      if (demoInstallTimeoutRef.current !== null) {
+        window.clearTimeout(demoInstallTimeoutRef.current);
+      }
+    },
+    [],
+  );
+
+  const simulateDemoBundleInstall = useCallback(
+    (toInstall: OperatorsToInstall) => {
+      if (resolvedScenarioId === 'live') {
+        return;
+      }
+
+      const installingUpdates = getDemoInstallStatusUpdates(toInstall, 'installing', t);
+
+      setDemoStatusOverrides((previousOverrides) => ({
+        ...previousOverrides,
+        ...installingUpdates,
+      }));
+
+      if (demoInstallTimeoutRef.current !== null) {
+        window.clearTimeout(demoInstallTimeoutRef.current);
+      }
+
+      demoInstallTimeoutRef.current = window.setTimeout(() => {
+        const healthyUpdates = getDemoInstallStatusUpdates(toInstall, 'healthy', t);
+
+        setDemoStatusOverrides((previousOverrides) => ({
+          ...previousOverrides,
+          ...healthyUpdates,
+        }));
+        demoInstallTimeoutRef.current = null;
+      }, DEMO_BUNDLE_INSTALL_DURATION_MS);
+    },
+    [resolvedScenarioId, t],
+  );
+
   const setDisconnectedPreflightItemChecked = useCallback(
     (itemId: DisconnectedCatalogPreflightItemId, checked: boolean) => {
       setDisconnectedPreflightChecked((prev) => ({
@@ -175,6 +234,7 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
     () => ({
       activeLayoutVariant,
       activeScenario,
+      demoStatusOverrides,
       disconnectedPreflightChecked,
       isDisconnectedPreflightComplete,
       layoutVariantId: resolvedLayoutVariantId,
@@ -185,10 +245,12 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
       setDisconnectedPreflightItemChecked,
       setLayoutVariantId,
       setScenarioId,
+      simulateDemoBundleInstall,
     }),
     [
       activeLayoutVariant,
       activeScenario,
+      demoStatusOverrides,
       disconnectedPreflightChecked,
       isDisconnectedPreflightComplete,
       layoutVariants,
@@ -199,6 +261,7 @@ export const VirtCapabilityDemoProvider: FC<VirtCapabilityDemoProviderProps> = (
       setDisconnectedPreflightItemChecked,
       setLayoutVariantId,
       setScenarioId,
+      simulateDemoBundleInstall,
     ],
   );
 

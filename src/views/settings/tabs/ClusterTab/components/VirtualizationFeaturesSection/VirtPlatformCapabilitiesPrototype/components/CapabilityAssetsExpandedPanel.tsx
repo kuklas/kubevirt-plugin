@@ -2,6 +2,7 @@ import React, { FC } from 'react';
 
 import { Stack, StackItem } from '@patternfly/react-core';
 
+import { AdvancedBundleSelection } from '../utils/advancedBundleSelection';
 import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
 import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
@@ -12,11 +13,13 @@ import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 import CapabilityOperatorsExpandedSection from './CapabilityOperatorsExpandedSection';
 
 type CapabilityAssetsExpandedPanelProps = {
+  bundleSelection?: AdvancedBundleSelection;
   canManageAutopilot: boolean;
   capability: CapabilityInventoryItem;
   copyVariant?: InventoryTableCopyVariant;
   disabledAssets: Record<string, boolean>;
   inventorySearch?: string;
+  onBundleSelectionChange?: (selection: AdvancedBundleSelection) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
@@ -25,11 +28,13 @@ type CapabilityAssetsExpandedPanelProps = {
 };
 
 const CapabilityAssetsExpandedPanel: FC<CapabilityAssetsExpandedPanelProps> = ({
+  bundleSelection,
   canManageAutopilot,
   capability,
   copyVariant = 'autopilot',
   disabledAssets,
   inventorySearch = '',
+  onBundleSelectionChange,
   onRequestAssetOptOut,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
@@ -44,11 +49,13 @@ const CapabilityAssetsExpandedPanel: FC<CapabilityAssetsExpandedPanelProps> = ({
       <Stack hasGutter>
         <StackItem>
           <CapabilityOperatorsExpandedSection
+            bundleSelection={bundleSelection}
             canManageAutopilot={canManageAutopilot}
             capability={capability}
             copyVariant={copyVariant}
             disabledAssets={disabledAssets}
             inventorySearch={inventorySearch}
+            onBundleSelectionChange={onBundleSelectionChange}
             onRequestAssetOptOut={onRequestAssetOptOut}
             onRequestOperatorOptOut={onRequestOperatorOptOut}
             onRequestOperatorUninstall={onRequestOperatorUninstall}

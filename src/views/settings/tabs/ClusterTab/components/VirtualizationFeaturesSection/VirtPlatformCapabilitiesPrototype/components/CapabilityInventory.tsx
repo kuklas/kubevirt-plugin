@@ -11,6 +11,7 @@ import {
   usesCapabilityCatalogInventory,
   usesInstallAllMissingPresentation,
   usesManagedConfigurationInventory,
+  usesOperatorBundleInstallChoiceInventory,
   usesOperatorBundleManagedInventory,
   usesOperatorsOnlyCatalogInventory,
   usesOperatorsOnlyInventory,
@@ -30,6 +31,7 @@ import CapabilityAssetOptOutModal, {
 import CapabilityCatalogInventory from './CapabilityCatalogInventory';
 import CapabilityEnforcementInventory from './CapabilityEnforcementInventory';
 import CapabilityInventoryTable from './CapabilityInventoryTable';
+import CapabilityOperatorBundleInstallChoiceInventory from './CapabilityOperatorBundleInstallChoiceInventory';
 import CapabilityOperatorBundleManagedInventory from './CapabilityOperatorBundleManagedInventory';
 import CapabilityOperatorOptOutModal, {
   OperatorAutopilotOptOutTarget,
@@ -144,6 +146,8 @@ const CapabilityInventory: FC = () => {
   const isCatalogLayout = usesCapabilityCatalogInventory(layoutVariantId);
   const isManagedConfigurationLayout = usesManagedConfigurationInventory(layoutVariantId);
   const isOperatorBundleManagedLayout = usesOperatorBundleManagedInventory(layoutVariantId);
+  const isOperatorBundleInstallChoiceLayout =
+    usesOperatorBundleInstallChoiceInventory(layoutVariantId);
   const isOperatorsOnlyCatalogLayout = usesOperatorsOnlyCatalogInventory(layoutVariantId);
   const isOperatorsOnlyTableLayout = usesOperatorsOnlyManagedInventory(layoutVariantId);
   const isOperatorsOnlyLayout = usesOperatorsOnlyInventory(layoutVariantId);
@@ -182,6 +186,17 @@ const CapabilityInventory: FC = () => {
           onRequestUninstallAll={handleRequestUninstallAll}
           onRequestViewConfiguration={setConfigViewTarget}
           onResumeEnforcement={handleAllowAutopilot}
+        />
+      );
+    }
+
+    if (isOperatorBundleInstallChoiceLayout) {
+      return (
+        <CapabilityOperatorBundleInstallChoiceInventory
+          canManageAutopilot={canManageAutopilot}
+          items={filteredItems}
+          onRequestOperatorOptOut={handleRequestOperatorOptOut}
+          onRequestOperatorUninstall={handleRequestOperatorUninstall}
         />
       );
     }
@@ -258,7 +273,7 @@ const CapabilityInventory: FC = () => {
             <DisconnectedCatalogPreflightChecklist />
           </StackItem>
         )}
-        {!isOperatorsOnlyCatalogLayout && (
+        {!isOperatorsOnlyCatalogLayout && !isOperatorBundleInstallChoiceLayout && (
           <StackItem>
             <BundleOperatorsInstallBar
               installButtonLabel={getBundleInstallButtonLabel(
@@ -267,6 +282,9 @@ const CapabilityInventory: FC = () => {
                 counts.total,
                 usesInstallAllMissingLabel,
               )}
+              showFeatureSearch={
+                !isOperatorsOnlyCatalogLayout && !isOperatorBundleInstallChoiceLayout
+              }
               showGlobalAutopilotControl={
                 !usesEnforcementCopy && !isOperatorsOnlyLayout && !isOperatorBundleManagedLayout
               }
@@ -276,7 +294,6 @@ const CapabilityInventory: FC = () => {
               manualAutopilotOperatorCount={manualAutopilotOperatorCount}
               onFeatureSearchChange={setFeatureSearch}
               onRequestGlobalOptOut={() => setIsGlobalOptOutOpen(true)}
-              showFeatureSearch={!isOperatorsOnlyCatalogLayout}
             />
           </StackItem>
         )}

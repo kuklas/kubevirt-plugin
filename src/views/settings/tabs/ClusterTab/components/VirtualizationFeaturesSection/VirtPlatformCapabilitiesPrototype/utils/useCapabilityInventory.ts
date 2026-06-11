@@ -16,7 +16,7 @@ import { CapabilityId, CapabilityInventoryItem } from './types';
 
 export const useCapabilityInventory = () => {
   const { t } = useKubevirtTranslation();
-  const { activeScenario, scenarioId } = useVirtCapabilityDemo();
+  const { activeScenario, demoStatusOverrides, scenarioId } = useVirtCapabilityDemo();
   const { operatorDetailsMap, operatorResourcesLoaded } = useVirtualizationFeaturesContext();
   const definitions = useMemo(() => getPlatformCapabilityDefinitions(t), [t]);
   const isLiveScenario = scenarioId === 'live';
@@ -47,7 +47,10 @@ export const useCapabilityInventory = () => {
     }
 
     return definitions.map((definition) => {
-      const installStatus = activeScenario.statusByCapability[definition.id] ?? 'missing';
+      const installStatus =
+        demoStatusOverrides[definition.id] ??
+        activeScenario.statusByCapability[definition.id] ??
+        'missing';
 
       return {
         ...definition,
@@ -58,7 +61,9 @@ export const useCapabilityInventory = () => {
   }, [
     activeScenario.statusByCapability,
     autopilotPreferences.autopilotById,
+    autopilotPreferences.isGlobalAutopilotEnabled,
     definitions,
+    demoStatusOverrides,
     isLiveScenario,
     operatorDetailsMap,
   ]);
@@ -68,9 +73,18 @@ export const useCapabilityInventory = () => {
       getCapabilityInstallCounts(definitions, {
         isLiveScenario,
         operatorDetailsMap,
-        statusByCapability: activeScenario.statusByCapability,
+        statusByCapability: {
+          ...activeScenario.statusByCapability,
+          ...demoStatusOverrides,
+        },
       }),
-    [activeScenario.statusByCapability, definitions, isLiveScenario, operatorDetailsMap],
+    [
+      activeScenario.statusByCapability,
+      definitions,
+      demoStatusOverrides,
+      isLiveScenario,
+      operatorDetailsMap,
+    ],
   );
 
   const hasMissingCapabilities = counts.missing > 0;

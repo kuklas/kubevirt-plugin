@@ -2,15 +2,7 @@ import React, { FC, useMemo } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { useActiveNamespace } from '@openshift-console/dynamic-plugin-sdk';
-import {
-  Content,
-  ContentVariants,
-  Flex,
-  FlexItem,
-  Grid,
-  GridItem,
-  Title,
-} from '@patternfly/react-core';
+import { Content, ContentVariants, Title } from '@patternfly/react-core';
 import SettingsLink from '@settings/context/SettingsLink';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
@@ -23,32 +15,18 @@ import {
   getOperatorLifecycleDisplay,
   getOperatorUpdatePlanLabel,
 } from '../utils/getOperatorLifecycleDisplay';
-import { OperatorUninstallTarget } from '../utils/types';
 
-import CapabilityOperatorExpandedActionsMenu from './CapabilityOperatorExpandedActionsMenu';
-import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
-import CapabilityOperatorsOnlyCatalogDrawerInstallButton from './CapabilityOperatorsOnlyCatalogDrawerInstallButton';
 import CapabilityOperatorsOnlyCatalogDrawerMetadata from './CapabilityOperatorsOnlyCatalogDrawerMetadata';
 
 type CapabilityOperatorsOnlyCatalogDrawerPanelProps = {
-  canManageAutopilot: boolean;
   entry: CapabilityOperatorCatalogEntry;
-  onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
-  onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
-  onSetOperatorAlternativeSolution: (enabled: boolean) => void;
 };
 
 const CapabilityOperatorsOnlyCatalogDrawerPanel: FC<
   CapabilityOperatorsOnlyCatalogDrawerPanelProps
-> = ({
-  canManageAutopilot,
-  entry,
-  onRequestOperatorOptOut,
-  onRequestOperatorUninstall,
-  onSetOperatorAlternativeSolution,
-}) => {
+> = ({ entry }) => {
   const { t } = useKubevirtTranslation();
-  const { capability, operatorRow } = entry;
+  const { operatorRow } = entry;
   const [activeNamespace] = useActiveNamespace();
   const { scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
@@ -93,37 +71,11 @@ const CapabilityOperatorsOnlyCatalogDrawerPanel: FC<
 
   return (
     <div className="virt-platform-operator-catalog-drawer__content">
-      <div className="virt-platform-operator-catalog-drawer__toolbar">
-        <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapMd' }}>
-          <FlexItem className="virt-platform-operator-catalog-drawer__install">
-            <CapabilityOperatorsOnlyCatalogDrawerInstallButton entry={entry} />
-          </FlexItem>
-          <FlexItem align={{ default: 'alignRight' }} grow={{ default: 'grow' }}>
-            <Flex justifyContent={{ default: 'justifyContentFlexEnd' }}>
-              <FlexItem>
-                <CapabilityOperatorExpandedActionsMenu
-                  canManageAutopilot={canManageAutopilot}
-                  capability={capability}
-                  copyVariant="operators-only"
-                  onRequestOperatorOptOut={onRequestOperatorOptOut}
-                  onRequestUninstall={onRequestOperatorUninstall}
-                  onSetOperatorAlternativeSolution={onSetOperatorAlternativeSolution}
-                  operatorAutopilotEnabled={false}
-                  operatorLabel={operatorRow.label}
-                  operatorName={operatorRow.operatorName}
-                  operatorRow={operatorRow}
-                  operatorStatus={operatorRow.status}
-                />
-              </FlexItem>
-            </Flex>
-          </FlexItem>
-        </Flex>
-      </div>
       <div className="virt-platform-operator-catalog-drawer__scroll">
         <div className="modal-body-inner-shadow-covers">
           <div className="co-catalog-page__overlay-body">
-            <Grid hasGutter>
-              <GridItem sm={6}>
+            <div className="virt-platform-operator-catalog-drawer__body-columns">
+              <div className="virt-platform-operator-catalog-drawer__metadata-column">
                 <CapabilityOperatorsOnlyCatalogDrawerMetadata
                   entry={entry}
                   installLabelDisplay={installLabelDisplay}
@@ -131,8 +83,8 @@ const CapabilityOperatorsOnlyCatalogDrawerPanel: FC<
                   operatorItem={operatorItem}
                   updatePlanLabel={updatePlanLabel}
                 />
-              </GridItem>
-              <GridItem sm={6}>
+              </div>
+              <div className="virt-platform-operator-catalog-drawer__details-column">
                 <Title
                   className="virt-platform-operator-catalog-drawer__section-title"
                   headingLevel="h2"
@@ -149,8 +101,8 @@ const CapabilityOperatorsOnlyCatalogDrawerPanel: FC<
                 <SettingsLink forceExternal showExternalIcon to={catalogUrl}>
                   {t('View in OperatorHub')}
                 </SettingsLink>
-              </GridItem>
-            </Grid>
+              </div>
+            </div>
           </div>
         </div>
       </div>

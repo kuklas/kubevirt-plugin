@@ -12,7 +12,7 @@ import { getCapabilityInstallCounts } from './getCapabilityInstallCounts';
 export const useCapabilityInstallCounts = () => {
   const { t } = useKubevirtTranslation();
   const { operatorDetailsMap } = useVirtualizationFeaturesContext();
-  const { activeScenario, scenarioId } = useVirtCapabilityDemo();
+  const { activeScenario, demoStatusOverrides, scenarioId } = useVirtCapabilityDemo();
   const definitions = useMemo(() => getPlatformCapabilityDefinitions(t), [t]);
   const isLiveScenario = scenarioId === 'live';
 
@@ -21,8 +21,17 @@ export const useCapabilityInstallCounts = () => {
       getCapabilityInstallCounts(definitions, {
         isLiveScenario,
         operatorDetailsMap,
-        statusByCapability: activeScenario.statusByCapability,
+        statusByCapability: {
+          ...activeScenario.statusByCapability,
+          ...demoStatusOverrides,
+        },
       }),
-    [activeScenario.statusByCapability, definitions, isLiveScenario, operatorDetailsMap],
+    [
+      activeScenario.statusByCapability,
+      definitions,
+      demoStatusOverrides,
+      isLiveScenario,
+      operatorDetailsMap,
+    ],
   );
 };
