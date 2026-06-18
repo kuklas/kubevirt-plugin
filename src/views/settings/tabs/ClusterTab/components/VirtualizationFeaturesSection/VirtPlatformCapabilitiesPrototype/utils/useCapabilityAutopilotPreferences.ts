@@ -10,6 +10,8 @@ import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { getDefaultAutopilotById } from './getDefaultAutopilotById';
 import { resolveScenarioAlternativeOperatorsById } from './resolveScenarioAlternativeOperatorsById';
 import { resolveScenarioAutopilotById } from './resolveScenarioAutopilotById';
+import { resolveScenarioDisabledOperatorsById } from './resolveScenarioDisabledOperatorsById';
+import { resolveScenarioIgnoredOperatorRecommendationRevisionById } from './resolveScenarioIgnoredOperatorRecommendationRevisionById';
 import { CapabilityId } from './types';
 
 export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[]) => {
@@ -31,6 +33,13 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
   const [alternativeOperatorsById, setAlternativeOperatorsById] = useState<
     Partial<Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>>
   >({});
+  const [ignoredRecommendationRevisionById, setIgnoredRecommendationRevisionById] = useState<
+    Partial<Record<CapabilityId, string>>
+  >({});
+  const [ignoredOperatorRecommendationRevisionById, setIgnoredOperatorRecommendationRevisionById] =
+    useState<
+      Partial<Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, string>>>>
+    >({});
   const [isGlobalAutopilotEnabled, setIsGlobalAutopilotEnabled] = useState(true);
 
   useAccessReview({
@@ -60,6 +69,8 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
         setDisabledOperatorsById({});
         setAlignedManagedObjectsById({});
         setAlternativeOperatorsById({});
+        setIgnoredRecommendationRevisionById({});
+        setIgnoredOperatorRecommendationRevisionById({});
       }
       return;
     }
@@ -71,14 +82,43 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     setIsGlobalAutopilotEnabled(activeScenario.isGlobalAutopilotEnabled ?? true);
     setAutopilotById(resolveScenarioAutopilotById(activeScenario));
     setDisabledAssetsById({});
-    setDisabledOperatorsById({});
-    setAlignedManagedObjectsById({});
+    setDisabledOperatorsById(resolveScenarioDisabledOperatorsById(activeScenario));
+    setAlignedManagedObjectsById(activeScenario.prealignedManagedAssetsById ?? {});
     setAlternativeOperatorsById(resolveScenarioAlternativeOperatorsById(activeScenario));
+    setIgnoredRecommendationRevisionById({});
+    setIgnoredOperatorRecommendationRevisionById(
+      resolveScenarioIgnoredOperatorRecommendationRevisionById(activeScenario),
+    );
   }, [activeScenario, capabilityIds, isLiveScenario, scenarioId]);
 
   const setAutopilotEnabled = useCallback((id: CapabilityId, enabled: boolean) => {
     setAutopilotById((prev) => ({ ...prev, [id]: enabled }));
+    if (enabled) {
+      setIgnoredRecommendationRevisionById((prev) => {
+        if (!prev[id]) {
+          return prev;
+        }
+
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }
   }, []);
+
+  const ignoreFeatureRecommendation = useCallback((id: CapabilityId, revision: string) => {
+    setIgnoredRecommendationRevisionById((prev) => ({ ...prev, [id]: revision }));
+  }, []);
+
+  const ignoreOperatorRecommendation = useCallback(
+    (id: CapabilityId, operatorName: VirtualizationFeatureOperators, revision: string) => {
+      setIgnoredOperatorRecommendationRevisionById((prev) => ({
+        ...prev,
+        [id]: { ...(prev[id] ?? {}), [operatorName]: revision },
+      }));
+    },
+    [],
+  );
 
   const setAssetAutopilotEnabled = useCallback(
     (id: CapabilityId, assetName: string, enabled: boolean) => {
@@ -139,9 +179,36 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
         }
         return next;
       });
+
+      if (enabled) {
+        setIgnoredOperatorRecommendationRevisionById((ignoredPrev) => {
+          if (!ignoredPrev[id]?.[operatorName]) {
+            return ignoredPrev;
+          }
+
+          const ignoredNext = { ...ignoredPrev, [id]: { ...(ignoredPrev[id] ?? {}) } };
+          delete ignoredNext[id]?.[operatorName];
+          if (Object.keys(ignoredNext[id] ?? {}).length === 0) {
+            delete ignoredNext[id];
+          }
+          return ignoredNext;
+        });
+      }
     },
     [isGlobalAutopilotEnabled],
   );
+
+  const clearOperatorConfigurationOverrides = useCallback((id: CapabilityId) => {
+    setDisabledOperatorsById((prev) => {
+      if (!prev[id]) {
+        return prev;
+      }
+
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }, []);
 
   const setOperatorAlternativeSolution = useCallback(
     (id: CapabilityId, operatorName: VirtualizationFeatureOperators, enabled: boolean) => {
@@ -188,6 +255,8 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
   );
 
   const canManageAutopilotResolved = canManageAutopilotLoaded && canManageAutopilot;
+  const includeConditionalAssetsWhenHealthy =
+    !isLiveScenario && Boolean(activeScenario.includeConditionalAssetsWhenHealthy);
 
   return {
     alignedManagedObjectsById,
@@ -197,8 +266,14 @@ export const useCapabilityAutopilotPreferences = (capabilityIds: CapabilityId[])
     autopilotById,
     canManageAutopilot: canManageAutopilotResolved,
     canManageAutopilotLoaded,
+    clearOperatorConfigurationOverrides,
     disabledAssetsById,
     disabledOperatorsById,
+    ignoredOperatorRecommendationRevisionById,
+    ignoredRecommendationRevisionById,
+    ignoreFeatureRecommendation,
+    ignoreOperatorRecommendation,
+    includeConditionalAssetsWhenHealthy,
     isGlobalAutopilotEnabled,
     setAssetAutopilotEnabled,
     setAutopilotEnabled,

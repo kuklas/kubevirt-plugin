@@ -9,6 +9,7 @@ import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/compon
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import {
   AdvancedBundleSelection,
   isOperatorSelectableForBundleInstall,
@@ -16,8 +17,10 @@ import {
 } from '../utils/advancedBundleSelection';
 import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
 import { CapabilityOperatorRow } from '../utils/getCapabilityOperatorOverview';
+import { getOperatorConfigurationModeDisplay } from '../utils/getConfigurationModeDisplay';
 import { getOperatorInstallLabelDisplay } from '../utils/getInstallStatusLabelDisplay';
 import { getOperatorCatalogUrl } from '../utils/getOperatorCatalogUrl';
+import { getOperatorEcosystemStatusDisplay } from '../utils/getOperatorEcosystemStatusDisplay';
 import {
   getOperatorLifecycleDisplay,
   getOperatorUpdatePlanLabel,
@@ -44,10 +47,14 @@ import CapabilityOperatorEnforcementCell from './CapabilityOperatorEnforcementCe
 import CapabilityOperatorExpandedActionsMenu from './CapabilityOperatorExpandedActionsMenu';
 import CapabilityOperatorExpandedContent from './CapabilityOperatorExpandedContent';
 import CapabilityOperatorHelpIcon from './CapabilityOperatorHelpIcon';
+import CapabilityOperatorInstallChoiceActionsMenu from './CapabilityOperatorInstallChoiceActionsMenu';
 import CapabilityOperatorLifecycleStatusLabel from './CapabilityOperatorLifecycleStatusLabel';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
 import CapabilityOperatorRecommendedConfigurationCell from './CapabilityOperatorRecommendedConfigurationCell';
+import { OperatorRecommendedSettingsViewTarget } from './CapabilityOperatorRecommendedSettingsModal';
+import ConfigurationModeCell from './ConfigurationModeCell';
 import DisconnectedCatalogInstallTooltip from './DisconnectedCatalogInstallTooltip';
+import EcosystemStatusLabel from './EcosystemStatusLabel';
 
 type CapabilityOperatorExpandableRowProps = {
   bundleSelection?: AdvancedBundleSelection;
@@ -57,11 +64,15 @@ type CapabilityOperatorExpandableRowProps = {
   disabledAssets: Record<string, boolean>;
   disabledOperators?: Partial<Record<VirtualizationFeatureOperators, boolean>>;
   isExpanded: boolean;
+  isInstallChoiceOperatorPicker?: boolean;
   onBundleSelectionChange?: (selection: AdvancedBundleSelection) => void;
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
   onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
+  onRequestViewOperatorRecommendedSettings?: (
+    target: OperatorRecommendedSettingsViewTarget,
+  ) => void;
   onSetOperatorAlternativeSolution: (enabled: boolean) => void;
   onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
   onToggleExpand: () => void;
@@ -77,11 +88,13 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
   disabledAssets,
   disabledOperators,
   isExpanded,
+  isInstallChoiceOperatorPicker = false,
   onBundleSelectionChange,
   onRequestAssetOptOut,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
   onRequestViewConfiguration,
+  onRequestViewOperatorRecommendedSettings,
   onSetOperatorAlternativeSolution,
   onToggleAssetAutopilot,
   onToggleExpand,
@@ -103,13 +116,24 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
     copyVariant,
     layoutVariantId,
   );
-  const operatorTableColumnCount = getOperatorTableColumnCount(copyVariant, layoutVariantId);
+  const operatorTableColumnCount = isInstallChoiceOperatorPicker
+    ? 5
+    : getOperatorTableColumnCount(copyVariant, layoutVariantId);
   const showBundleSelection = Boolean(bundleSelection && onBundleSelectionChange);
   const totalOperatorColumnCount = operatorTableColumnCount + (showBundleSelection ? 1 : 0);
   const [activeNamespace] = useActiveNamespace();
   const isLiveScenario = scenarioId === 'live';
   const isBundleInstallBlocked = requiresDisconnectedPreflight && !isDisconnectedPreflightComplete;
   const { operatorDetailsMap, operatorItemsMap } = useVirtualizationFeaturesContext();
+  const {
+    alignedManagedObjectsById,
+    ignoredOperatorRecommendationRevisionById,
+    includeConditionalAssetsWhenHealthy,
+  } = useVirtPlatformCapabilitiesAutopilot();
+  const alignedManagedObjects = alignedManagedObjectsById?.[capability.id];
+  const assetOptions = includeConditionalAssetsWhenHealthy
+    ? { includeConditionalAssetsWhenHealthy: true }
+    : undefined;
   const { canInstallOperators, canInstallOperatorsLoaded, installBundle } =
     useInstallPlatformBundle();
 
@@ -126,8 +150,9 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
         operatorRow.operatorName,
         disabledAssets,
         disabledOperators,
+        assetOptions,
       ),
-    [capability, disabledAssets, disabledOperators, operatorRow.operatorName],
+    [assetOptions, capability, disabledAssets, disabledOperators, operatorRow.operatorName],
   );
 
   const hasManagedAssets = managedAssets.length > 0;
@@ -138,9 +163,17 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
     operatorAutopilotEnabled,
     { copyVariant, isLiveScenario, scenario: activeScenario },
   );
-  const isExpandable = isOperatorsOnlyCopy
-    ? showOperatorSettings
-    : hasManagedAssets || showOperatorSettings;
+  const isExpandable = (() => {
+    if (isInstallChoiceOperatorPicker) {
+      return false;
+    }
+
+    if (isOperatorsOnlyCopy) {
+      return showOperatorSettings;
+    }
+
+    return hasManagedAssets || showOperatorSettings;
+  })();
   const catalogUrl = useMemo(
     () =>
       getOperatorCatalogUrl(
@@ -179,6 +212,57 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
       }),
     [isLiveScenario, lifecycleInstallStatus, operatorItem, operatorRow.operatorName],
   );
+
+  const ecosystemStatusDisplay = useMemo(
+    () =>
+      getOperatorEcosystemStatusDisplay({
+        isLiveScenario,
+        lifecycleDisplay,
+        operatorItem,
+        operatorRow,
+        t,
+      }),
+    [isLiveScenario, lifecycleDisplay, operatorItem, operatorRow, t],
+  );
+
+  const configurationModeDisplay = useMemo(
+    () =>
+      getOperatorConfigurationModeDisplay(
+        capability,
+        operatorRow,
+        operatorAutopilotEnabled,
+        managedAssets,
+        disabledAssets,
+        disabledOperators,
+        alignedManagedObjects,
+        t,
+        ignoredOperatorRecommendationRevisionById?.[capability.id]?.[operatorRow.operatorName],
+      ),
+    [
+      alignedManagedObjects,
+      capability,
+      disabledAssets,
+      disabledOperators,
+      ignoredOperatorRecommendationRevisionById,
+      managedAssets,
+      operatorAutopilotEnabled,
+      operatorRow,
+      t,
+    ],
+  );
+
+  const handleViewOperatorRecommendedSettings = useCallback(() => {
+    onRequestViewOperatorRecommendedSettings?.({
+      capability,
+      operatorLabel: operatorRow.label,
+      operatorName: operatorRow.operatorName,
+    });
+  }, [
+    capability,
+    onRequestViewOperatorRecommendedSettings,
+    operatorRow.label,
+    operatorRow.operatorName,
+  ]);
 
   const updatePlanLabel = useMemo(
     () => getOperatorUpdatePlanLabel(lifecycleDisplay.updatePlan, t),
@@ -301,59 +385,96 @@ const CapabilityOperatorExpandableRow: FC<CapabilityOperatorExpandableRowProps> 
             </Flex>
           </div>
         </Td>
-        <Td className="virt-platform-operator-table__version-cell" dataLabel={t('Version')}>
-          {lifecycleDisplay.version ?? (
-            <span className="virt-platform-capability-card__action-muted">—</span>
-          )}
-        </Td>
-        <Td className="virt-platform-operator-table__update-plan-cell" dataLabel={t('Update plan')}>
-          {updatePlanLabel ?? (
-            <span className="virt-platform-capability-card__action-muted">—</span>
-          )}
-        </Td>
-        <Td className="virt-platform-operator-table__installed-cell" dataLabel={t('Installed')}>
-          <Flex
-            alignItems={{ default: 'alignItemsCenter' }}
-            className="virt-platform-capability-table__row-inline"
-            gap={{ default: 'gapSm' }}
-          >
-            <FlexItem>
-              <CapabilityInstallStatusText display={installLabelDisplay} />
-            </FlexItem>
-            {installLink && <FlexItem>{installLink}</FlexItem>}
-          </Flex>
-        </Td>
-        {showManagementColumn && (
-          <Td
-            className="virt-platform-operator-table__management-cell"
-            dataLabel={getInventoryManagementColumnLabel(copyVariant, t, layoutVariantId)}
-          >
-            {managementCell}
-          </Td>
+        {isInstallChoiceOperatorPicker ? (
+          <>
+            <Td className="virt-platform-operator-table__status-cell" dataLabel={t('Status')}>
+              <EcosystemStatusLabel display={ecosystemStatusDisplay} />
+            </Td>
+            <Td
+              className="virt-platform-operator-table__configuration-cell"
+              dataLabel={t('Configuration')}
+            >
+              <ConfigurationModeCell
+                onViewRecommendedSettings={
+                  configurationModeDisplay.showViewRecommendedSettings
+                    ? handleViewOperatorRecommendedSettings
+                    : undefined
+                }
+                display={configurationModeDisplay}
+              />
+            </Td>
+            <Td className="virt-platform-operator-table__actions-cell" dataLabel={t('Actions')}>
+              <CapabilityOperatorInstallChoiceActionsMenu
+                canManageAutopilot={canManageAutopilot}
+                capability={capability}
+                onRequestOperatorOptOut={onRequestOperatorOptOut}
+                onRequestUninstall={onRequestOperatorUninstall}
+                operatorAutopilotEnabled={operatorAutopilotEnabled}
+                operatorLabel={operatorRow.label}
+                operatorRow={operatorRow}
+              />
+            </Td>
+          </>
+        ) : (
+          <>
+            <Td className="virt-platform-operator-table__version-cell" dataLabel={t('Version')}>
+              {lifecycleDisplay.version ?? (
+                <span className="virt-platform-capability-card__action-muted">—</span>
+              )}
+            </Td>
+            <Td
+              className="virt-platform-operator-table__update-plan-cell"
+              dataLabel={t('Update plan')}
+            >
+              {updatePlanLabel ?? (
+                <span className="virt-platform-capability-card__action-muted">—</span>
+              )}
+            </Td>
+            <Td className="virt-platform-operator-table__installed-cell" dataLabel={t('Installed')}>
+              <Flex
+                alignItems={{ default: 'alignItemsCenter' }}
+                className="virt-platform-capability-table__row-inline"
+                gap={{ default: 'gapSm' }}
+              >
+                <FlexItem>
+                  <CapabilityInstallStatusText display={installLabelDisplay} />
+                </FlexItem>
+                {installLink && <FlexItem>{installLink}</FlexItem>}
+              </Flex>
+            </Td>
+            {showManagementColumn && (
+              <Td
+                className="virt-platform-operator-table__management-cell"
+                dataLabel={getInventoryManagementColumnLabel(copyVariant, t, layoutVariantId)}
+              >
+                {managementCell}
+              </Td>
+            )}
+            <Td
+              className="virt-platform-operator-table__lifecycle-status-cell"
+              dataLabel={t('Operator status')}
+            >
+              <CapabilityOperatorLifecycleStatusLabel
+                lifecycleStatus={lifecycleDisplay.lifecycleStatus}
+              />
+            </Td>
+            <Td className="virt-platform-operator-table__actions-cell" dataLabel={t('Actions')}>
+              <CapabilityOperatorExpandedActionsMenu
+                canManageAutopilot={canManageAutopilot}
+                capability={capability}
+                copyVariant={copyVariant}
+                onRequestOperatorOptOut={onRequestOperatorOptOut}
+                onRequestUninstall={onRequestOperatorUninstall}
+                onSetOperatorAlternativeSolution={onSetOperatorAlternativeSolution}
+                operatorAutopilotEnabled={operatorAutopilotEnabled}
+                operatorLabel={operatorRow.label}
+                operatorName={operatorRow.operatorName}
+                operatorRow={operatorRow}
+                operatorStatus={operatorRow.status}
+              />
+            </Td>
+          </>
         )}
-        <Td
-          className="virt-platform-operator-table__lifecycle-status-cell"
-          dataLabel={t('Operator status')}
-        >
-          <CapabilityOperatorLifecycleStatusLabel
-            lifecycleStatus={lifecycleDisplay.lifecycleStatus}
-          />
-        </Td>
-        <Td className="virt-platform-operator-table__actions-cell" dataLabel={t('Actions')}>
-          <CapabilityOperatorExpandedActionsMenu
-            canManageAutopilot={canManageAutopilot}
-            capability={capability}
-            copyVariant={copyVariant}
-            onRequestOperatorOptOut={onRequestOperatorOptOut}
-            onRequestUninstall={onRequestOperatorUninstall}
-            onSetOperatorAlternativeSolution={onSetOperatorAlternativeSolution}
-            operatorAutopilotEnabled={operatorAutopilotEnabled}
-            operatorLabel={operatorRow.label}
-            operatorName={operatorRow.operatorName}
-            operatorRow={operatorRow}
-            operatorStatus={operatorRow.status}
-          />
-        </Td>
       </Tr>
       {isExpandable && (
         <Tr isExpanded={isExpanded}>

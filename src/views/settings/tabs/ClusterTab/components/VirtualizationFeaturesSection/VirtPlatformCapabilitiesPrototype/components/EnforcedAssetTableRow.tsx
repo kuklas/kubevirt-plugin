@@ -9,7 +9,7 @@ import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCap
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
 import { getManagedAssetDisplayLabel } from '../utils/getManagedAssetDisplayLabel';
 import { getManagedObjectAlignmentStatus } from '../utils/getManagedObjectAlignmentStatus';
-import { usesOperatorBundleManagedInventory } from '../utils/inventoryLayoutVariants';
+import { usesOperatorBundleManagedObjectsPresentation } from '../utils/inventoryLayoutVariants';
 import {
   getInventoryManagementColumnLabel,
   usesRecommendedConfigurationColumn as isRecommendedConfigurationColumn,
@@ -49,14 +49,25 @@ const EnforcedAssetTableRow: FC<EnforcedAssetTableRowProps> = ({
 }) => {
   const { t } = useKubevirtTranslation();
   const { layoutVariantId } = useVirtCapabilityDemo();
-  const useFriendlySettingLabels = usesOperatorBundleManagedInventory(layoutVariantId);
+  const useFriendlySettingLabels = usesOperatorBundleManagedObjectsPresentation(layoutVariantId);
   const showRecommendedConfigurationColumn = isRecommendedConfigurationColumn(
     'enforcement',
     layoutVariantId,
   );
   const { alignedManagedObjectsById, alignManagedObject } = useVirtPlatformCapabilitiesAutopilot();
   const alignedManagedObjects = alignedManagedObjectsById[capability.id];
-  const showAlignmentStatus = usesOperatorBundleManagedInventory(layoutVariantId);
+  const showAlignmentStatus = usesOperatorBundleManagedObjectsPresentation(layoutVariantId);
+  const assetLabel = useFriendlySettingLabels
+    ? getManagedAssetDisplayLabel(asset.asset, t)
+    : asset.asset;
+  const configViewTarget: AssetConfigViewTarget = useMemo(
+    () => ({
+      asset,
+      capability,
+      operatorAutopilotEnabled,
+    }),
+    [asset, capability, operatorAutopilotEnabled],
+  );
   const alignmentStatus = useMemo(
     () =>
       showAlignmentStatus
@@ -133,7 +144,13 @@ const EnforcedAssetTableRow: FC<EnforcedAssetTableRowProps> = ({
         dataLabel={useFriendlySettingLabels ? t('Setting') : t('Configured object')}
       >
         <span className="virt-platform-cascade-table__name-indent--asset">
-          {useFriendlySettingLabels ? getManagedAssetDisplayLabel(asset.asset, t) : asset.asset}
+          <Button
+            className="virt-platform-cascade-table__asset-link"
+            onClick={() => onRequestViewConfiguration(configViewTarget)}
+            variant={ButtonVariant.link}
+          >
+            {assetLabel}
+          </Button>
         </span>
       </Td>
       {!useFriendlySettingLabels && <Td className="virt-platform-cascade-table__installed-cell" />}

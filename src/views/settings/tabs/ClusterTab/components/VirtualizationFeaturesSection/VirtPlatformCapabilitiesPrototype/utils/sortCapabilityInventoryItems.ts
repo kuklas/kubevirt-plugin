@@ -6,15 +6,17 @@ import { OperatorDetailsMap } from '@settings/tabs/ClusterTab/components/Virtual
 
 import { getCapabilityAutopilotDisplay } from './getCapabilityAutopilotDisplay';
 import { getCapabilityEnforcementDisplay } from './getCapabilityEnforcementDisplay';
-import { getCapabilityFeatureStatusDisplay } from './getCapabilityFeatureStatusDisplay';
 import { getCapabilityOperatorStatusDisplay } from './getCapabilityOperatorStatusDisplay';
-import { getFeatureStatusSortRank } from './getFeatureHealthInboxDisplay';
+import { getFeatureConfigurationModeDisplay } from './getConfigurationModeDisplay';
+import {
+  getFeatureRecommendedSettingsDisplay,
+  RECOMMENDED_SETTINGS_SORT_RANK,
+} from './getFeatureRecommendedSettingsDisplay';
 import {
   getCapabilityRecommendedConfigurationFromAssets,
   RECOMMENDED_CONFIGURATION_SORT_RANK,
 } from './getRecommendedConfigurationDisplay';
 import { InventoryLayoutVariantId } from './inventoryLayoutVariants';
-import { usesSplitOperatorStatusLayout } from './inventoryTableCopyVariant';
 import {
   InventoryTableCopyVariant,
   showsFeatureManagementColumn,
@@ -31,11 +33,21 @@ export type FeatureStatusSortContext = {
   disabledOperatorsById: Partial<
     Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>
   >;
+  ignoredOperatorRecommendationRevisionById: Partial<
+    Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, string>>>
+  >;
+  ignoredRecommendationRevisionById: Partial<Record<CapabilityId, string>>;
   isLiveScenario: boolean;
   operatorDetailsMap: OperatorDetailsMap;
 };
 
-export type CapabilityInventorySortColumn = 'installed' | 'management' | 'status' | 'title';
+export type CapabilityInventorySortColumn =
+  | 'configuration-mode'
+  | 'installed'
+  | 'management'
+  | 'operator-status'
+  | 'recommended-settings'
+  | 'title';
 
 const INSTALL_STATUS_SORT_RANK: Record<CapabilityInstallStatus, number> = {
   degraded: 2,
@@ -91,31 +103,70 @@ const getManagementSortValue = (
   return `${display.mode}-${display.label}`;
 };
 
-const getStatusSortValue = (
+const OPERATOR_STATUS_TONE_RANK: Record<string, number> = {
+  danger: 0,
+  default: 2,
+  muted: 3,
+  warning: 1,
+};
+
+const getOperatorStatusToneRank = (tone: string): number => OPERATOR_STATUS_TONE_RANK[tone] ?? 4;
+
+const getOperatorStatusSortValue = (
   capability: CapabilityInventoryItem,
-  copyVariant: InventoryTableCopyVariant,
-  layoutVariantId: InventoryLayoutVariantId,
   featureStatusSortContext: FeatureStatusSortContext,
   t: TFunction,
 ): number => {
-  const display = usesSplitOperatorStatusLayout(copyVariant, layoutVariantId)
-    ? getCapabilityOperatorStatusDisplay(capability, {
-        alternativeOperatorsById: featureStatusSortContext.alternativeOperatorsById,
-        isLiveScenario: featureStatusSortContext.isLiveScenario,
-        operatorDetailsMap: featureStatusSortContext.operatorDetailsMap,
-        t,
-      })
-    : getCapabilityFeatureStatusDisplay(capability, {
-        alignedManagedObjects: featureStatusSortContext.alignedManagedObjectsById[capability.id],
-        alternativeOperatorsById: featureStatusSortContext.alternativeOperatorsById,
-        disabledAssets: featureStatusSortContext.disabledAssetsById[capability.id],
-        disabledOperators: featureStatusSortContext.disabledOperatorsById[capability.id],
-        isLiveScenario: featureStatusSortContext.isLiveScenario,
-        operatorDetailsMap: featureStatusSortContext.operatorDetailsMap,
-        t,
-      });
+  const display = getCapabilityOperatorStatusDisplay(capability, {
+    alternativeOperatorsById: featureStatusSortContext.alternativeOperatorsById,
+    isLiveScenario: featureStatusSortContext.isLiveScenario,
+    operatorDetailsMap: featureStatusSortContext.operatorDetailsMap,
+    t,
+  });
 
-  return getFeatureStatusSortRank(display);
+  const categoryRank = display.filterCategory === 'needs-action' ? 0 : 1;
+  const toneRank = getOperatorStatusToneRank(display.tone);
+
+  return categoryRank * 10 + toneRank;
+};
+
+const getConfigurationModeSortValue = (
+  capability: CapabilityInventoryItem,
+  featureStatusSortContext: FeatureStatusSortContext,
+  t: TFunction,
+): number => {
+  const display = getFeatureConfigurationModeDisplay(
+    capability,
+    featureStatusSortContext.disabledAssetsById[capability.id],
+    featureStatusSortContext.disabledOperatorsById[capability.id],
+    featureStatusSortContext.alignedManagedObjectsById[capability.id],
+    t,
+    featureStatusSortContext.ignoredRecommendationRevisionById[capability.id],
+    undefined,
+    featureStatusSortContext.ignoredOperatorRecommendationRevisionById[capability.id],
+  );
+
+  if (!display.needsAttention) {
+    if (display.mode === 'not-applicable') {
+      return 5;
+    }
+
+    if (display.mode === 'recommended') {
+      return 2;
+    }
+
+    if (display.mode === 'mixed') {
+      return 3;
+    }
+
+    return 4;
+  }
+
+  if (display.mode === 'recommended') {
+    return 0;
+  }
+
+  return 1;
 };
 
 export const sortCapabilityInventoryItems = (
@@ -143,10 +194,48 @@ export const sortCapabilityInventoryItems = (
       return compareStrings(left.title, right.title, SortByDirection.asc);
     }
 
-    if (sortColumn === 'status' && featureStatusSortContext) {
+    if (sortColumn === 'operator-status' && featureStatusSortContext) {
       const rankDelta =
-        getStatusSortValue(left, copyVariant, layoutVariantId, featureStatusSortContext, t) -
-        getStatusSortValue(right, copyVariant, layoutVariantId, featureStatusSortContext, t);
+        getOperatorStatusSortValue(left, featureStatusSortContext, t) -
+        getOperatorStatusSortValue(right, featureStatusSortContext, t);
+
+      if (rankDelta !== 0) {
+        return sortDirection === SortByDirection.desc ? -rankDelta : rankDelta;
+      }
+
+      return compareStrings(left.title, right.title, SortByDirection.asc);
+    }
+
+    if (sortColumn === 'configuration-mode' && featureStatusSortContext) {
+      const rankDelta =
+        getConfigurationModeSortValue(left, featureStatusSortContext, t) -
+        getConfigurationModeSortValue(right, featureStatusSortContext, t);
+
+      if (rankDelta !== 0) {
+        return sortDirection === SortByDirection.desc ? -rankDelta : rankDelta;
+      }
+
+      return compareStrings(left.title, right.title, SortByDirection.asc);
+    }
+
+    if (sortColumn === 'recommended-settings' && featureStatusSortContext) {
+      const leftDisplay = getFeatureRecommendedSettingsDisplay(
+        left,
+        featureStatusSortContext.disabledAssetsById[left.id],
+        featureStatusSortContext.disabledOperatorsById[left.id],
+        featureStatusSortContext.alignedManagedObjectsById[left.id],
+        t,
+      );
+      const rightDisplay = getFeatureRecommendedSettingsDisplay(
+        right,
+        featureStatusSortContext.disabledAssetsById[right.id],
+        featureStatusSortContext.disabledOperatorsById[right.id],
+        featureStatusSortContext.alignedManagedObjectsById[right.id],
+        t,
+      );
+      const rankDelta =
+        RECOMMENDED_SETTINGS_SORT_RANK[leftDisplay.kind] -
+        RECOMMENDED_SETTINGS_SORT_RANK[rightDisplay.kind];
 
       if (rankDelta !== 0) {
         return sortDirection === SortByDirection.desc ? -rankDelta : rankDelta;

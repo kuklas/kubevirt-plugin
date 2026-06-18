@@ -1,7 +1,9 @@
 import {
   hidesStopManagingActions,
   usesOperatorBundleInstallChoiceInventory,
+  usesOperatorBundleInstallChoiceManagedInventory,
   usesOperatorBundleManagedInventory,
+  usesOperatorBundleManagedObjectsPresentation,
   usesOperatorsOnlyCatalogInventory,
   usesOperatorsOnlyInventory,
   usesOperatorsOnlyManagedInventory,
@@ -23,12 +25,22 @@ describe('inventoryLayoutVariants', () => {
     expect(usesRecommendedFeaturesTabLayout('operator-bundle')).toBe(true);
     expect(usesRecommendedFeaturesTabLayout('operator-bundle-catalog')).toBe(true);
     expect(usesRecommendedFeaturesTabLayout('operator-bundle-install-choice')).toBe(true);
+    expect(usesRecommendedFeaturesTabLayout('operator-bundle-install-choice-managed')).toBe(true);
     expect(usesRecommendedFeaturesTabLayout('operator-bundle-managed')).toBe(true);
     expect(usesRecommendedFeaturesTabLayout('nested-inventory')).toBe(false);
   });
 
   it('distinguishes operator bundle install choice inventory', () => {
     expect(usesOperatorBundleInstallChoiceInventory('operator-bundle-install-choice')).toBe(true);
+    expect(usesOperatorBundleInstallChoiceInventory('operator-bundle-install-choice-managed')).toBe(
+      true,
+    );
+    expect(
+      usesOperatorBundleInstallChoiceManagedInventory('operator-bundle-install-choice-managed'),
+    ).toBe(true);
+    expect(usesOperatorBundleInstallChoiceManagedInventory('operator-bundle-install-choice')).toBe(
+      false,
+    );
     expect(usesOperatorBundleInstallChoiceInventory('operator-bundle-catalog')).toBe(false);
   });
 
@@ -47,20 +59,26 @@ describe('inventoryLayoutVariants', () => {
     expect(usesOperatorBundleManagedInventory('operator-bundle')).toBe(false);
   });
 
-  it('uses recommended configuration only for operator bundle with managed objects', () => {
+  it('uses recommended configuration for managed object operator bundle layouts', () => {
     expect(usesRecommendedConfigurationColumn('enforcement', 'operator-bundle-managed')).toBe(true);
+    expect(
+      usesRecommendedConfigurationColumn('enforcement', 'operator-bundle-install-choice-managed'),
+    ).toBe(true);
     expect(usesRecommendedConfigurationColumn('enforcement', 'operator-bundle')).toBe(false);
+    expect(
+      usesRecommendedConfigurationColumn('enforcement', 'operator-bundle-install-choice'),
+    ).toBe(false);
     expect(usesRecommendedConfigurationColumn('autopilot', 'operator-bundle-managed')).toBe(false);
   });
 
-  it('uses split installed and status columns on feature rows for operator bundle managed', () => {
+  it('uses status and configuration columns on feature rows for operator bundle managed', () => {
     expect(showsFeatureManagementColumn('enforcement', 'operator-bundle-managed')).toBe(false);
     expect(showsOperatorManagementColumn('enforcement', 'operator-bundle-managed')).toBe(true);
     expect(usesSplitFeatureStatusLayout('enforcement', 'operator-bundle-managed')).toBe(true);
     expect(usesSplitFeatureStatusLayout('enforcement', 'operator-bundle')).toBe(false);
     expect(getCapabilityTableColumnCount('enforcement', 'operator-bundle-managed')).toBe(5);
     expect(getFeatureStatusColumnVariant('enforcement', 'operator-bundle-managed')).toBe(
-      'operator-configuration',
+      'status-and-configuration',
     );
   });
 
@@ -86,9 +104,21 @@ describe('inventoryLayoutVariants', () => {
     );
   });
 
-  it('hides stop managing actions only for operator bundle with managed objects', () => {
+  it('hides stop managing actions for operator bundle layouts with managed objects', () => {
     expect(hidesStopManagingActions('operator-bundle-managed')).toBe(true);
+    expect(hidesStopManagingActions('operator-bundle-install-choice-managed')).toBe(false);
     expect(hidesStopManagingActions('operator-bundle')).toBe(false);
+    expect(hidesStopManagingActions('operator-bundle-install-choice')).toBe(false);
     expect(hidesStopManagingActions('features-configuration-tab')).toBe(false);
+  });
+
+  it('groups managed object presentation layouts', () => {
+    expect(usesOperatorBundleManagedObjectsPresentation('operator-bundle-managed')).toBe(true);
+    expect(
+      usesOperatorBundleManagedObjectsPresentation('operator-bundle-install-choice-managed'),
+    ).toBe(true);
+    expect(usesOperatorBundleManagedObjectsPresentation('operator-bundle-install-choice')).toBe(
+      false,
+    );
   });
 });

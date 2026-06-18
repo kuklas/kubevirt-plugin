@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useMemo, useState } from 'react';
 
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { ExpandableSection } from '@patternfly/react-core';
+import { ExpandableSection, Title } from '@patternfly/react-core';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
@@ -9,6 +9,7 @@ import {
   BundleFeatureSummary,
   getAllRecommendedBundleOperators,
 } from '../utils/getBundleFeatureSummaries';
+import { getLearnMoreAboutIncludedItemsLabel } from '../utils/getInventoryCapabilityTerminology';
 import {
   getMissingRecommendedBundleFeatures,
   getRecommendedBundleInstallButtonLabel,
@@ -33,7 +34,7 @@ const CapabilityRecommendedBundleSummaryCard: FC<CapabilityRecommendedBundleSumm
   items,
 }) => {
   const { t } = useKubevirtTranslation();
-  const { scenarioId } = useVirtCapabilityDemo();
+  const { layoutVariantId, scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
   const { installBundle } = useInstallPlatformBundle();
   const [installPhase, setInstallPhase] = useState<BundleInstallFeedbackPhase>('idle');
@@ -88,6 +89,13 @@ const CapabilityRecommendedBundleSummaryCard: FC<CapabilityRecommendedBundleSumm
 
   return (
     <div className="virt-platform-bundle-install-choice__recommended">
+      <Title
+        className="virt-platform-bundle-install-choice__recommended-title"
+        headingLevel="h3"
+        size="md"
+      >
+        {t('Virtualization bundle')}
+      </Title>
       <CapabilityRecommendedBundleToolbar
         capabilities={capabilities}
         installButtonLabel={installButtonLabel}
@@ -105,7 +113,7 @@ const CapabilityRecommendedBundleSummaryCard: FC<CapabilityRecommendedBundleSumm
         data-test="virt-platform-recommended-bundle-features"
         isExpanded={isFeaturesExpanded}
         onToggle={(_event, expanded) => setIsFeaturesExpanded(expanded)}
-        toggleText={t('Learn more about included features')}
+        toggleText={getLearnMoreAboutIncludedItemsLabel(layoutVariantId, t)}
       >
         <div className="virt-platform-bundle-install-choice__recommended-grid">
           {sortedFeatureSummaries.map((featureSummary) => (

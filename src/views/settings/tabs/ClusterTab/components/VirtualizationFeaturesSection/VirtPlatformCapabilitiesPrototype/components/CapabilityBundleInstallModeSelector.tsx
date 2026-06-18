@@ -4,6 +4,9 @@ import classNames from 'classnames';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Flex, FlexItem, Label, Radio } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { getCustomBundleSelectionDescription } from '../utils/getInventoryCapabilityTerminology';
+
 export type BundleInstallMode = 'advanced' | 'recommended';
 
 type CapabilityBundleInstallModeSelectorProps = {
@@ -16,6 +19,7 @@ const CapabilityBundleInstallModeSelector: FC<CapabilityBundleInstallModeSelecto
   onInstallModeChange,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
 
   const renderModeOption = (
     mode: BundleInstallMode,
@@ -62,8 +66,8 @@ const CapabilityBundleInstallModeSelector: FC<CapabilityBundleInstallModeSelecto
         )}
         {renderModeOption(
           'advanced',
-          t('Advanced'),
-          t('Pick individual features and operators to install.'),
+          t('Custom selection'),
+          getCustomBundleSelectionDescription(layoutVariantId, t),
           'virt-platform-bundle-install-mode-advanced',
         )}
       </Flex>

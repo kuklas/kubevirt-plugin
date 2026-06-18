@@ -32,6 +32,14 @@ describe('resolveCapabilityAssetStates', () => {
     expect(numaTopology?.status).toBe('INCLUDED');
   });
 
+  it('marks conditional assets included when healthy and demo flag is set', () => {
+    const assets = resolveCapabilityAssetStates(baseCapability({}), undefined, undefined, {
+      includeConditionalAssetsWhenHealthy: true,
+    });
+    const metallb = assets.find((asset) => asset.asset === 'metallb-operator');
+    expect(metallb?.status).toBe('INCLUDED');
+  });
+
   it('marks first asset as error when capability is degraded', () => {
     const assets = resolveCapabilityAssetStates(baseCapability({ installStatus: 'degraded' }));
     expect(assets[0]?.status).toBe('ERROR');

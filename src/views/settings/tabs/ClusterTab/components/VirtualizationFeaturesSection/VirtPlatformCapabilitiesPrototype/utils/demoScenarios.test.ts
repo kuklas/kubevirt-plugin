@@ -1,5 +1,7 @@
 import { TFunction } from 'i18next';
 
+import { NMSTATE_OPERATOR_NAME } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
+
 import { CapabilityId, PLATFORM_CAPABILITY_IDS } from './capabilityIds';
 import { DemoScenario, DemoScenarioId, getDemoScenarios } from './demoScenarios';
 import { getCapabilitySummaryText } from './getCapabilitySummaryText';
@@ -177,6 +179,16 @@ describe('demoScenarios', () => {
       },
     ],
     [
+      'custom-all-recommended',
+      {
+        cardUiById: { 'load-balancing': 'managed', numa: 'managed' },
+        degradedCount: 0,
+        healthyCount: CAPABILITY_TOTAL,
+        preferenceOnCount: CAPABILITY_TOTAL,
+        summaryIncludes: 'All {{total}} capabilities are active',
+      },
+    ],
+    [
       'all-healthy-needs-operator-config',
       {
         degradedCount: 0,
@@ -246,8 +258,75 @@ describe('demoScenarios', () => {
         summaryIncludes: '{{active}} of {{total}} capabilities are active',
       },
     ],
+    [
+      'partial-ha-host-installing',
+      {
+        cardUiById: {
+          'high-availability': 'unavailable',
+          'host-network': 'unavailable',
+        },
+        degradedCount: 0,
+        healthyCount: 0,
+        preferenceOnCount: 9,
+        summaryIncludes: '{{installing}} of {{total}} capabilities are installing',
+      },
+    ],
+    [
+      'partial-ha-host-installed',
+      {
+        cardUiById: {
+          'high-availability': 'managed',
+          'host-network': 'managed',
+        },
+        degradedCount: 0,
+        healthyCount: 2,
+        preferenceOnCount: 11,
+        summaryIncludes: '{{active}} of {{total}} capabilities are active',
+      },
+    ],
   ])('scenario %s matches expected UI state', (id, expected) => {
     assertScenario(id, expected);
+  });
+
+  it('opens custom selection and pre-aligns drift demo assets for custom-all-recommended', () => {
+    const scenario = getScenario('custom-all-recommended');
+
+    expect(scenario.defaultBundleInstallMode).toBe('advanced');
+    expect(scenario.includeConditionalAssetsWhenHealthy).toBe(true);
+    expect(scenario.prealignedManagedAssetsById?.numa?.['numa-topology']).toBe(true);
+    expect(
+      scenario.prealignedManagedAssetsById?.['load-balancing']?.['descheduler-loadaware'],
+    ).toBe(true);
+    expect(scenario.statusByCapability.numa).toBe('healthy');
+  });
+
+  it('seeds NMState manual configuration demo scenarios', () => {
+    const newRecScenario = getScenario('ha-nmstate-manual-new-rec');
+    const ignoredScenario = getScenario('ha-nmstate-manual-ignored');
+    const reappliedScenario = getScenario('ha-nmstate-reapplied');
+
+    expect(newRecScenario.defaultBundleInstallMode).toBe('advanced');
+    expect(
+      newRecScenario.seedDisabledOperatorsById?.['host-network']?.[NMSTATE_OPERATOR_NAME],
+    ).toBe(true);
+    expect(newRecScenario.seedIgnoredOperatorRecommendations).toBeUndefined();
+    expect(ignoredScenario.seedIgnoredOperatorRecommendations?.['host-network']).toEqual([
+      NMSTATE_OPERATOR_NAME,
+    ]);
+    expect(reappliedScenario.seedDisabledOperatorsById).toBeUndefined();
+    expect(newRecScenario.statusByCapability['high-availability']).toBe('healthy');
+    expect(newRecScenario.statusByCapability['host-network']).toBe('healthy');
+  });
+
+  it('lists HA and host network partial install demo scenarios', () => {
+    const installingScenario = getScenario('partial-ha-host-installing');
+    const installedScenario = getScenario('partial-ha-host-installed');
+
+    expect(installingScenario.statusByCapability['high-availability']).toBe('installing');
+    expect(installingScenario.statusByCapability['host-network']).toBe('installing');
+    expect(installingScenario.statusByCapability['vm-migration']).toBe('missing');
+    expect(installedScenario.statusByCapability['high-availability']).toBe('healthy');
+    expect(installedScenario.statusByCapability['host-network']).toBe('healthy');
   });
 
   it('requires disconnected preflight for incomplete catalog scenario', () => {

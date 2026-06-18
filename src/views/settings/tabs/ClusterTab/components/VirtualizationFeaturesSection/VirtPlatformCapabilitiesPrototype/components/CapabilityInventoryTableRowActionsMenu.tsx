@@ -19,7 +19,10 @@ import {
   capabilityHasInstalledOperators,
   getCapabilityOperatorSubscriptions,
 } from '../utils/getCapabilityOperatorSubscriptions';
-import { hidesStopManagingActions } from '../utils/inventoryLayoutVariants';
+import {
+  hidesStopManagingActions,
+  usesOperatorBundleInstallChoiceManagedInventory,
+} from '../utils/inventoryLayoutVariants';
 import {
   InventoryTableCopyVariant,
   isOperatorsOnlyCopyVariant,
@@ -31,8 +34,13 @@ import { useUninstallCapabilityOperators } from '../utils/useUninstallCapability
 const getManagementActionLabel = (
   isEnforcementCopy: boolean,
   autopilotEnabled: boolean,
+  usesConfigurationPolicyLabels: boolean,
   t: TFunction,
 ): string => {
+  if (usesConfigurationPolicyLabels) {
+    return autopilotEnabled ? t('Use custom configuration') : t('Use recommended configuration');
+  }
+
   if (isEnforcementCopy) {
     return autopilotEnabled ? t('Stop managing all assets') : t('Use managed configuration');
   }
@@ -90,6 +98,8 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
     scenarioId,
   } = useVirtCapabilityDemo();
   const hideStopManagingActions = hidesStopManagingActions(layoutVariantId);
+  const usesConfigurationPolicyLabels =
+    usesOperatorBundleInstallChoiceManagedInventory(layoutVariantId);
   const isLiveScenario = scenarioId === 'live';
   const isBundleInstallBlocked = requiresDisconnectedPreflight && !isDisconnectedPreflightComplete;
   const { alternativeOperatorsById } = useVirtPlatformCapabilitiesAutopilot();
@@ -146,11 +156,12 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
   const managementActionLabel = getManagementActionLabel(
     isEnforcementCopy,
     capability.autopilotEnabled,
+    usesConfigurationPolicyLabels,
     t,
   );
 
   const managementItem = (() => {
-    if (isOperatorsOnlyCopy || hideStopManagingActions) {
+    if (isOperatorsOnlyCopy || hideStopManagingActions || usesConfigurationPolicyLabels) {
       return null;
     }
 
@@ -184,7 +195,9 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
             }}
             key="management"
           >
-            {t('Stop managing all assets')}
+            {usesConfigurationPolicyLabels
+              ? t('Use custom configuration')
+              : t('Stop managing all assets')}
           </DropdownItem>
         );
       }
@@ -197,7 +210,9 @@ const CapabilityInventoryTableRowActionsMenu: FC<CapabilityInventoryTableRowActi
           }}
           key="management"
         >
-          {t('Use managed configuration')}
+          {usesConfigurationPolicyLabels
+            ? t('Use recommended configuration')
+            : t('Use managed configuration')}
         </DropdownItem>
       );
     }

@@ -19,7 +19,7 @@ import {
   usesCapabilityCatalogInventory,
   usesInstallAllMissingPresentation,
   usesManagedConfigurationInventory,
-  usesOperatorBundleManagedInventory,
+  usesOperatorBundleManagedObjectsPresentation,
   usesOperatorsOnlyInventory,
 } from './utils/inventoryLayoutVariants';
 import { useCapabilityInventory } from './utils/useCapabilityInventory';
@@ -46,7 +46,8 @@ const VirtPlatformCapabilitiesSectionContent: FC<VirtPlatformCapabilitiesSection
   const { counts, hasCapabilityErrors, items, loaded } = useCapabilityInventory();
   const usesInstallAllMissingLabel = usesInstallAllMissingPresentation(layoutVariantId);
   const isOperatorsOnlyLayout = usesOperatorsOnlyInventory(layoutVariantId);
-  const isOperatorBundleManagedLayout = usesOperatorBundleManagedInventory(layoutVariantId);
+  const isOperatorBundleManagedLayout =
+    usesOperatorBundleManagedObjectsPresentation(layoutVariantId);
   const hideCollapsedErrorIcon =
     usesManagedConfigurationInventory(layoutVariantId) ||
     usesCapabilityCatalogInventory(layoutVariantId);

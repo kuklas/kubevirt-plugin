@@ -8,7 +8,8 @@ import { InventoryLayoutVariantId } from './inventoryLayoutVariants';
 import {
   InventoryTableCopyVariant,
   showsSecondaryInventoryColumn,
-  usesSplitInstalledStatusLayout,
+  usesSplitOperatorStatusLayout,
+  usesStatusConfigurationFeatureColumns,
 } from './inventoryTableCopyVariant';
 import {
   CapabilityInventorySortColumn,
@@ -35,13 +36,25 @@ const getSortColumnForIndex = (
     return 'title';
   }
 
+  if (usesStatusConfigurationFeatureColumns(copyVariant, layoutVariantId)) {
+    if (columnIndex === 2) {
+      return 'operator-status';
+    }
+
+    if (columnIndex === 3) {
+      return 'configuration-mode';
+    }
+
+    return undefined;
+  }
+
   if (columnIndex === 2) {
     return 'installed';
   }
 
   if (columnIndex === 3) {
-    if (usesSplitInstalledStatusLayout(copyVariant, layoutVariantId)) {
-      return 'status';
+    if (usesSplitOperatorStatusLayout(copyVariant, layoutVariantId)) {
+      return 'operator-status';
     }
 
     if (showsSecondaryInventoryColumn(copyVariant, layoutVariantId)) {
@@ -55,7 +68,17 @@ const getSortColumnForIndex = (
 const getDefaultSortIndex = (
   copyVariant: InventoryTableCopyVariant,
   layoutVariantId: InventoryLayoutVariantId,
-): number => (usesSplitInstalledStatusLayout(copyVariant, layoutVariantId) ? 3 : 1);
+): number => {
+  if (usesStatusConfigurationFeatureColumns(copyVariant, layoutVariantId)) {
+    return 2;
+  }
+
+  if (usesSplitOperatorStatusLayout(copyVariant, layoutVariantId)) {
+    return 3;
+  }
+
+  return 1;
+};
 
 export const useCapabilityInventoryTableSort = ({
   copyVariant,

@@ -14,7 +14,7 @@ import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
 import { getAutopilotAssetConfigViewState } from '../utils/getAutopilotAssetConfigViewState';
 import { getManagedAssetDisplayLabel } from '../utils/getManagedAssetDisplayLabel';
-import { usesOperatorBundleManagedInventory } from '../utils/inventoryLayoutVariants';
+import { usesOperatorBundleManagedObjectsPresentation } from '../utils/inventoryLayoutVariants';
 import { CapabilityInventoryItem } from '../utils/types';
 
 import AutopilotAssetConfigCompare from './AutopilotAssetConfigCompare';
@@ -45,7 +45,8 @@ const AutopilotAssetConfigChangesModal: FC<AutopilotAssetConfigChangesModalProps
 }) => {
   const { t } = useKubevirtTranslation();
   const { layoutVariantId } = useVirtCapabilityDemo();
-  const usesSimplifiedRecommendationCopy = usesOperatorBundleManagedInventory(layoutVariantId);
+  const usesSimplifiedRecommendationCopy =
+    usesOperatorBundleManagedObjectsPresentation(layoutVariantId);
 
   const viewState = useMemo(() => {
     if (!target) {

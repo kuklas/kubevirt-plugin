@@ -5,7 +5,10 @@ import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTransla
 import { DropdownItem, Tooltip } from '@patternfly/react-core';
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
-import { hidesStopManagingActions } from '../utils/inventoryLayoutVariants';
+import {
+  hidesStopManagingActions,
+  usesOperatorBundleInstallChoiceManagedInventory,
+} from '../utils/inventoryLayoutVariants';
 import {
   InventoryTableCopyVariant,
   isOperatorsOnlyCopyVariant,
@@ -15,8 +18,15 @@ import { CapabilityInventoryItem } from '../utils/types';
 const getManagementActionLabel = (
   isEnforcementCopy: boolean,
   operatorAutopilotEnabled: boolean,
+  usesConfigurationPolicyLabels: boolean,
   t: TFunction,
 ): string => {
+  if (usesConfigurationPolicyLabels) {
+    return operatorAutopilotEnabled
+      ? t('Use custom configuration')
+      : t('Use recommended configuration');
+  }
+
   if (isEnforcementCopy) {
     return operatorAutopilotEnabled
       ? t('Stop managing all objects')
@@ -68,18 +78,28 @@ const OperatorExpandedManagementMenuItem: FC<OperatorExpandedManagementMenuItemP
   const { t } = useKubevirtTranslation();
   const { layoutVariantId } = useVirtCapabilityDemo();
   const isEnforcementCopy = copyVariant === 'enforcement';
+  const usesConfigurationPolicyLabels =
+    usesOperatorBundleInstallChoiceManagedInventory(layoutVariantId);
   const isBlocked = operatorStatus === 'installing' || operatorStatus === 'degraded';
   if (isOperatorsOnlyCopyVariant(copyVariant) || hidesStopManagingActions(layoutVariantId)) {
     return null;
   }
 
-  if (!capability.autopilotEnabled || operatorStatus === 'missing') {
+  if (
+    !usesConfigurationPolicyLabels &&
+    (!capability.autopilotEnabled || operatorStatus === 'missing')
+  ) {
+    return null;
+  }
+
+  if (usesConfigurationPolicyLabels && operatorStatus === 'missing') {
     return null;
   }
 
   const managementActionLabel = getManagementActionLabel(
     isEnforcementCopy,
     operatorAutopilotEnabled,
+    usesConfigurationPolicyLabels,
     t,
   );
 
@@ -112,7 +132,7 @@ const OperatorExpandedManagementMenuItem: FC<OperatorExpandedManagementMenuItemP
         }}
         key="management"
       >
-        {isEnforcementCopy ? t('Stop managing all objects') : t('Opt out of autopilot')}
+        {managementActionLabel}
       </DropdownItem>
     );
   }
@@ -125,7 +145,7 @@ const OperatorExpandedManagementMenuItem: FC<OperatorExpandedManagementMenuItemP
       }}
       key="management"
     >
-      {isEnforcementCopy ? t('Use managed configuration') : t('Allow autopilot')}
+      {managementActionLabel}
     </DropdownItem>
   );
 };

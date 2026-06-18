@@ -1,9 +1,7 @@
 import React, { FC } from 'react';
 
-import { InstallStatusLabelDisplay } from '../utils/getInstallStatusLabelDisplay';
-
 type CapabilityInstallStatusTextProps = {
-  display: InstallStatusLabelDisplay;
+  display: { text: string };
 };
 
 const CapabilityInstallStatusText: FC<CapabilityInstallStatusTextProps> = ({ display }) => (

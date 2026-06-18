@@ -41,7 +41,7 @@ type SettingsPageSearchProps = {
 const SettingsPageSearch: FC<SettingsPageSearchProps> = ({ placeholder }) => {
   const { layoutVariantId } = useVirtCapabilityDemo();
   const searchItems = useMemo(
-    () => getSettingsSearchItems(getSettingsTabsLayoutMode(layoutVariantId)),
+    () => getSettingsSearchItems(getSettingsTabsLayoutMode(layoutVariantId), layoutVariantId),
     [layoutVariantId],
   );
 

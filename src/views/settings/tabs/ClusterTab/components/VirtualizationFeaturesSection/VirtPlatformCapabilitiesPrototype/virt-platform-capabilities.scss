@@ -20,6 +20,12 @@
   );
   --virt-platform-cascade-name-col: 16rem;
   --virt-platform-cascade-installed-col: 10rem;
+  --virt-platform-cascade-installed-count-col: 8.5rem;
+  --virt-platform-cascade-operator-status-col: 9rem;
+  --virt-platform-cascade-settings-status-col: 13rem;
+  --virt-platform-cascade-status-col: 10rem;
+  --virt-platform-cascade-configuration-col: 20rem;
+  --virt-platform-cascade-selection-col: 2.25rem;
   --virt-platform-cascade-installed-management-gap: var(--pf-t--global--spacer--xl);
   --virt-platform-cascade-management-col: 12rem;
   --virt-platform-cascade-actions-col: 3rem;
@@ -64,44 +70,7 @@
 
     &--bundle,
     &--bundle-managed {
-      --virt-platform-cascade-installed-count-col: 10rem;
-      --virt-platform-cascade-status-col: 20rem;
-
-      .virt-platform-capability-table--split-feature-status {
-        .virt-platform-cascade-col-installed-count {
-          width: var(--virt-platform-cascade-installed-count-col);
-        }
-
-        .virt-platform-cascade-col-status {
-          width: var(--virt-platform-cascade-status-col);
-        }
-
-        .virt-platform-cascade-table__installed-cell,
-        > thead > tr > :is(th, td):nth-child(3),
-        > tbody > tr > :is(th, td):nth-child(3) {
-          box-sizing: border-box;
-          max-width: var(--virt-platform-cascade-installed-count-col);
-          min-width: var(--virt-platform-cascade-installed-count-col);
-          padding-inline-end: var(--pf-t--global--spacer--sm);
-          width: var(--virt-platform-cascade-installed-count-col);
-        }
-
-        .virt-platform-cascade-table__status-cell,
-        > thead > tr > :is(th, td):nth-child(4),
-        > tbody > tr > :is(th, td):nth-child(4) {
-          box-sizing: border-box;
-          max-width: var(--virt-platform-cascade-status-col);
-          min-width: var(--virt-platform-cascade-status-col);
-          padding-inline-end: var(--pf-t--global--spacer--md);
-          width: var(--virt-platform-cascade-status-col);
-        }
-
-        .virt-platform-cascade-table__actions-cell,
-        > thead > tr > :is(th, td):nth-child(5),
-        > tbody > tr > :is(th, td):nth-child(5) {
-          @extend %virt-platform-cascade-actions-cell;
-        }
-      }
+      --virt-platform-cascade-name-col: auto;
 
       .virt-platform-feature-status-label {
         max-width: 100%;
@@ -556,12 +525,32 @@
       width: var(--virt-platform-cascade-expand-col);
     }
 
+    .virt-platform-cascade-col-selection {
+      width: var(--virt-platform-cascade-selection-col);
+    }
+
     .virt-platform-cascade-col-name {
       width: var(--virt-platform-cascade-name-col);
     }
 
     .virt-platform-cascade-col-installed {
       width: var(--virt-platform-cascade-installed-col);
+    }
+
+    .virt-platform-cascade-col-installed-count {
+      width: var(--virt-platform-cascade-installed-count-col);
+    }
+
+    .virt-platform-cascade-col-operator-status {
+      width: var(--virt-platform-cascade-operator-status-col);
+    }
+
+    .virt-platform-cascade-col-settings-status {
+      width: var(--virt-platform-cascade-settings-status-col);
+    }
+
+    .virt-platform-cascade-col-status {
+      width: var(--virt-platform-cascade-status-col);
     }
 
     .virt-platform-cascade-col-management {
@@ -572,37 +561,38 @@
       width: var(--virt-platform-cascade-actions-col);
     }
 
-    .virt-platform-cascade-table__expand-cell,
-    > thead > tr > :is(th, td):nth-child(1),
-    > tbody > tr > :is(th, td):nth-child(1) {
+    .virt-platform-cascade-table__expand-cell {
       box-sizing: border-box;
       max-width: var(--virt-platform-cascade-expand-col);
       min-width: var(--virt-platform-cascade-expand-col);
       width: var(--virt-platform-cascade-expand-col);
     }
 
-    .virt-platform-cascade-table__name-cell,
-    > thead > tr > :is(th, td):nth-child(2),
-    > tbody > tr > :is(th, td):nth-child(2) {
+    .virt-platform-cascade-table__selection-cell {
       box-sizing: border-box;
-      max-width: var(--virt-platform-cascade-name-col);
-      min-width: var(--virt-platform-cascade-name-col);
+      max-width: var(--virt-platform-cascade-selection-col);
+      min-width: var(--virt-platform-cascade-selection-col);
+      padding-inline: var(--pf-t--global--spacer--xs);
+      text-align: center;
+      width: var(--virt-platform-cascade-selection-col);
+    }
+
+    .virt-platform-cascade-table__name-cell {
+      box-sizing: border-box;
+      min-width: 0;
       width: var(--virt-platform-cascade-name-col);
     }
 
-    .virt-platform-cascade-table__installed-cell,
-    > thead > tr > :is(th, td):nth-child(3),
-    > tbody > tr > :is(th, td):nth-child(3) {
+    .virt-platform-cascade-table__installed-cell {
       box-sizing: border-box;
       max-width: var(--virt-platform-cascade-installed-col);
       min-width: var(--virt-platform-cascade-installed-col);
       padding-inline-end: var(--virt-platform-cascade-installed-management-gap);
+      white-space: nowrap;
       width: var(--virt-platform-cascade-installed-col);
     }
 
-    .virt-platform-cascade-table__management-cell,
-    > thead > tr > :is(th, td):nth-child(4),
-    > tbody > tr > :is(th, td):nth-child(4) {
+    .virt-platform-cascade-table__management-cell {
       box-sizing: border-box;
       max-width: var(--virt-platform-cascade-management-col);
       min-width: var(--virt-platform-cascade-management-col);
@@ -610,10 +600,67 @@
       width: var(--virt-platform-cascade-management-col);
     }
 
-    .virt-platform-cascade-table__actions-cell,
-    > thead > tr > :is(th, td):nth-child(5),
-    > tbody > tr > :is(th, td):nth-child(5) {
+    .virt-platform-cascade-table__actions-cell {
       @extend %virt-platform-cascade-actions-cell;
+    }
+  }
+
+  %virt-platform-cascade-split-installed-table-columns {
+    .virt-platform-cascade-table__installed-cell {
+      max-width: var(--virt-platform-cascade-installed-count-col);
+      min-width: var(--virt-platform-cascade-installed-count-col);
+      padding-inline-end: var(--pf-t--global--spacer--sm);
+      width: var(--virt-platform-cascade-installed-count-col);
+    }
+
+    .virt-platform-cascade-table__status-cell,
+    .virt-platform-cascade-table__configuration-cell,
+    .virt-platform-cascade-table__operator-status-cell,
+    .virt-platform-cascade-table__settings-status-cell {
+      box-sizing: border-box;
+      padding-inline-end: var(--pf-t--global--spacer--sm);
+      text-align: start;
+      vertical-align: middle;
+    }
+
+    .virt-platform-cascade-table__configuration-cell .virt-platform-configuration-mode-cell {
+      min-width: 0;
+    }
+
+    .virt-platform-cascade-table__status-cell {
+      max-width: var(--virt-platform-cascade-status-col);
+      min-width: var(--virt-platform-cascade-status-col);
+      width: var(--virt-platform-cascade-status-col);
+    }
+
+    .virt-platform-cascade-table__operator-status-cell {
+      max-width: var(--virt-platform-cascade-operator-status-col);
+      min-width: var(--virt-platform-cascade-operator-status-col);
+      width: var(--virt-platform-cascade-operator-status-col);
+    }
+
+    .virt-platform-cascade-table__settings-status-cell {
+      min-width: var(--virt-platform-cascade-settings-status-col);
+      width: var(--virt-platform-cascade-settings-status-col);
+    }
+
+    .virt-platform-cascade-table__configuration-cell {
+      min-width: var(--virt-platform-cascade-configuration-col);
+      width: var(--virt-platform-cascade-configuration-col);
+    }
+
+    .virt-platform-capability-table__status-column-header {
+      justify-content: flex-start;
+      white-space: nowrap;
+    }
+
+    .virt-platform-cascade-table__operator-status-cell .pf-v6-c-flex,
+    .virt-platform-cascade-table__settings-status-cell .pf-v6-c-flex,
+    .virt-platform-cascade-table__status-cell .pf-v6-c-flex {
+      align-items: flex-start;
+      column-gap: var(--pf-t--global--spacer--sm);
+      flex-wrap: wrap;
+      row-gap: var(--pf-t--global--spacer--xs);
     }
   }
 
@@ -663,6 +710,36 @@
   .virt-platform-capability-table {
     @extend %virt-platform-cascade-table-columns;
 
+    &--split-status-configuration {
+      @extend %virt-platform-cascade-split-installed-table-columns;
+
+      .virt-platform-cascade-table__name-cell {
+        width: auto;
+      }
+
+      .virt-platform-cascade-col-configuration {
+        width: var(--virt-platform-cascade-configuration-col);
+      }
+    }
+
+    &--split-installed {
+      @extend %virt-platform-cascade-split-installed-table-columns;
+
+      .virt-platform-cascade-table__name-cell {
+        width: auto;
+      }
+    }
+
+    &--with-selection {
+      .virt-platform-cascade-table__expand-cell {
+        padding-inline-end: 0;
+      }
+
+      .virt-platform-cascade-table__selection-cell {
+        padding-inline-start: var(--pf-t--global--spacer--md);
+      }
+    }
+
     > tbody > .pf-v6-c-table__expandable-row > .pf-v6-c-table__td {
       background-color: transparent;
       padding-block: 0;
@@ -702,6 +779,29 @@
 
     &__action-muted {
       color: var(--pf-t--global--text--color--disabled);
+    }
+
+    .virt-platform-configuration-mode-cell {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+
+      &__mode {
+        flex-shrink: 0;
+      }
+
+      &__warning-icon {
+        color: var(--pf-t--global--icon--color--status--warning--default);
+      }
+
+      &__attention-detail {
+        color: var(--pf-t--global--text--color--subtle);
+        flex-shrink: 0;
+        font-size: var(--pf-t--global--font--size--body--sm);
+      }
+
+      &__action {
+        flex-shrink: 0;
+      }
     }
 
     &__status-action {
@@ -813,6 +913,14 @@
 
     .virt-platform-operator-col-installed {
       width: var(--virt-platform-operator-installed-col);
+    }
+
+    .virt-platform-operator-col-status {
+      width: var(--virt-platform-operator-status-col);
+    }
+
+    .virt-platform-operator-col-configuration {
+      width: var(--virt-platform-operator-configuration-col);
     }
 
     .virt-platform-operator-col-management {
@@ -1218,6 +1326,10 @@
 // Portaled modal — styles cannot live under .virt-platform-capabilities-section
 .virt-platform-autopilot-asset-config-modal__body {
   overflow: visible;
+}
+
+.virt-platform-operator-recommended-settings-modal__compare {
+  padding: var(--pf-t--global--spacer--md);
 }
 
 .virt-platform-autopilot-asset-config {

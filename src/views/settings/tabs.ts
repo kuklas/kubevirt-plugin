@@ -2,7 +2,11 @@ import { FC } from 'react';
 import { TFunction } from 'i18next';
 
 import ClusterTab from './tabs/ClusterTab/ClusterTab';
-import { SettingsTabsLayoutMode } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
+import { getRecommendedInventoryTitle } from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/getRecommendedInventoryTitle';
+import {
+  InventoryLayoutVariantId,
+  SettingsTabsLayoutMode,
+} from './tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 import FeaturesConfigurationTab from './tabs/FeaturesConfigurationTab/FeaturesConfigurationTab';
 import PreviewFeaturesTab from './tabs/PreviewFeaturesTab/PreviewFeaturesTab';
 import RecommendedVirtualizationFeaturesTab from './tabs/RecommendedVirtualizationFeaturesTab/RecommendedVirtualizationFeaturesTab';
@@ -32,6 +36,7 @@ export const getTabs = (
   isAdmin: boolean,
   t: TFunction,
   layoutMode: SettingsTabsLayoutMode = 'default',
+  layoutVariantId?: InventoryLayoutVariantId,
 ): SettingsTabConfig[] => {
   const clusterTab: SettingsTabConfig = {
     Component: ClusterTab,
@@ -80,7 +85,9 @@ export const getTabs = (
         dataTest: 'recommended-virtualization-features',
         isEnabled: isAdmin,
         name: SETTINGS_TABS.RECOMMENDED_VIRTUALIZATION_FEATURES,
-        title: t('Recommended features'),
+        title: layoutVariantId
+          ? getRecommendedInventoryTitle(layoutVariantId, t)
+          : t('Recommended features'),
       },
       previewFeaturesTab,
     ];

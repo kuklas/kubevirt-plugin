@@ -21,7 +21,10 @@ import { SETTINGS_TABS } from '@settings/tabs';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 import CapabilityFeaturesInstallSummaryText from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/components/CapabilityFeaturesInstallSummaryText';
 import { useVirtCapabilityDemo } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/context/VirtCapabilityDemoContext';
-import { getRecommendedInventoryTitle } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/getRecommendedInventoryTitle';
+import {
+  getRecommendedInventoryPopoverBody,
+  getRecommendedInventoryTitle,
+} from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/getRecommendedInventoryTitle';
 import {
   getSettingsTabsLayoutMode,
   hidesClusterVirtualizationFeaturesSection,
@@ -142,15 +145,6 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
       <SplitItem>
         <DescriptionList>
           <DescriptionItem
-            bodyContent={
-              useRecommendedVirtualizationFeaturesTabLayout
-                ? t(
-                    'Recommended features are based on the Assisted Installer virtualization bundle.',
-                  )
-                : t(
-                    'Recommended capabilities are based on the Assisted Installer virtualization bundle.',
-                  )
-            }
             descriptionData={
               operatorResourcesLoaded ? (
                 <Button isInline onClick={onJumpToCapabilities} variant="link">
@@ -163,6 +157,7 @@ const GeneralInformation: FC<GeneralInformationProps> = ({
                 <Skeleton />
               )
             }
+            bodyContent={getRecommendedInventoryPopoverBody(layoutVariantId, t)}
             descriptionHeader={recommendedInventoryTitle}
             isPopover
           />

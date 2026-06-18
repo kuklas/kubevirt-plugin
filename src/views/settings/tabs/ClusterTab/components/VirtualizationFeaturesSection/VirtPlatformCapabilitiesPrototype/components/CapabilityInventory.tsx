@@ -7,11 +7,13 @@ import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { filterCapabilityInventoryItems } from '../utils/filterCapabilityInventoryItems';
 import { getBundleInstallButtonLabel } from '../utils/getBundleInstallButtonLabel';
+import { getFeatureRecommendationRevision } from '../utils/getFeatureRecommendationRevision';
 import {
   usesCapabilityCatalogInventory,
   usesInstallAllMissingPresentation,
   usesManagedConfigurationInventory,
   usesOperatorBundleInstallChoiceInventory,
+  usesOperatorBundleInstallChoiceManagedInventory,
   usesOperatorBundleManagedInventory,
   usesOperatorsOnlyCatalogInventory,
   usesOperatorsOnlyInventory,
@@ -36,6 +38,9 @@ import CapabilityOperatorBundleManagedInventory from './CapabilityOperatorBundle
 import CapabilityOperatorOptOutModal, {
   OperatorAutopilotOptOutTarget,
 } from './CapabilityOperatorOptOutModal';
+import CapabilityOperatorRecommendedSettingsModal, {
+  OperatorRecommendedSettingsViewTarget,
+} from './CapabilityOperatorRecommendedSettingsModal';
 import CapabilityOperatorsOnlyCatalogInventory from './CapabilityOperatorsOnlyCatalogInventory';
 import CapabilityOperatorsOnlyInventory from './CapabilityOperatorsOnlyInventory';
 import CapabilityOptOutModal from './CapabilityOptOutModal';
@@ -47,7 +52,6 @@ import GlobalAutopilotOptOutModal from './GlobalAutopilotOptOutModal';
 const CapabilityInventory: FC = () => {
   const { t } = useKubevirtTranslation();
   const { layoutVariantId, requiresDisconnectedPreflight } = useVirtCapabilityDemo();
-  const { disabledAssetsById } = useVirtPlatformCapabilitiesAutopilot();
   const {
     canManageAutopilot,
     counts,
@@ -59,6 +63,8 @@ const CapabilityInventory: FC = () => {
     setGlobalAutopilotEnabled,
     setOperatorAutopilotEnabled,
   } = useCapabilityInventory();
+  const { disabledAssetsById, ignoreFeatureRecommendation } =
+    useVirtPlatformCapabilitiesAutopilot();
   const [isGlobalOptOutOpen, setIsGlobalOptOutOpen] = useState(false);
   const [optOutTarget, setOptOutTarget] = useState<CapabilityInventoryItem | null>(null);
   const [operatorOptOutTarget, setOperatorOptOutTarget] =
@@ -71,6 +77,8 @@ const CapabilityInventory: FC = () => {
     null,
   );
   const [configViewTarget, setConfigViewTarget] = useState<AssetConfigViewTarget | null>(null);
+  const [operatorRecommendedSettingsTarget, setOperatorRecommendedSettingsTarget] =
+    useState<null | OperatorRecommendedSettingsViewTarget>(null);
   const [featureSearch, setFeatureSearch] = useState('');
 
   const filteredItems = useMemo(
@@ -98,6 +106,13 @@ const CapabilityInventory: FC = () => {
     setUninstallAllTarget(capability);
   }, []);
 
+  const handleRequestViewOperatorRecommendedSettings = useCallback(
+    (target: OperatorRecommendedSettingsViewTarget) => {
+      setOperatorRecommendedSettingsTarget(target);
+    },
+    [],
+  );
+
   const handleConfirmGlobalOptOut = useCallback(() => {
     setGlobalAutopilotEnabled(false);
     setIsGlobalOptOutOpen(false);
@@ -105,10 +120,13 @@ const CapabilityInventory: FC = () => {
 
   const handleConfirmOptOut = useCallback(() => {
     if (optOutTarget) {
+      const revision = getFeatureRecommendationRevision(optOutTarget);
+
       setAutopilotEnabled(optOutTarget.id, false);
+      ignoreFeatureRecommendation(optOutTarget.id, revision);
       setOptOutTarget(null);
     }
-  }, [optOutTarget, setAutopilotEnabled]);
+  }, [ignoreFeatureRecommendation, optOutTarget, setAutopilotEnabled]);
 
   const handleConfirmOperatorOptOut = useCallback(() => {
     if (operatorOptOutTarget) {
@@ -146,13 +164,18 @@ const CapabilityInventory: FC = () => {
   const isCatalogLayout = usesCapabilityCatalogInventory(layoutVariantId);
   const isManagedConfigurationLayout = usesManagedConfigurationInventory(layoutVariantId);
   const isOperatorBundleManagedLayout = usesOperatorBundleManagedInventory(layoutVariantId);
+  const isOperatorBundleInstallChoiceManagedLayout =
+    usesOperatorBundleInstallChoiceManagedInventory(layoutVariantId);
   const isOperatorBundleInstallChoiceLayout =
     usesOperatorBundleInstallChoiceInventory(layoutVariantId);
   const isOperatorsOnlyCatalogLayout = usesOperatorsOnlyCatalogInventory(layoutVariantId);
   const isOperatorsOnlyTableLayout = usesOperatorsOnlyManagedInventory(layoutVariantId);
   const isOperatorsOnlyLayout = usesOperatorsOnlyInventory(layoutVariantId);
   const usesEnforcementCopy =
-    isCatalogLayout || isManagedConfigurationLayout || isOperatorBundleManagedLayout;
+    isCatalogLayout ||
+    isManagedConfigurationLayout ||
+    isOperatorBundleManagedLayout ||
+    isOperatorBundleInstallChoiceManagedLayout;
   const usesInstallAllMissingLabel = usesInstallAllMissingPresentation(layoutVariantId);
 
   const inventoryContent = (() => {
@@ -193,10 +216,20 @@ const CapabilityInventory: FC = () => {
     if (isOperatorBundleInstallChoiceLayout) {
       return (
         <CapabilityOperatorBundleInstallChoiceInventory
+          onRequestViewOperatorRecommendedSettings={
+            isOperatorBundleInstallChoiceManagedLayout
+              ? handleRequestViewOperatorRecommendedSettings
+              : undefined
+          }
           canManageAutopilot={canManageAutopilot}
           items={filteredItems}
+          onRequestAssetOptOut={handleRequestAssetOptOut}
+          onRequestManualControl={handleRequestOptOut}
           onRequestOperatorOptOut={handleRequestOperatorOptOut}
           onRequestOperatorUninstall={handleRequestOperatorUninstall}
+          onRequestUninstallAll={handleRequestUninstallAll}
+          onRequestViewConfiguration={setConfigViewTarget}
+          onResumeEnforcement={handleAllowAutopilot}
         />
       );
     }
@@ -319,20 +352,34 @@ const CapabilityInventory: FC = () => {
         onClose={() => setUninstallAllTarget(null)}
       />
       {usesEnforcementCopy && (
-        <AutopilotAssetConfigChangesModal
-          disabledAssets={
-            configViewTarget ? disabledAssetsById[configViewTarget.capability.id] ?? {} : {}
-          }
-          copyVariant="enforcement"
-          isOpen={configViewTarget !== null}
-          onClose={() => setConfigViewTarget(null)}
-          target={configViewTarget}
-        />
+        <>
+          <AutopilotAssetConfigChangesModal
+            disabledAssets={
+              configViewTarget ? disabledAssetsById[configViewTarget.capability.id] ?? {} : {}
+            }
+            copyVariant="enforcement"
+            isOpen={configViewTarget !== null}
+            onClose={() => setConfigViewTarget(null)}
+            target={configViewTarget}
+          />
+          {isOperatorBundleInstallChoiceManagedLayout && (
+            <>
+              <CapabilityOperatorRecommendedSettingsModal
+                canManageAutopilot={canManageAutopilot}
+                isOpen={operatorRecommendedSettingsTarget !== null}
+                onClose={() => setOperatorRecommendedSettingsTarget(null)}
+                target={operatorRecommendedSettingsTarget}
+              />
+            </>
+          )}
+        </>
       )}
       {usesEnforcementCopy ? (
         <>
           <CapabilityOperatorOptOutModal
-            copyVariant="enforcement"
+            copyVariant={
+              isOperatorBundleInstallChoiceManagedLayout ? 'configuration-policy' : 'enforcement'
+            }
             isOpen={operatorOptOutTarget !== null}
             onClose={() => setOperatorOptOutTarget(null)}
             onConfirm={handleConfirmOperatorOptOut}

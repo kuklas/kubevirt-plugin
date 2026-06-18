@@ -10,51 +10,53 @@ export const getOperatorHelpDescription = (
 ): string => {
   const descriptions: Partial<Record<VirtualizationFeatureOperators, string>> = {
     'cluster-kube-descheduler-operator': t(
-      'Load Aware Descheduler balances VM distribution across the cluster Nodes based on CPU utilization and Node CPU pressure.',
+      'Balance workload distribution automatically based on CPU utilization and node CPU pressure.',
     ),
     'cluster-logging': t(
-      'Collects, stores, and forwards cluster and application logs for troubleshooting and compliance.',
+      'Collect, store, and forward cluster and application logs to simplify troubleshooting and compliance.',
     ),
     'cluster-observability-operator': t(
-      'Delivers real-time, in-depth metrics and a fully functional Cluster Health Dashboard.',
+      'Track real-time, in-depth metrics using dedicated performance dashboards.',
     ),
     'fence-agents-remediation': t(
       'The Fence Agents Remediation Operator uses well-known agents to fence and remediate unhealthy nodes.',
     ),
     'kubernetes-nmstate-operator': t(
-      'OpenShift Container Platform uses nmstate to report on and configure the state of the node network.',
+      'Manage the underlying host network configuration for all nodes in your cluster using standard Kubernetes APIs.',
     ),
     'local-storage-operator': t(
-      'Provisions persistent volumes from local disks on cluster nodes for workloads that need local storage.',
+      'Provision persistent volumes from local disks on your cluster nodes.',
     ),
     'loki-operator': t(
-      'Provides a scalable log aggregation backend for cluster and virtualization monitoring.',
+      'Store and manage cluster and virtualization logs using a horizontally scalable, highly available, multi-tenant log aggregation backend.',
     ),
     'metallb-operator': t(
-      'Exposes services on bare-metal clusters with load balancer IP addresses.',
+      'Expose services on bare-metal clusters with load balancer IP addresses.',
     ),
     'mtv-operator': t(
-      'Migrates virtual machines from VMware, Red Hat Virtualization, or OpenStack into OpenShift Virtualization.',
+      'Migrate VMs from VMware, Red Hat Virtualization, or OpenStack into OpenShift Virtualization.',
     ),
     'multicluster-engine': t(
-      'Creates, imports, and manages OpenShift clusters from a central hub cluster.',
+      'Create, import, and manage OpenShift clusters from a central hub cluster.',
     ),
-    'netobserv-operator': t('Network flows collector and monitoring solution.'),
+    'netobserv-operator': t('Monitor network flows and communication paths across a cluster.'),
     'node-feature-discovery': t(
-      'Detects hardware capabilities on nodes so schedulers can place workloads on suitable hosts.',
+      'Identify and label specific hardware capabilities across your nodes to ensure workloads are scheduled on the right hosts.',
     ),
     'node-healthcheck-operator': t(
-      'Detect failed Nodes and trigger remediation with a remediation operator.',
+      'Detect failed nodes automatically and trigger remediation with a remediation operator.',
     ),
     'node-maintenance-operator': t(
       'Safely drains workloads from a node before planned maintenance or reboot.',
     ),
     'numaresources-operator': t(
-      'Configures NUMA-aware scheduling to improve performance for virtualization workloads.',
+      'Configure NUMA-aware scheduling to improve performance for virtualization workloads.',
     ),
-    'oadp-operator': t('Enables backup and restore of cluster resources and persistent volumes.'),
+    'oadp-operator': t(
+      'Protect cluster resources and persistent data volumes with backup and restore capabilities.',
+    ),
     'openshift-sandboxed-containers-operator': t(
-      'Runs selected workloads in lightweight virtual machines using Kata Containers.',
+      'Run selected workloads in lightweight VMs using Kata Containers for enhanced security.',
     ),
   };
 

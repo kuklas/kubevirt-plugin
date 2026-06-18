@@ -3,30 +3,40 @@ import { TFunction } from 'i18next';
 import {
   DESCHEDULER_OPERATOR_NAME,
   FENCE_AGENTS_OPERATOR_NAME,
+  NMSTATE_OPERATOR_NAME,
   NODE_HEALTH_OPERATOR_NAME,
 } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/constants';
 import { VirtualizationFeatureOperators } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/types';
 
 import { CapabilityId, PLATFORM_CAPABILITY_IDS } from './capabilityIds';
+import { DRIFT_DEMO_PREALIGNED_MANAGED_ASSETS_BY_ID } from './managedObjectAlignmentDemo';
 import { CapabilityInstallStatus } from './types';
+
+export type DemoBundleInstallMode = 'advanced' | 'recommended';
 
 export type DemoScenarioId =
   | 'all-healthy-autopilot-off'
   | 'all-healthy-autopilot-on'
   | 'all-healthy-needs-operator-config'
   | 'all-missing-autopilot-off'
+  | 'custom-all-recommended'
   | 'degraded-autopilot-off'
   | 'degraded-autopilot-on'
   | 'disconnected-incomplete-catalog'
   | 'global-autopilot-off'
   | 'ha-alternative-demo'
+  | 'ha-nmstate-manual-ignored'
+  | 'ha-nmstate-manual-new-rec'
+  | 'ha-nmstate-reapplied'
   | 'installing'
   | 'live'
   | 'loading'
   | 'no-permissions-autopilot-off'
   | 'no-permissions-autopilot-on'
   | 'partial-autopilot-off'
-  | 'partial-autopilot-on-no-permissions';
+  | 'partial-autopilot-on-no-permissions'
+  | 'partial-ha-host-installed'
+  | 'partial-ha-host-installing';
 
 export type DemoScenario = {
   alternativeOperatorsById?: Partial<
@@ -35,17 +45,31 @@ export type DemoScenario = {
   autopilotById?: Partial<Record<CapabilityId, boolean>>;
   /** Internal demo only: overrides cluster RBAC for autopilot and card controls. */
   canManageAutopilot?: boolean;
+  /** Opens install-choice UI on Custom selection instead of Virtualization bundle. */
+  defaultBundleInstallMode?: DemoBundleInstallMode;
   description: string;
   id: DemoScenarioId;
+  /** Demo: include optional conditional assets as applied when capabilities are healthy. */
+  includeConditionalAssetsWhenHealthy?: boolean;
   /** Platform-level autopilot switch — independent of per-card toggle values. */
   isGlobalAutopilotEnabled?: boolean;
   label: string;
   loaded: boolean;
   /** Operators with real post-install configuration UI to surface in demo (e.g. descheduler threshold). */
   operatorAdditionalConfigPending?: VirtualizationFeatureOperators[];
+  /** Managed objects marked aligned on scenario load (suppresses drift demo warnings). */
+  prealignedManagedAssetsById?: Partial<Record<CapabilityId, Record<string, boolean>>>;
   /** Internal demo only: disconnected preflight checklist required before install. */
   requiresDisconnectedPreflight?: boolean;
   savedAutopilotById?: Partial<Record<CapabilityId, boolean>>;
+  /** Operators using custom configuration when the scenario loads. */
+  seedDisabledOperatorsById?: Partial<
+    Record<CapabilityId, Partial<Record<VirtualizationFeatureOperators, boolean>>>
+  >;
+  /** Operators that already ignored the current recommendation when the scenario loads. */
+  seedIgnoredOperatorRecommendations?: Partial<
+    Record<CapabilityId, VirtualizationFeatureOperators[]>
+  >;
   statusByCapability: Record<CapabilityId, CapabilityInstallStatus>;
 };
 
@@ -63,7 +87,6 @@ const allHealthy = (): Record<CapabilityId, CapabilityInstallStatus> =>
     {} as Record<CapabilityId, CapabilityInstallStatus>,
   );
 
-/** Most bundle capabilities active; a few not installed (partial-install demos). */
 const mostlyHealthyPartialMissing = (): Record<CapabilityId, CapabilityInstallStatus> => ({
   'backup-restore': 'missing',
   'high-availability': 'healthy',
@@ -77,6 +100,22 @@ const mostlyHealthyPartialMissing = (): Record<CapabilityId, CapabilityInstallSt
   'virtualization-dashboards': 'missing',
   'vm-migration': 'healthy',
 });
+
+const partialMissingWithHaHostInstalling = (): Record<CapabilityId, CapabilityInstallStatus> => ({
+  ...allMissing(),
+  'high-availability': 'installing',
+  'host-network': 'installing',
+});
+
+const partialMissingWithHaHostHealthy = (): Record<CapabilityId, CapabilityInstallStatus> => ({
+  ...allMissing(),
+  'high-availability': 'healthy',
+  'host-network': 'healthy',
+});
+
+const nmstateManualDisabledOperators = {
+  'host-network': { [NMSTATE_OPERATOR_NAME]: true },
+} as const;
 
 const allAutopilotOn = (): Record<CapabilityId, boolean> =>
   allCapabilityIds.reduce(
@@ -228,6 +267,20 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
   },
   {
     autopilotById: allAutopilotOn(),
+    defaultBundleInstallMode: 'advanced',
+    description: t(
+      'All features installed with Custom selection open. Every feature and operator shows Recommended configuration with no warnings.',
+    ),
+    id: 'custom-all-recommended',
+    includeConditionalAssetsWhenHealthy: true,
+    isGlobalAutopilotEnabled: true,
+    label: t('Custom: all recommended'),
+    loaded: true,
+    prealignedManagedAssetsById: { ...DRIFT_DEMO_PREALIGNED_MANAGED_ASSETS_BY_ID },
+    statusByCapability: allHealthy(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
     description: t(
       'All capabilities active, autopilot on — overview panel and table; use Opt out per row to simulate annotation opt-out.',
     ),
@@ -313,6 +366,67 @@ export const getDemoScenarios = (t: TFunction): DemoScenario[] => [
       'host-network': 'healthy',
       'virtualization-dashboards': 'degraded',
     },
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    description: t(
+      'High availability and Host network management are installing. Status shows Installing; configuration is being applied as recommended settings.',
+    ),
+    id: 'partial-ha-host-installing',
+    isGlobalAutopilotEnabled: true,
+    label: t('Partial: HA & host network installing'),
+    loaded: true,
+    statusByCapability: partialMissingWithHaHostInstalling(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    defaultBundleInstallMode: 'advanced',
+    description: t(
+      'High availability uses recommended configuration. NMState uses manual configuration with a new recommendation to review, ignore, or re-apply.',
+    ),
+    id: 'ha-nmstate-manual-new-rec',
+    isGlobalAutopilotEnabled: true,
+    label: t('HA recommended, NMState manual (new rec)'),
+    loaded: true,
+    seedDisabledOperatorsById: { ...nmstateManualDisabledOperators },
+    statusByCapability: partialMissingWithHaHostHealthy(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    defaultBundleInstallMode: 'advanced',
+    description: t(
+      'High availability uses recommended configuration. NMState uses manual configuration and the latest recommendation was ignored.',
+    ),
+    id: 'ha-nmstate-manual-ignored',
+    isGlobalAutopilotEnabled: true,
+    label: t('HA recommended, NMState ignored rec'),
+    loaded: true,
+    seedDisabledOperatorsById: { ...nmstateManualDisabledOperators },
+    seedIgnoredOperatorRecommendations: { 'host-network': [NMSTATE_OPERATOR_NAME] },
+    statusByCapability: partialMissingWithHaHostHealthy(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    defaultBundleInstallMode: 'advanced',
+    description: t(
+      'High availability and NMState both use recommended configuration after the user re-applied recommended settings for NMState.',
+    ),
+    id: 'ha-nmstate-reapplied',
+    isGlobalAutopilotEnabled: true,
+    label: t('HA & NMState re-applied recommended'),
+    loaded: true,
+    statusByCapability: partialMissingWithHaHostHealthy(),
+  },
+  {
+    autopilotById: allAutopilotOn(),
+    description: t(
+      'High availability and Host network management are installed. Status shows Succeeded and configuration shows Recommended for both features and their operators.',
+    ),
+    id: 'partial-ha-host-installed',
+    isGlobalAutopilotEnabled: true,
+    label: t('Partial: HA & host network installed'),
+    loaded: true,
+    statusByCapability: partialMissingWithHaHostHealthy(),
   },
   {
     autopilotById: allAutopilotOn(),

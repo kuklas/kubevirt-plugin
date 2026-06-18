@@ -10,6 +10,7 @@ import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCap
 import { AdvancedBundleSelection } from '../utils/advancedBundleSelection';
 import { filterCapabilityOperatorRows } from '../utils/filterCapabilityInventoryItems';
 import { getCapabilityOperatorRows } from '../utils/getCapabilityOperatorOverview';
+import { isInstallChoiceCustomOperatorPicker } from '../utils/inventoryLayoutVariants';
 import {
   getInventoryManagementColumnLabel,
   InventoryTableCopyVariant,
@@ -24,7 +25,9 @@ import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
 import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityOperatorExpandableRow from './CapabilityOperatorExpandableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import { OperatorRecommendedSettingsViewTarget } from './CapabilityOperatorRecommendedSettingsModal';
 import CapabilityOperatorTableColGroup from './CapabilityOperatorTableColGroup';
+import ConfigurationColumnHeader from './ConfigurationColumnHeader';
 
 type CapabilityOperatorsExpandedSectionProps = {
   bundleSelection?: AdvancedBundleSelection;
@@ -38,6 +41,9 @@ type CapabilityOperatorsExpandedSectionProps = {
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
   onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
+  onRequestViewOperatorRecommendedSettings?: (
+    target: OperatorRecommendedSettingsViewTarget,
+  ) => void;
   onToggleAssetAutopilot: (assetName: string, enabled: boolean) => void;
 };
 
@@ -53,6 +59,7 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
   onRequestViewConfiguration,
+  onRequestViewOperatorRecommendedSettings,
   onToggleAssetAutopilot,
 }) => {
   const { t } = useKubevirtTranslation();
@@ -60,6 +67,10 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
   const showManagementColumn = showsOperatorManagementColumn(copyVariant, layoutVariantId);
   const isOperatorsOnlyCopy = isOperatorsOnlyCopyVariant(copyVariant);
   const showBundleSelection = Boolean(bundleSelection && onBundleSelectionChange);
+  const isInstallChoiceOperatorPicker = isInstallChoiceCustomOperatorPicker(
+    layoutVariantId,
+    showBundleSelection,
+  );
   const isLiveScenario = scenarioId === 'live';
   const { operatorDetailsMap } = useVirtualizationFeaturesContext();
   const { alternativeOperatorsById, disabledOperatorsById, setOperatorAlternativeSolution } =
@@ -106,6 +117,8 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
     'virt-platform-capability-operators-panel__table',
     isOperatorsOnlyCopy && 'virt-platform-capability-operators-panel__table--operators-only',
     showBundleSelection && 'virt-platform-capability-operators-panel__table--with-selection',
+    isInstallChoiceOperatorPicker &&
+      'virt-platform-capability-operators-panel__table--install-choice-picker',
   ]
     .filter(Boolean)
     .join(' ');
@@ -119,7 +132,11 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
         variant={TableVariant.compact}
       >
         <CapabilityOperatorTableColGroup
-          showManagementColumn={showsOperatorSecondaryInventoryColumn(copyVariant, layoutVariantId)}
+          showManagementColumn={
+            !isInstallChoiceOperatorPicker &&
+            showsOperatorSecondaryInventoryColumn(copyVariant, layoutVariantId)
+          }
+          installChoicePicker={isInstallChoiceOperatorPicker}
           showSelectionColumn={showBundleSelection}
         />
         <Thead>
@@ -136,25 +153,42 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
                 {t('Operator')}
               </span>
             </Th>
-            <Th className="virt-platform-operator-table__version-cell">{t('Version')}</Th>
-            <Th className="virt-platform-operator-table__update-plan-cell">{t('Update plan')}</Th>
-            <Th className="virt-platform-operator-table__installed-cell">{t('Installed')}</Th>
-            {showManagementColumn && (
-              <Th className="virt-platform-operator-table__management-cell">
-                {copyVariant === 'enforcement' ? (
-                  <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
-                ) : (
-                  getInventoryManagementColumnLabel(copyVariant, t, layoutVariantId)
+            {isInstallChoiceOperatorPicker ? (
+              <>
+                <Th className="virt-platform-operator-table__status-cell">{t('Status')}</Th>
+                <Th className="virt-platform-operator-table__configuration-cell">
+                  <ConfigurationColumnHeader />
+                </Th>
+                <Th
+                  className="virt-platform-operator-table__actions-cell"
+                  screenReaderText={t('Actions')}
+                />
+              </>
+            ) : (
+              <>
+                <Th className="virt-platform-operator-table__version-cell">{t('Version')}</Th>
+                <Th className="virt-platform-operator-table__update-plan-cell">
+                  {t('Update plan')}
+                </Th>
+                <Th className="virt-platform-operator-table__installed-cell">{t('Installed')}</Th>
+                {showManagementColumn && (
+                  <Th className="virt-platform-operator-table__management-cell">
+                    {copyVariant === 'enforcement' ? (
+                      <CapabilityInventoryManagementColumnHeader copyVariant={copyVariant} />
+                    ) : (
+                      getInventoryManagementColumnLabel(copyVariant, t, layoutVariantId)
+                    )}
+                  </Th>
                 )}
-              </Th>
+                <Th className="virt-platform-operator-table__lifecycle-status-cell">
+                  {t('Operator status')}
+                </Th>
+                <Th
+                  className="virt-platform-operator-table__actions-cell"
+                  screenReaderText={t('Actions')}
+                />
+              </>
             )}
-            <Th className="virt-platform-operator-table__lifecycle-status-cell">
-              {t('Operator status')}
-            </Th>
-            <Th
-              className="virt-platform-operator-table__actions-cell"
-              screenReaderText={t('Actions')}
-            />
           </Tr>
         </Thead>
         {operatorRows.map((operatorRow, index) => (
@@ -169,12 +203,14 @@ const CapabilityOperatorsExpandedSection: FC<CapabilityOperatorsExpandedSectionP
             disabledAssets={disabledAssets}
             disabledOperators={disabledOperators}
             isExpanded={expandedOperatorIds.has(operatorRow.operatorName)}
+            isInstallChoiceOperatorPicker={isInstallChoiceOperatorPicker}
             key={operatorRow.operatorName}
             onBundleSelectionChange={onBundleSelectionChange}
             onRequestAssetOptOut={onRequestAssetOptOut}
             onRequestOperatorOptOut={onRequestOperatorOptOut}
             onRequestOperatorUninstall={onRequestOperatorUninstall}
             onRequestViewConfiguration={onRequestViewConfiguration}
+            onRequestViewOperatorRecommendedSettings={onRequestViewOperatorRecommendedSettings}
             onToggleAssetAutopilot={onToggleAssetAutopilot}
             onToggleExpand={() => toggleOperatorExpanded(operatorRow.operatorName)}
             operatorRow={operatorRow}

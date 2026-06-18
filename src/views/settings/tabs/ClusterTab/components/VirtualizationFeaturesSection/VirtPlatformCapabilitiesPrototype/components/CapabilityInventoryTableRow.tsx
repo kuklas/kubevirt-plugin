@@ -18,13 +18,18 @@ import { filterBundleOperatorNames } from '../utils/capabilityOperatorConstants'
 import { getCapabilityAutopilotDisplay } from '../utils/getCapabilityAutopilotDisplay';
 import { getMissingOperatorsForCapability } from '../utils/getCapabilityOperatorOverview';
 import {
+  getInventoryNameColumnLabel,
+  getSelectItemLabel,
+} from '../utils/getInventoryCapabilityTerminology';
+import { isInstallChoiceCustomOperatorPicker } from '../utils/inventoryLayoutVariants';
+import {
   getCapabilityTableColumnCount,
   getFeatureStatusColumnVariant,
   getInventoryManagementColumnLabel,
   InventoryTableCopyVariant,
   isOperatorsOnlyCopyVariant,
+  showsFeatureInstalledColumn,
   showsManagedObjectsColumn,
-  usesSplitInstalledStatusLayout,
 } from '../utils/inventoryTableCopyVariant';
 import { resolveCapabilityAssetStates } from '../utils/resolveCapabilityAssetStates';
 import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
@@ -35,11 +40,13 @@ import CapabilityAssetsExpandedPanel from './CapabilityAssetsExpandedPanel';
 import CapabilityAutopilotCell from './CapabilityAutopilotCell';
 import CapabilityCardHelpIcon from './CapabilityCardHelpIcon';
 import CapabilityEnforcementCell from './CapabilityEnforcementCell';
+import CapabilityFeatureConfigurationModeCell from './CapabilityFeatureConfigurationModeCell';
+import CapabilityFeatureEcosystemStatusCell from './CapabilityFeatureEcosystemStatusCell';
 import CapabilityFeatureInstalledCountCell from './CapabilityFeatureInstalledCountCell';
-import CapabilityFeatureStatusCell from './CapabilityFeatureStatusCell';
 import CapabilityInventoryTableRowActionsMenu from './CapabilityInventoryTableRowActionsMenu';
 import CapabilityOperatorCell from './CapabilityOperatorCell';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import { OperatorRecommendedSettingsViewTarget } from './CapabilityOperatorRecommendedSettingsModal';
 import CapabilityOperatorStatusCell from './CapabilityOperatorStatusCell';
 
 type CapabilityInventoryTableRowProps = {
@@ -58,6 +65,9 @@ type CapabilityInventoryTableRowProps = {
   onRequestOptOut: (capability: CapabilityInventoryItem) => void;
   onRequestUninstallAll: (capability: CapabilityInventoryItem) => void;
   onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
+  onRequestViewOperatorRecommendedSettings?: (
+    target: OperatorRecommendedSettingsViewTarget,
+  ) => void;
   onResumeEnforcement?: (id: CapabilityId) => void;
   onToggleExpand: () => void;
   rowIndex: number;
@@ -79,6 +89,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
   onRequestOptOut,
   onRequestUninstallAll,
   onRequestViewConfiguration,
+  onRequestViewOperatorRecommendedSettings,
   onResumeEnforcement,
   onToggleExpand,
   rowIndex,
@@ -88,13 +99,14 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
   const { layoutVariantId, scenarioId } = useVirtCapabilityDemo();
   const isLiveScenario = scenarioId === 'live';
   const { operatorDetailsMap } = useVirtualizationFeaturesContext();
-  const splitInstalledStatusLayout = usesSplitInstalledStatusLayout(copyVariant, layoutVariantId);
+  const featureInstalledColumn = showsFeatureInstalledColumn(copyVariant, layoutVariantId);
   const statusColumnVariant = getFeatureStatusColumnVariant(copyVariant, layoutVariantId);
   const showManagementColumn = showsManagedObjectsColumn(copyVariant, layoutVariantId);
   const tableColumnCount = getCapabilityTableColumnCount(copyVariant, layoutVariantId);
   const showBundleSelection = Boolean(bundleSelection && onBundleSelectionChange);
   const totalColumnCount = tableColumnCount + (showBundleSelection ? 1 : 0);
   const { t } = useKubevirtTranslation();
+  const nameColumnLabel = getInventoryNameColumnLabel(layoutVariantId, t);
   const {
     alternativeOperatorsById,
     disabledAssetsById,
@@ -122,7 +134,21 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
   const hasAssets = assets.length > 0;
   const hasOperators = filterBundleOperatorNames(capability.operators).length > 0;
   const isOptedOut = !capability.autopilotEnabled;
-  const isExpandable = isOperatorsOnlyCopy ? hasOperators : hasOperators || hasAssets;
+  const isInstallChoicePicker = isInstallChoiceCustomOperatorPicker(
+    layoutVariantId,
+    showBundleSelection,
+  );
+  const isExpandable = (() => {
+    if (isInstallChoicePicker) {
+      return hasOperators;
+    }
+
+    if (isOperatorsOnlyCopy) {
+      return hasOperators;
+    }
+
+    return hasOperators || hasAssets;
+  })();
   const selectableOperatorNames = useMemo(
     () =>
       getMissingOperatorsForCapability(
@@ -185,7 +211,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
                     ),
                   )
                 }
-                aria-label={t('Select {{feature}}', { feature: capability.title })}
+                aria-label={getSelectItemLabel(layoutVariantId, t, capability.title)}
                 id={`virt-platform-bundle-feature-${capability.id}`}
                 isChecked={featureCheckboxCheckedState}
                 isDisabled={isFeatureFullyInstalled}
@@ -193,7 +219,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
             )}
           </Td>
         )}
-        <Td className="virt-platform-cascade-table__name-cell" dataLabel={t('Features')}>
+        <Td className="virt-platform-cascade-table__name-cell" dataLabel={nameColumnLabel}>
           <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
             <FlexItem>
               <span className="virt-platform-capability-table__capability-name">
@@ -205,22 +231,22 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
             </FlexItem>
           </Flex>
         </Td>
-        <Td className="virt-platform-cascade-table__installed-cell" dataLabel={t('Installed')}>
-          {splitInstalledStatusLayout ? (
+        {statusColumnVariant === 'status-and-configuration' && (
+          <>
+            <Td className="virt-platform-cascade-table__status-cell" dataLabel={t('Status')}>
+              <CapabilityFeatureEcosystemStatusCell capability={capability} />
+            </Td>
+            <Td
+              className="virt-platform-cascade-table__configuration-cell"
+              dataLabel={t('Configuration')}
+            >
+              <CapabilityFeatureConfigurationModeCell capability={capability} />
+            </Td>
+          </>
+        )}
+        {featureInstalledColumn && (
+          <Td className="virt-platform-cascade-table__installed-cell" dataLabel={t('Installed')}>
             <CapabilityFeatureInstalledCountCell
-              canManageAutopilot={canManageAutopilot}
-              capability={capability}
-            />
-          ) : (
-            <CapabilityOperatorCell capability={capability} />
-          )}
-        </Td>
-        {statusColumnVariant === 'operator-configuration' && (
-          <Td
-            className="virt-platform-cascade-table__status-cell"
-            dataLabel={t('Status (Operator / Configuration)')}
-          >
-            <CapabilityFeatureStatusCell
               canManageAutopilot={canManageAutopilot}
               capability={capability}
             />
@@ -229,6 +255,11 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
         {statusColumnVariant === 'operator-only' && (
           <Td className="virt-platform-cascade-table__status-cell" dataLabel={t('Status')}>
             <CapabilityOperatorStatusCell capability={capability} />
+          </Td>
+        )}
+        {!statusColumnVariant && (
+          <Td className="virt-platform-cascade-table__installed-cell" dataLabel={t('Installed')}>
+            <CapabilityOperatorCell capability={capability} />
           </Td>
         )}
         {showManagementColumn && (
@@ -280,6 +311,7 @@ const CapabilityInventoryTableRow: FC<CapabilityInventoryTableRowProps> = ({
                 onRequestOperatorOptOut={onRequestOperatorOptOut}
                 onRequestOperatorUninstall={onRequestOperatorUninstall}
                 onRequestViewConfiguration={onRequestViewConfiguration}
+                onRequestViewOperatorRecommendedSettings={onRequestViewOperatorRecommendedSettings}
               />
             </ExpandableRowContent>
           </Td>

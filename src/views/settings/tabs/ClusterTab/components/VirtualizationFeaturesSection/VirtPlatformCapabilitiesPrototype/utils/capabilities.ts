@@ -54,7 +54,7 @@ const capabilityCopy = (
 > => ({
   'backup-restore': {
     description: t(
-      'Backup and restore cluster resources and persistent volumes (optional; not selected in the Assisted Installer virtualization bundle by default).',
+      'Backup and restore cluster resources and persistent volumes. Safeguard critical cluster resources and persistent volumes against accidental loss or system failures.',
     ),
     helpBody: t(
       'The OpenShift API for Data Protection (OADP) Operator enables backup and recovery. Install separately if needed.',
@@ -71,7 +71,9 @@ const capabilityCopy = (
     title: t('High availability'),
   },
   'host-network': {
-    description: t('Consistent host networking configuration across cluster nodes (NMState).'),
+    description: t(
+      'Configure and maintain consistent host networking configuration across cluster nodes using NMState.',
+    ),
     helpBody: t(
       'OpenShift Container Platform uses nmstate to report on and configure the state of the node network.',
     ),
@@ -80,7 +82,7 @@ const capabilityCopy = (
   'load-balancing': {
     advancedSettingsLabel: t('Load balancing settings'),
     description: t(
-      'Optimizes VM placement and provides load balancer services for bare-metal clusters.',
+      'Optimize VM placement and provide load balancer services for bare-metal clusters.',
     ),
     helpBody: t(
       'Includes Kube Descheduler and MetalLB Operators installed with the Assisted Installer virtualization bundle.',
@@ -88,14 +90,18 @@ const capabilityCopy = (
     title: t('Load balancing'),
   },
   'local-storage': {
-    description: t('Persistent storage using local volumes on cluster nodes.'),
+    description: t(
+      'Provision persistent storage using local volumes directly on your cluster nodes.',
+    ),
     helpBody: t(
       'The Local Storage Operator allows provisioning persistent volumes from local disks. Often activated with OpenShift Virtualization.',
     ),
     title: t('Storage on local disks'),
   },
   'multicluster-engine': {
-    description: t('Create, import, and manage multiple OpenShift clusters from this hub cluster.'),
+    description: t(
+      'Create, import, and manage multiple OpenShift clusters from a single, centralized hub cluster.',
+    ),
     helpBody: t(
       'Multicluster engine is included when you select the Virtualization bundle in the Assisted Installer on console.redhat.com.',
     ),
@@ -103,7 +109,7 @@ const capabilityCopy = (
   },
   'node-feature-discovery': {
     description: t(
-      'Detects hardware features on nodes for scheduling (Developer Preview in Assisted Installer).',
+      'Leverage specific node hardware features for smarter workload scheduling. (Developer Preview in Assisted Installer).',
     ),
     helpBody: t(
       'Node Feature Discovery Operator labels nodes with hardware capabilities. Bundled with virtualization on console.redhat.com.',
@@ -111,14 +117,16 @@ const capabilityCopy = (
     title: t('Hardware-aware scheduling'),
   },
   numa: {
-    description: t('NUMA-aware scheduling to improve workload performance on NUMA systems.'),
+    description: t(
+      'Deploy high-performance workloads with optimal efficiency using NUMA-aware scheduling.',
+    ),
     helpBody: t(
       'The NUMA Resources Operator configures topology-aware scheduling for virtualization workloads.',
     ),
     title: t('NUMA-aware scheduling'),
   },
   'sandboxed-containers': {
-    description: t('Run workloads in lightweight virtual machines using Kata Containers.'),
+    description: t('Run workloads in lightweight VMs using Kata Containers for enhanced security.'),
     helpBody: t(
       'OpenShift sandboxed containers Operator is selected with the Virtualization bundle in the Assisted Installer.',
     ),
@@ -126,7 +134,7 @@ const capabilityCopy = (
   },
   'virtualization-dashboards': {
     description: t(
-      'Metrics, logging, network flows, and virtualization dashboards for monitoring workloads.',
+      'Monitor workload health and performance using metrics, logging, network flows, and virtualization dashboards.',
     ),
     helpBody: t(
       'Groups Cluster Observability, Loki, OpenShift Logging, and Network Observability Operators as one virtualization dashboards feature.',

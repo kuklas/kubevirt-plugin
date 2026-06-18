@@ -6,6 +6,7 @@ export type InventoryLayoutVariantId =
   | 'features-configuration-tab'
   | 'nested-inventory'
   | 'operator-bundle-catalog'
+  | 'operator-bundle-install-choice-managed'
   | 'operator-bundle-install-choice'
   | 'operator-bundle-managed'
   | 'operator-bundle';
@@ -45,13 +46,30 @@ export const usesOperatorsOnlyCatalogInventory = (
   layoutVariantId: InventoryLayoutVariantId,
 ): boolean => layoutVariantId === 'operator-bundle-catalog';
 
+export const usesOperatorBundleInstallChoiceManagedInventory = (
+  layoutVariantId: InventoryLayoutVariantId,
+): boolean => layoutVariantId === 'operator-bundle-install-choice-managed';
+
 export const usesOperatorBundleInstallChoiceInventory = (
   layoutVariantId: InventoryLayoutVariantId,
-): boolean => layoutVariantId === 'operator-bundle-install-choice';
+): boolean =>
+  layoutVariantId === 'operator-bundle-install-choice' ||
+  usesOperatorBundleInstallChoiceManagedInventory(layoutVariantId);
+
+export const isInstallChoiceCustomOperatorPicker = (
+  layoutVariantId: InventoryLayoutVariantId,
+  showBundleSelection: boolean,
+): boolean => showBundleSelection && usesOperatorBundleInstallChoiceInventory(layoutVariantId);
 
 export const usesOperatorBundleManagedInventory = (
   layoutVariantId: InventoryLayoutVariantId,
 ): boolean => layoutVariantId === 'operator-bundle-managed';
+
+export const usesOperatorBundleManagedObjectsPresentation = (
+  layoutVariantId: InventoryLayoutVariantId,
+): boolean =>
+  usesOperatorBundleManagedInventory(layoutVariantId) ||
+  usesOperatorBundleInstallChoiceManagedInventory(layoutVariantId);
 
 export const hidesStopManagingActions = (layoutVariantId: InventoryLayoutVariantId): boolean =>
   usesOperatorBundleManagedInventory(layoutVariantId);
@@ -146,10 +164,17 @@ export const getInventoryLayoutVariants = (t: TFunction): InventoryLayoutVariant
   },
   {
     description: t(
-      'Recommended features settings tab with Preview features; radio to choose recommended bundle or advanced feature and operator picker.',
+      'Recommended features settings tab with Preview features; radio to choose Virtualization bundle or custom feature and operator picker.',
     ),
     id: 'operator-bundle-install-choice',
     label: t('Operator bundle install choice'),
+  },
+  {
+    description: t(
+      'Recommended features settings tab with Preview features; install choice with configured objects and managed configuration in the custom selection table.',
+    ),
+    id: 'operator-bundle-install-choice-managed',
+    label: t('Operator bundle install choice with managed objects'),
   },
   {
     description: t(

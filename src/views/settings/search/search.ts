@@ -1,7 +1,11 @@
 import { idIsHighlighted } from '@kubevirt-utils/components/SearchItem/useIsHighlighted';
 import { VIRTUALIZATION_PATHS } from '@kubevirt-utils/constants/constants';
 import { t } from '@kubevirt-utils/hooks/useKubevirtTranslation';
-import { SettingsTabsLayoutMode } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
+import { usesCapabilityInventoryTerminology } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/getInventoryCapabilityTerminology';
+import {
+  InventoryLayoutVariantId,
+  SettingsTabsLayoutMode,
+} from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/VirtPlatformCapabilitiesPrototype/utils/inventoryLayoutVariants';
 import {
   SearchItem,
   SearchItemGetter,
@@ -77,16 +81,22 @@ const getFeaturesConfigurationTabIds: SearchItemGetter = () => [
   ...getPreviewFeaturesTabIds(),
 ];
 
-const getRecommendedVirtualizationFeaturesTabIds: SearchItemGetter = () => [
+const getRecommendedVirtualizationFeaturesTabIds = (
+  layoutVariantId?: InventoryLayoutVariantId,
+): SearchItem[] => [
   {
     id: FEATURES_CONFIGURATION_TAB_IDS.recommendedVirtualizationFeatures,
-    title: t('Recommended features'),
+    title:
+      layoutVariantId && usesCapabilityInventoryTerminology(layoutVariantId)
+        ? t('Recommended capabilities')
+        : t('Recommended features'),
   },
   { id: CLUSTER_TAB_IDS.loadBalance, title: t('Load balance') },
 ];
 
 export const getSettingsSearchItems = (
   layoutMode: SettingsTabsLayoutMode = 'default',
+  layoutVariantId?: InventoryLayoutVariantId,
 ): SearchItemWithTab[] => {
   const tabsIds: { [key: string]: SearchItem[] } = (() => {
     if (layoutMode === 'features-configuration') {
@@ -111,7 +121,8 @@ export const getSettingsSearchItems = (
             item.id !== CLUSTER_TAB_IDS.loadBalance,
         ),
         features: getPreviewFeaturesTabIds(),
-        'recommended-virtualization-features': getRecommendedVirtualizationFeaturesTabIds(),
+        'recommended-virtualization-features':
+          getRecommendedVirtualizationFeaturesTabIds(layoutVariantId),
         user: getUserTabIds(),
       };
     }

@@ -5,8 +5,10 @@ import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTransla
 import { Divider, Flex, FlexItem, SearchInput } from '@patternfly/react-core';
 import { PopoverPosition } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { filterBundleOperatorNames } from '../utils/capabilityOperatorConstants';
 import { getCapabilityInstallSummaryHint } from '../utils/getCapabilitySummaryText';
+import { getSearchFeaturesOperatorsLabel } from '../utils/getInventoryCapabilityTerminology';
 import { getOperatorCatalogLabel } from '../utils/getOperatorCatalogLabel';
 import { CapabilityInventoryItem } from '../utils/types';
 
@@ -38,6 +40,8 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
   showGlobalAutopilotControl = true,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const searchLabel = getSearchFeaturesOperatorsLabel(layoutVariantId, t);
 
   const operatorsByCapability = useMemo(
     () =>
@@ -88,10 +92,10 @@ const BundleOperatorsInstallBar: FC<BundleOperatorsInstallBarProps> = ({
           </FlexItem>
           <FlexItem className="virt-platform-capability-toolbar__feature-search">
             <SearchInput
-              aria-label={t('Search features and operators')}
+              aria-label={searchLabel}
               onChange={(_event, value) => onFeatureSearchChange(value)}
               onClear={() => onFeatureSearchChange('')}
-              placeholder={t('Search features and operators')}
+              placeholder={searchLabel}
               value={featureSearch}
             />
           </FlexItem>

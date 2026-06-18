@@ -24,8 +24,9 @@ export const useSettingsTabs = () => {
     settingsTabsLayoutMode === 'recommended-virtualization-features';
 
   const tabs = useMemo(
-    () => getTabs(isAdmin, t, settingsTabsLayoutMode).filter((tab) => tab.isEnabled),
-    [isAdmin, settingsTabsLayoutMode, t],
+    () =>
+      getTabs(isAdmin, t, settingsTabsLayoutMode, layoutVariantId).filter((tab) => tab.isEnabled),
+    [isAdmin, layoutVariantId, settingsTabsLayoutMode, t],
   );
 
   const getActiveTabFromURL = useCallback(() => {

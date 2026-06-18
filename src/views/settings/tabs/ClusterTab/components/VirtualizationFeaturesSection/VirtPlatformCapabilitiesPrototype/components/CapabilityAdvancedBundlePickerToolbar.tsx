@@ -7,6 +7,7 @@ import {
 } from '@patternfly/react-component-groups/dist/dynamic/BulkSelect';
 import { Flex, FlexItem, SearchInput } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import {
   AdvancedBundleSelection,
   getFilteredBundleOperatorNames,
@@ -19,6 +20,10 @@ import {
 import { buildOperatorsToInstall } from '../utils/buildOperatorsToInstall';
 import { AdvancedBundleInstallFilter } from '../utils/filterAdvancedBundleInventoryItems';
 import { BundleFeatureSummary } from '../utils/getBundleFeatureSummaries';
+import {
+  getInventoryItemCountLabel,
+  getSearchFeaturesOperatorsLabel,
+} from '../utils/getInventoryCapabilityTerminology';
 import { useInstallPlatformBundle } from '../utils/useInstallPlatformBundle';
 
 import CapabilityAdvancedBundleInstallFilterSelect from './CapabilityAdvancedBundleInstallFilterSelect';
@@ -46,6 +51,8 @@ const CapabilityAdvancedBundlePickerToolbar: FC<CapabilityAdvancedBundlePickerTo
   selection,
 }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const searchLabel = getSearchFeaturesOperatorsLabel(layoutVariantId, t);
   const { installBundle } = useInstallPlatformBundle();
 
   const filteredOperatorCount = useMemo(
@@ -117,11 +124,11 @@ const CapabilityAdvancedBundlePickerToolbar: FC<CapabilityAdvancedBundlePickerTo
         </FlexItem>
         <FlexItem className="virt-platform-bundle-install-choice__advanced-search">
           <SearchInput
-            aria-label={t('Search features and operators')}
+            aria-label={searchLabel}
             data-test="virt-platform-advanced-bundle-search"
             onChange={(_event, value) => onSearchChange(value)}
             onClear={() => onSearchChange('')}
-            placeholder={t('Search features and operators')}
+            placeholder={searchLabel}
             value={searchQuery}
           />
         </FlexItem>
@@ -141,7 +148,7 @@ const CapabilityAdvancedBundlePickerToolbar: FC<CapabilityAdvancedBundlePickerTo
         </FlexItem>
       </Flex>
       <FlexItem className="virt-platform-bundle-install-choice__advanced-feature-count">
-        {t('{{count}} features', { count: featureCount })}
+        {getInventoryItemCountLabel(layoutVariantId, t, featureCount)}
       </FlexItem>
     </Flex>
   );

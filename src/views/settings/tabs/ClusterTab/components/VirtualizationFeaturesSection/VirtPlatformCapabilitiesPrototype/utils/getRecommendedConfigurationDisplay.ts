@@ -14,7 +14,13 @@ import { resolveCapabilityAssetStates } from './resolveCapabilityAssetStates';
 import { resolveOperatorAutopilotEnabled } from './resolveOperatorAutopilotEnabled';
 import { CapabilityInventoryItem } from './types';
 
-export type RecommendedConfigurationKind = 'applied' | 'not-applicable' | 'out-of-sync';
+export type RecommendedConfigurationKind =
+  | 'applied'
+  | 'applying'
+  | 'custom-configuration'
+  | 'needs-attention'
+  | 'not-applicable'
+  | 'out-of-sync';
 
 export type RecommendedConfigurationCounts = {
   appliedCount: number;
@@ -33,9 +39,12 @@ export type RecommendedConfigurationDisplay = {
 };
 
 export const RECOMMENDED_CONFIGURATION_SORT_RANK: Record<RecommendedConfigurationKind, number> = {
-  applied: 2,
+  applied: 4,
+  applying: 2,
+  'custom-configuration': 5,
+  'needs-attention': 1,
   'not-applicable': 0,
-  'out-of-sync': 1,
+  'out-of-sync': 3,
 };
 
 const countAssetAlignment = (

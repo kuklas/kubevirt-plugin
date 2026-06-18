@@ -7,14 +7,19 @@ import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/comp
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { useVirtPlatformCapabilitiesAutopilot } from '../context/VirtPlatformCapabilitiesAutopilotContext';
 import { AdvancedBundleSelection } from '../utils/advancedBundleSelection';
+import {
+  getInventoryNameColumnLabel,
+  getNoMatchingInventoryMessage,
+} from '../utils/getInventoryCapabilityTerminology';
 import { getRecommendedInventoryTitle } from '../utils/getRecommendedInventoryTitle';
 import {
   getCapabilityTableColumnCount,
   getFeatureStatusColumnVariant,
   InventoryTableCopyVariant,
+  showsFeatureInstalledColumn,
   showsManagedObjectsColumn,
   showsSecondaryInventoryColumn,
-  usesSplitInstalledStatusLayout,
+  usesStatusConfigurationFeatureColumns,
 } from '../utils/inventoryTableCopyVariant';
 import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 import { useCapabilityInventoryTableSort } from '../utils/useCapabilityInventoryTableSort';
@@ -22,10 +27,11 @@ import { useCapabilityInventoryTableSort } from '../utils/useCapabilityInventory
 import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
 import CapabilityCascadeTableColGroup from './CapabilityCascadeTableColGroup';
-import CapabilityFeatureStatusColumnHeader from './CapabilityFeatureStatusColumnHeader';
 import CapabilityInventoryManagementColumnHeader from './CapabilityInventoryManagementColumnHeader';
 import CapabilityInventoryTableRow from './CapabilityInventoryTableRow';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import { OperatorRecommendedSettingsViewTarget } from './CapabilityOperatorRecommendedSettingsModal';
+import ConfigurationColumnHeader from './ConfigurationColumnHeader';
 import OperatorStatusColumnHeader from './OperatorStatusColumnHeader';
 
 type CapabilityInventoryTableProps = {
@@ -43,6 +49,9 @@ type CapabilityInventoryTableProps = {
   onRequestOptOut: (capability: CapabilityInventoryItem) => void;
   onRequestUninstallAll: (capability: CapabilityInventoryItem) => void;
   onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
+  onRequestViewOperatorRecommendedSettings?: (
+    target: OperatorRecommendedSettingsViewTarget,
+  ) => void;
   onResumeEnforcement?: (id: CapabilityId) => void;
 };
 
@@ -61,6 +70,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
   onRequestOptOut,
   onRequestUninstallAll,
   onRequestViewConfiguration,
+  onRequestViewOperatorRecommendedSettings,
   onResumeEnforcement,
 }) => {
   const { t } = useKubevirtTranslation();
@@ -72,12 +82,19 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
     alternativeOperatorsById,
     disabledAssetsById,
     disabledOperatorsById,
+    ignoredOperatorRecommendationRevisionById,
+    ignoredRecommendationRevisionById,
     isGlobalAutopilotEnabled,
   } = useVirtPlatformCapabilitiesAutopilot();
   const recommendedInventoryTitle = getRecommendedInventoryTitle(layoutVariantId, t);
+  const nameColumnLabel = getInventoryNameColumnLabel(layoutVariantId, t);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
 
-  const splitInstalledStatusLayout = usesSplitInstalledStatusLayout(copyVariant, layoutVariantId);
+  const statusConfigurationLayout = usesStatusConfigurationFeatureColumns(
+    copyVariant,
+    layoutVariantId,
+  );
+  const featureInstalledColumn = showsFeatureInstalledColumn(copyVariant, layoutVariantId);
   const statusColumnVariant = getFeatureStatusColumnVariant(copyVariant, layoutVariantId);
   const showManagementColumn = showsManagedObjectsColumn(copyVariant, layoutVariantId);
   const tableColumnCount = getCapabilityTableColumnCount(copyVariant, layoutVariantId);
@@ -86,16 +103,19 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
 
   const { getSortType, sortedItems } = useCapabilityInventoryTableSort({
     copyVariant,
-    featureStatusSortContext: splitInstalledStatusLayout
-      ? {
-          alignedManagedObjectsById,
-          alternativeOperatorsById,
-          disabledAssetsById,
-          disabledOperatorsById,
-          isLiveScenario,
-          operatorDetailsMap,
-        }
-      : undefined,
+    featureStatusSortContext:
+      statusConfigurationLayout || featureInstalledColumn
+        ? {
+            alignedManagedObjectsById,
+            alternativeOperatorsById,
+            disabledAssetsById,
+            disabledOperatorsById,
+            ignoredOperatorRecommendationRevisionById,
+            ignoredRecommendationRevisionById,
+            isLiveScenario,
+            operatorDetailsMap,
+          }
+        : undefined,
     isGlobalAutopilotEnabled,
     items,
     layoutVariantId,
@@ -118,7 +138,8 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
     <Table
       className={[
         'virt-platform-capability-table',
-        splitInstalledStatusLayout && 'virt-platform-capability-table--split-feature-status',
+        featureInstalledColumn && 'virt-platform-capability-table--split-installed',
+        statusConfigurationLayout && 'virt-platform-capability-table--split-status-configuration',
         showBundleSelection && 'virt-platform-capability-table--with-selection',
       ]
         .filter(Boolean)
@@ -129,9 +150,10 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
       variant={TableVariant.compact}
     >
       <CapabilityCascadeTableColGroup
+        featureStatusColumnVariant={statusColumnVariant}
         showManagementColumn={showsSecondaryInventoryColumn(copyVariant, layoutVariantId)}
         showSelectionColumn={showBundleSelection}
-        usesSplitFeatureStatusLayout={splitInstalledStatusLayout}
+        showsFeatureInstalledColumn={featureInstalledColumn}
       />
       <Thead>
         <Tr>
@@ -143,19 +165,31 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
             />
           )}
           <Th className="virt-platform-cascade-table__name-cell" sort={getSortType(1)}>
-            {t('Features')}
+            {nameColumnLabel}
           </Th>
-          <Th className="virt-platform-cascade-table__installed-cell" sort={getSortType(2)}>
-            {t('Installed')}
-          </Th>
-          {statusColumnVariant === 'operator-configuration' && (
-            <Th className="virt-platform-cascade-table__status-cell" sort={getSortType(3)}>
-              <CapabilityFeatureStatusColumnHeader />
+          {statusColumnVariant === 'status-and-configuration' && (
+            <>
+              <Th className="virt-platform-cascade-table__status-cell" sort={getSortType(2)}>
+                <OperatorStatusColumnHeader useEcosystemStatusHelp />
+              </Th>
+              <Th className="virt-platform-cascade-table__configuration-cell" sort={getSortType(3)}>
+                <ConfigurationColumnHeader />
+              </Th>
+            </>
+          )}
+          {featureInstalledColumn && (
+            <Th className="virt-platform-cascade-table__installed-cell" sort={getSortType(2)}>
+              {t('Installed')}
             </Th>
           )}
           {statusColumnVariant === 'operator-only' && (
             <Th className="virt-platform-cascade-table__status-cell" sort={getSortType(3)}>
               <OperatorStatusColumnHeader />
+            </Th>
+          )}
+          {!statusColumnVariant && (
+            <Th className="virt-platform-cascade-table__installed-cell" sort={getSortType(2)}>
+              {t('Installed')}
             </Th>
           )}
           {showManagementColumn && (
@@ -173,7 +207,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
         <Tbody>
           <Tr>
             <Td className="virt-platform-capability-table__empty-cell" colSpan={totalColumnCount}>
-              {t('No matching features or operators')}
+              {getNoMatchingInventoryMessage(layoutVariantId, t)}
             </Td>
           </Tr>
         </Tbody>
@@ -196,6 +230,7 @@ const CapabilityInventoryTable: FC<CapabilityInventoryTableProps> = ({
             onRequestOptOut={onRequestOptOut}
             onRequestUninstallAll={onRequestUninstallAll}
             onRequestViewConfiguration={onRequestViewConfiguration}
+            onRequestViewOperatorRecommendedSettings={onRequestViewOperatorRecommendedSettings}
             onResumeEnforcement={onResumeEnforcement}
             onToggleExpand={() => toggleExpanded(capability.id)}
             rowIndex={index}

@@ -3,7 +3,7 @@ import { TFunction } from 'i18next';
 import {
   DEFAULT_INVENTORY_LAYOUT_VARIANT_ID,
   InventoryLayoutVariantId,
-  usesOperatorBundleManagedInventory,
+  usesOperatorBundleManagedObjectsPresentation,
   usesOperatorsOnlyInventory,
 } from './inventoryLayoutVariants';
 
@@ -15,7 +15,8 @@ export const isOperatorsOnlyCopyVariant = (copyVariant: InventoryTableCopyVarian
 export const usesRecommendedConfigurationColumn = (
   copyVariant: InventoryTableCopyVariant,
   layoutVariantId: InventoryLayoutVariantId = DEFAULT_INVENTORY_LAYOUT_VARIANT_ID,
-): boolean => copyVariant === 'enforcement' && usesOperatorBundleManagedInventory(layoutVariantId);
+): boolean =>
+  copyVariant === 'enforcement' && usesOperatorBundleManagedObjectsPresentation(layoutVariantId);
 
 /** Option 6 feature table: Installed count text + operator/configuration Status column. */
 export const usesSplitFeatureStatusLayout = (
@@ -37,14 +38,14 @@ export const usesSplitInstalledStatusLayout = (
   usesSplitFeatureStatusLayout(copyVariant, layoutVariantId) ||
   usesSplitOperatorStatusLayout(copyVariant, layoutVariantId);
 
-export type FeatureStatusColumnVariant = 'operator-configuration' | 'operator-only';
+export type FeatureStatusColumnVariant = 'operator-only' | 'status-and-configuration';
 
 export const getFeatureStatusColumnVariant = (
   copyVariant: InventoryTableCopyVariant,
   layoutVariantId: InventoryLayoutVariantId = DEFAULT_INVENTORY_LAYOUT_VARIANT_ID,
 ): FeatureStatusColumnVariant | null => {
   if (usesSplitFeatureStatusLayout(copyVariant, layoutVariantId)) {
-    return 'operator-configuration';
+    return 'status-and-configuration';
   }
 
   if (usesSplitOperatorStatusLayout(copyVariant, layoutVariantId)) {
@@ -53,6 +54,14 @@ export const getFeatureStatusColumnVariant = (
 
   return null;
 };
+
+/** Managed feature table: Status + Configuration columns without Installed. */
+export const usesStatusConfigurationFeatureColumns = usesSplitFeatureStatusLayout;
+
+export const showsFeatureInstalledColumn = (
+  copyVariant: InventoryTableCopyVariant,
+  layoutVariantId: InventoryLayoutVariantId = DEFAULT_INVENTORY_LAYOUT_VARIANT_ID,
+): boolean => usesSplitOperatorStatusLayout(copyVariant, layoutVariantId);
 
 export const showsFeatureManagementColumn = (
   copyVariant: InventoryTableCopyVariant,
@@ -86,7 +95,11 @@ export const getCapabilityTableColumnCount = (
   copyVariant: InventoryTableCopyVariant,
   layoutVariantId: InventoryLayoutVariantId = DEFAULT_INVENTORY_LAYOUT_VARIANT_ID,
 ): number => {
-  if (usesSplitInstalledStatusLayout(copyVariant, layoutVariantId)) {
+  if (usesSplitFeatureStatusLayout(copyVariant, layoutVariantId)) {
+    return 5;
+  }
+
+  if (usesSplitOperatorStatusLayout(copyVariant, layoutVariantId)) {
     return 5;
   }
 

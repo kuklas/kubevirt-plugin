@@ -7,7 +7,9 @@ import { List, ListItem, PopoverPosition, Title } from '@patternfly/react-core';
 import SettingsLink from '@settings/context/SettingsLink';
 import { useVirtualizationFeaturesContext } from '@settings/tabs/ClusterTab/components/VirtualizationFeaturesSection/utils/VirtualizationFeaturesContext/VirtualizationFeaturesContext';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { BundleFeatureSummary } from '../utils/getBundleFeatureSummaries';
+import { getViewDetailsForItemLabel } from '../utils/getInventoryCapabilityTerminology';
 import { getOperatorCatalogUrl } from '../utils/getOperatorCatalogUrl';
 
 type CapabilityRecommendedBundleFeatureHelpIconProps = {
@@ -18,6 +20,7 @@ const CapabilityRecommendedBundleFeatureHelpIcon: FC<
   CapabilityRecommendedBundleFeatureHelpIconProps
 > = ({ featureSummary: { capability, operatorLabels, operatorNames } }) => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
   const [activeNamespace] = useActiveNamespace();
   const { operatorDetailsMap, operatorItemsMap } = useVirtualizationFeaturesContext();
 
@@ -74,7 +77,7 @@ const CapabilityRecommendedBundleFeatureHelpIcon: FC<
   return (
     <HelpTextIcon
       bodyContent={bodyContent}
-      buttonAriaLabel={t('View details for {{feature}}', { feature: capability.title })}
+      buttonAriaLabel={getViewDetailsForItemLabel(layoutVariantId, t, capability.title)}
       hasAutoWidth
       helpIconClassName="virt-platform-bundle-install-choice__recommended-feature-help"
       position={PopoverPosition.right}

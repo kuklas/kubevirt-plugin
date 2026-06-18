@@ -3,6 +3,13 @@ import React, { FC } from 'react';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Content, ContentVariants } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import {
+  getOperatorStatusColumnIntro,
+  getOperatorStatusFailedDescription,
+  getOperatorStatusReadyDescription,
+} from '../utils/getInventoryCapabilityTerminology';
+
 type OperatorStatusHelpRow = {
   description: string;
   status: string;
@@ -10,32 +17,31 @@ type OperatorStatusHelpRow = {
 
 const OperatorStatusColumnHelpContent: FC = () => {
   const { t } = useKubevirtTranslation();
+  const { layoutVariantId } = useVirtCapabilityDemo();
 
   const rows: OperatorStatusHelpRow[] = [
     {
-      description: t('All required operators are installed and healthy.'),
-      status: t('Healthy'),
+      description: getOperatorStatusReadyDescription(layoutVariantId, t),
+      status: t('Ready'),
     },
     {
-      description: t(
-        'One or more operators failed, are degraded, or are still installing. Expand the feature for details.',
-      ),
-      status: t('Needs attention'),
+      description: t('One or more operators are still installing.'),
+      status: t('Installing'),
     },
     {
-      description: t(
-        'Operators are not installed yet. Install progress is shown in the Installed column.',
-      ),
-      status: '—',
+      description: getOperatorStatusFailedDescription(layoutVariantId, t),
+      status: t('Failed'),
+    },
+    {
+      description: t('Required operators are not installed yet.'),
+      status: t('Not installed'),
     },
   ];
 
   return (
     <div className="virt-platform-feature-status-column-help">
       <Content component={ContentVariants.p}>
-        {t(
-          'Shows whether required operators for this feature are healthy. Install progress is shown in the Installed column.',
-        )}
+        {getOperatorStatusColumnIntro(layoutVariantId, t)}
       </Content>
       <table className="virt-platform-feature-status-column-help__table">
         <thead>

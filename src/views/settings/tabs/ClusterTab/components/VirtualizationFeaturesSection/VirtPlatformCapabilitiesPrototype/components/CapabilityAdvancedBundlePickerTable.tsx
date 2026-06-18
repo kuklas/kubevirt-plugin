@@ -12,31 +12,46 @@ import {
   filterAdvancedBundleInventoryItems,
 } from '../utils/filterAdvancedBundleInventoryItems';
 import { getAdvancedBundleFeatureSummaries } from '../utils/getBundleFeatureSummaries';
-import { CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
+import { InventoryTableCopyVariant } from '../utils/inventoryTableCopyVariant';
+import { CapabilityId, CapabilityInventoryItem, OperatorUninstallTarget } from '../utils/types';
 
+import { AssetConfigViewTarget } from './AutopilotAssetConfigChangesModal';
 import CapabilityAdvancedBundlePickerToolbar from './CapabilityAdvancedBundlePickerToolbar';
 import { AssetAutopilotOptOutTarget } from './CapabilityAssetOptOutModal';
 import CapabilityInventoryTable from './CapabilityInventoryTable';
 import { OperatorAutopilotOptOutTarget } from './CapabilityOperatorOptOutModal';
+import { OperatorRecommendedSettingsViewTarget } from './CapabilityOperatorRecommendedSettingsModal';
 
 type CapabilityAdvancedBundlePickerTableProps = {
   canManageAutopilot: boolean;
+  copyVariant?: InventoryTableCopyVariant;
   items: CapabilityInventoryItem[];
   onRequestAssetOptOut: (target: AssetAutopilotOptOutTarget) => void;
+  onRequestManualControl?: (capability: CapabilityInventoryItem) => void;
   onRequestOperatorOptOut: (target: OperatorAutopilotOptOutTarget) => void;
   onRequestOperatorUninstall: (target: OperatorUninstallTarget) => void;
   onRequestUninstallAll: (capability: CapabilityInventoryItem) => void;
+  onRequestViewConfiguration?: (target: AssetConfigViewTarget) => void;
+  onRequestViewOperatorRecommendedSettings?: (
+    target: OperatorRecommendedSettingsViewTarget,
+  ) => void;
+  onResumeEnforcement?: (id: CapabilityId) => void;
   onSelectionChange: (selection: AdvancedBundleSelection) => void;
   selection: AdvancedBundleSelection;
 };
 
 const CapabilityAdvancedBundlePickerTable: FC<CapabilityAdvancedBundlePickerTableProps> = ({
   canManageAutopilot,
+  copyVariant = 'operators-only',
   items,
   onRequestAssetOptOut,
+  onRequestManualControl,
   onRequestOperatorOptOut,
   onRequestOperatorUninstall,
   onRequestUninstallAll,
+  onRequestViewConfiguration,
+  onRequestViewOperatorRecommendedSettings,
+  onResumeEnforcement,
   onSelectionChange,
   selection,
 }) => {
@@ -81,16 +96,20 @@ const CapabilityAdvancedBundlePickerTable: FC<CapabilityAdvancedBundlePickerTabl
       <CapabilityInventoryTable
         bundleSelection={selection}
         canManageAutopilot={canManageAutopilot}
-        copyVariant="operators-only"
+        copyVariant={copyVariant}
         inventorySearch={searchQuery}
         items={filteredItems}
-        onAllowAutopilot={() => undefined}
+        onAllowAutopilot={onResumeEnforcement ?? (() => undefined)}
         onBundleSelectionChange={onSelectionChange}
         onRequestAssetOptOut={onRequestAssetOptOut}
+        onRequestManualControl={onRequestManualControl}
         onRequestOperatorOptOut={onRequestOperatorOptOut}
         onRequestOperatorUninstall={onRequestOperatorUninstall}
-        onRequestOptOut={() => undefined}
+        onRequestOptOut={onRequestManualControl ?? (() => undefined)}
         onRequestUninstallAll={onRequestUninstallAll}
+        onRequestViewConfiguration={onRequestViewConfiguration}
+        onRequestViewOperatorRecommendedSettings={onRequestViewOperatorRecommendedSettings}
+        onResumeEnforcement={onResumeEnforcement}
       />
     </div>
   );

@@ -4,6 +4,9 @@ import HelpTextIcon from '@kubevirt-utils/components/HelpTextIcon/HelpTextIcon';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Flex, FlexItem, PopoverPosition } from '@patternfly/react-core';
 
+import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
+import { usesOperatorBundleInstallChoiceInventory } from '../utils/inventoryLayoutVariants';
+
 import FeatureStatusColumnHelpContent from './FeatureStatusColumnHelpContent';
 
 const stopColumnSort = (event: MouseEvent) => {
@@ -12,7 +15,9 @@ const stopColumnSort = (event: MouseEvent) => {
 
 const CapabilityFeatureStatusColumnHeader: FC = () => {
   const { t } = useKubevirtTranslation();
-  const columnLabel = t('Status (Operator / Configuration)');
+  const { layoutVariantId } = useVirtCapabilityDemo();
+  const isInstallChoiceLayout = usesOperatorBundleInstallChoiceInventory(layoutVariantId);
+  const columnLabel = isInstallChoiceLayout ? t('Status') : t('Status (Operator / Configuration)');
 
   return (
     <Flex

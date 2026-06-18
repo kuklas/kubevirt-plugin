@@ -31,7 +31,7 @@ export type OperatorAutopilotOptOutTarget = {
   operatorName: VirtualizationFeatureOperators;
 };
 
-type CapabilityOperatorOptOutCopyVariant = 'autopilot' | 'enforcement';
+type CapabilityOperatorOptOutCopyVariant = 'autopilot' | 'configuration-policy' | 'enforcement';
 
 type CapabilityOperatorOptOutModalProps = {
   copyVariant?: CapabilityOperatorOptOutCopyVariant;
@@ -71,17 +71,51 @@ const CapabilityOperatorOptOutModal: FC<CapabilityOperatorOptOutModalProps> = ({
   }
 
   const isEnforcementCopy = copyVariant === 'enforcement';
-  const modalTitle = isEnforcementCopy
-    ? t('Stop managing all objects for {{operator}}?', { operator: target.operatorLabel })
-    : t('Opt out of autopilot for {{operator}}?', { operator: target.operatorLabel });
-  const modalLead = isEnforcementCopy
-    ? t(
+  const isConfigurationPolicyCopy = copyVariant === 'configuration-policy';
+
+  const getModalTitle = () => {
+    if (isConfigurationPolicyCopy) {
+      return t('Use custom configuration for {{operator}}?', { operator: target.operatorLabel });
+    }
+
+    if (isEnforcementCopy) {
+      return t('Stop managing all objects for {{operator}}?', { operator: target.operatorLabel });
+    }
+
+    return t('Opt out of autopilot for {{operator}}?', { operator: target.operatorLabel });
+  };
+
+  const getModalLead = () => {
+    if (isConfigurationPolicyCopy) {
+      return t(
+        'You will manage configuration for this operator yourself. OpenShift Virtualization will not apply or maintain recommended settings for its managed objects.',
+      );
+    }
+
+    if (isEnforcementCopy) {
+      return t(
         'OpenShift Virtualization will stop maintaining and applying recommended configuration for all objects managed by this operator.',
-      )
-    : t('Are you sure you want to opt out? Autopilot stops managing this operator.');
-  const confirmLabel = isEnforcementCopy
-    ? t('Stop managing all objects')
-    : t('Opt out of autopilot');
+      );
+    }
+
+    return t('Are you sure you want to opt out? Autopilot stops managing this operator.');
+  };
+
+  const getConfirmLabel = () => {
+    if (isConfigurationPolicyCopy) {
+      return t('Use custom configuration');
+    }
+
+    if (isEnforcementCopy) {
+      return t('Stop managing all objects');
+    }
+
+    return t('Opt out of autopilot');
+  };
+
+  const modalTitle = getModalTitle();
+  const modalLead = getModalLead();
+  const confirmLabel = getConfirmLabel();
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} variant={ModalVariant.small}>

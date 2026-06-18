@@ -4,15 +4,22 @@ import HelpTextIcon from '@kubevirt-utils/components/HelpTextIcon/HelpTextIcon';
 import { useKubevirtTranslation } from '@kubevirt-utils/hooks/useKubevirtTranslation';
 import { Flex, FlexItem, PopoverPosition } from '@patternfly/react-core';
 
+import EcosystemStatusColumnHelpContent from './EcosystemStatusColumnHelpContent';
 import OperatorStatusColumnHelpContent from './OperatorStatusColumnHelpContent';
 
 const stopColumnSort = (event: MouseEvent) => {
   event.stopPropagation();
 };
 
-const OperatorStatusColumnHeader: FC = () => {
+type OperatorStatusColumnHeaderProps = {
+  useEcosystemStatusHelp?: boolean;
+};
+
+const OperatorStatusColumnHeader: FC<OperatorStatusColumnHeaderProps> = ({
+  useEcosystemStatusHelp = false,
+}) => {
   const { t } = useKubevirtTranslation();
-  const columnLabel = t('Status');
+  const columnLabel = useEcosystemStatusHelp ? t('Status') : t('Operators');
 
   return (
     <Flex
@@ -27,7 +34,13 @@ const OperatorStatusColumnHeader: FC = () => {
         onMouseDown={stopColumnSort}
       >
         <HelpTextIcon
-          bodyContent={<OperatorStatusColumnHelpContent />}
+          bodyContent={
+            useEcosystemStatusHelp ? (
+              <EcosystemStatusColumnHelpContent />
+            ) : (
+              <OperatorStatusColumnHelpContent />
+            )
+          }
           buttonAriaLabel={t('{{column}} column help', { column: columnLabel })}
           hasAutoWidth
           helpIconClassName="virt-platform-capability-table__status-column-help"

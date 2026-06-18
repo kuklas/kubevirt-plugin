@@ -4,24 +4,13 @@ import { CapabilityOperatorOverview } from './getCapabilityOperatorOverview';
 import { FeatureHealthInboxDisplay } from './getFeatureHealthInboxDisplay';
 import { CapabilityInventoryItem } from './types';
 
-/** Status column for operator-bundle layout: Healthy or Needs attention. */
+/** Operators column: install + runtime readiness for required operators on this feature. */
 export const getFeatureOperatorStatusDisplay = (
   capability: CapabilityInventoryItem,
   operatorOverview: CapabilityOperatorOverview,
   missingOperatorCount: number,
   t: TFunction,
 ): FeatureHealthInboxDisplay => {
-  if (missingOperatorCount > 0) {
-    return {
-      action: null,
-      actionLabel: null,
-      filterCategory: 'needs-action',
-      helpText: t('Install operators before operator health can be evaluated.'),
-      subtitle: '—',
-      tone: 'muted',
-    };
-  }
-
   if (operatorOverview.failedCount > 0 || capability.installStatus === 'degraded') {
     return {
       action: 'view',
@@ -30,7 +19,7 @@ export const getFeatureOperatorStatusDisplay = (
       helpText: t(
         'One or more operators failed or are degraded. Expand the feature to review operator status.',
       ),
-      subtitle: t('Needs attention'),
+      subtitle: t('Failed'),
       tone: 'danger',
     };
   }
@@ -41,7 +30,18 @@ export const getFeatureOperatorStatusDisplay = (
       actionLabel: null,
       filterCategory: 'needs-action',
       helpText: t('One or more operators are still installing.'),
-      subtitle: t('Needs attention'),
+      subtitle: t('Installing'),
+      tone: 'warning',
+    };
+  }
+
+  if (missingOperatorCount > 0) {
+    return {
+      action: null,
+      actionLabel: null,
+      filterCategory: 'needs-action',
+      helpText: t('Install required operators before this feature is ready.'),
+      subtitle: t('Not installed'),
       tone: 'warning',
     };
   }
@@ -56,8 +56,8 @@ export const getFeatureOperatorStatusDisplay = (
     filterCategory: 'up-to-date',
     helpText: usesAlternativeSolutions
       ? t('All required operators are satisfied by alternative solutions.')
-      : t('All required operators are installed and healthy.'),
-    subtitle: t('Healthy'),
+      : t('All required operators are installed and ready.'),
+    subtitle: t('Ready'),
     tone: 'success',
   };
 };

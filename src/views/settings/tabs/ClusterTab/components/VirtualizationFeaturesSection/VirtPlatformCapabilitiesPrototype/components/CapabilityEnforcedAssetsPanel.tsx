@@ -6,7 +6,7 @@ import { Table, TableVariant, Tbody, Th, Thead, Tr } from '@patternfly/react-tab
 
 import { useVirtCapabilityDemo } from '../context/VirtCapabilityDemoContext';
 import { ResolvedAutopilotAsset } from '../utils/autopilotAssetTypes';
-import { usesOperatorBundleManagedInventory } from '../utils/inventoryLayoutVariants';
+import { usesOperatorBundleManagedObjectsPresentation } from '../utils/inventoryLayoutVariants';
 import { isPerAssetManagementEnabled } from '../utils/isPerAssetManagementEnabled';
 import { CapabilityInstallStatus, CapabilityInventoryItem } from '../utils/types';
 
@@ -43,7 +43,8 @@ const CapabilityEnforcedAssetsPanel: FC<CapabilityEnforcedAssetsPanelProps> = ({
 }) => {
   const { t } = useKubevirtTranslation();
   const { layoutVariantId } = useVirtCapabilityDemo();
-  const useRecommendedConfigurationCopy = usesOperatorBundleManagedInventory(layoutVariantId);
+  const useRecommendedConfigurationCopy =
+    usesOperatorBundleManagedObjectsPresentation(layoutVariantId);
   const perAssetManagementEnabled = useMemo(
     () => isPerAssetManagementEnabled(capability, operatorAutopilotEnabled, operatorInstallStatus),
     [capability, operatorAutopilotEnabled, operatorInstallStatus],

@@ -36,14 +36,14 @@ const healthyOverview: CapabilityOperatorOverview = {
 };
 
 describe('getFeatureOperatorStatusDisplay', () => {
-  it('returns healthy when all operators are healthy', () => {
+  it('returns ready when all operators are healthy', () => {
     expect(getFeatureOperatorStatusDisplay(baseCapability(), healthyOverview, 0, t)).toMatchObject({
-      subtitle: 'Healthy',
+      subtitle: 'Ready',
       tone: 'success',
     });
   });
 
-  it('returns muted dash when operators are missing', () => {
+  it('returns not installed when operators are missing', () => {
     expect(
       getFeatureOperatorStatusDisplay(
         baseCapability({ installStatus: 'missing' }),
@@ -52,12 +52,12 @@ describe('getFeatureOperatorStatusDisplay', () => {
         t,
       ),
     ).toMatchObject({
-      subtitle: '—',
-      tone: 'muted',
+      subtitle: 'Not installed',
+      tone: 'warning',
     });
   });
 
-  it('returns needs attention with view action when operators failed', () => {
+  it('returns failed with view action when operators failed', () => {
     expect(
       getFeatureOperatorStatusDisplay(
         baseCapability({ installStatus: 'degraded' }),
@@ -67,12 +67,12 @@ describe('getFeatureOperatorStatusDisplay', () => {
       ),
     ).toMatchObject({
       action: 'view',
-      subtitle: 'Needs attention',
+      subtitle: 'Failed',
       tone: 'danger',
     });
   });
 
-  it('returns needs attention when operators are installing', () => {
+  it('returns installing when operators are installing', () => {
     expect(
       getFeatureOperatorStatusDisplay(
         baseCapability({ installStatus: 'installing' }),
@@ -81,12 +81,12 @@ describe('getFeatureOperatorStatusDisplay', () => {
         t,
       ),
     ).toMatchObject({
-      subtitle: 'Needs attention',
+      subtitle: 'Installing',
       tone: 'warning',
     });
   });
 
-  it('returns healthy when all operators use alternatives', () => {
+  it('returns ready when all operators use alternatives', () => {
     expect(
       getFeatureOperatorStatusDisplay(
         baseCapability(),
@@ -100,7 +100,7 @@ describe('getFeatureOperatorStatusDisplay', () => {
       ),
     ).toMatchObject({
       helpText: 'All required operators are satisfied by alternative solutions.',
-      subtitle: 'Healthy',
+      subtitle: 'Ready',
       tone: 'success',
     });
   });

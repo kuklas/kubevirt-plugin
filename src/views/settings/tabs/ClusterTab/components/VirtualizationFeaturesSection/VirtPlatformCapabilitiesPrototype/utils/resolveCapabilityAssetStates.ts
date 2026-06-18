@@ -10,6 +10,11 @@ import { CAPABILITY_ASSET_CATALOG } from './capabilityAssetCatalog';
 import { MANAGED_OBJECT_DRIFT_DEMO_ASSETS } from './managedObjectAlignmentDemo';
 import { CapabilityInventoryItem } from './types';
 
+export type ResolveCapabilityAssetOptions = {
+  /** Demo: treat optional conditional assets as included when the capability is healthy. */
+  includeConditionalAssetsWhenHealthy?: boolean;
+};
+
 const CONDITIONAL_ASSETS = new Set([
   'metallb-operator',
   'mtv-operator',
@@ -25,6 +30,7 @@ const resolveAssetStatus = (
   assetIndex: number,
   disabledAssets: Record<string, boolean> | undefined,
   disabledOperators: Partial<Record<VirtualizationFeatureOperators, boolean>> | undefined,
+  includeConditionalAssetsWhenHealthy: boolean,
 ): Pick<ResolvedAutopilotAsset, 'details' | 'reason' | 'status'> => {
   if (!capability.autopilotEnabled) {
     return {
@@ -80,11 +86,13 @@ const resolveAssetStatus = (
   }
 
   if (CONDITIONAL_ASSETS.has(definition.asset)) {
-    if (
-      capability.installStatus === 'healthy' &&
-      MANAGED_OBJECT_DRIFT_DEMO_ASSETS.has(definition.asset)
-    ) {
-      return { status: 'INCLUDED' };
+    if (capability.installStatus === 'healthy') {
+      if (
+        MANAGED_OBJECT_DRIFT_DEMO_ASSETS.has(definition.asset) ||
+        includeConditionalAssetsWhenHealthy
+      ) {
+        return { status: 'INCLUDED' };
+      }
     }
 
     return {
@@ -101,12 +109,21 @@ export const resolveCapabilityAssetStates = (
   capability: CapabilityInventoryItem,
   disabledAssets?: Record<string, boolean>,
   disabledOperators?: Partial<Record<VirtualizationFeatureOperators, boolean>>,
+  options?: ResolveCapabilityAssetOptions,
 ): ResolvedAutopilotAsset[] => {
   const definitions = CAPABILITY_ASSET_CATALOG[capability.id] ?? [];
+  const includeConditionalAssetsWhenHealthy = Boolean(options?.includeConditionalAssetsWhenHealthy);
 
   return definitions.map((definition, index) => ({
     ...definition,
-    ...resolveAssetStatus(capability, definition, index, disabledAssets, disabledOperators),
+    ...resolveAssetStatus(
+      capability,
+      definition,
+      index,
+      disabledAssets,
+      disabledOperators,
+      includeConditionalAssetsWhenHealthy,
+    ),
   }));
 };
 

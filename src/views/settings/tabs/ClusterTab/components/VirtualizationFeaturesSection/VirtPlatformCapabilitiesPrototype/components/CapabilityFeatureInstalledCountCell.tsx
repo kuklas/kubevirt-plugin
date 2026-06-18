@@ -12,6 +12,7 @@ import {
   getCapabilityOperatorOverview,
   getMissingOperatorsForCapability,
 } from '../utils/getCapabilityOperatorOverview';
+import { isCapabilityOperatorInstallIncomplete } from '../utils/isCapabilityOperatorInstallIncomplete';
 import { CapabilityInventoryItem } from '../utils/types';
 import { useInstallPlatformBundle } from '../utils/useInstallPlatformBundle';
 
@@ -59,6 +60,8 @@ const CapabilityFeatureInstalledCountCell: FC<CapabilityFeatureInstalledCountCel
     [operatorOverview, t],
   );
 
+  const showInstallProgress = isCapabilityOperatorInstallIncomplete(operatorOverview);
+
   const handleInstall = useCallback(() => {
     installBundle(buildOperatorsToInstall(missingOperators));
   }, [installBundle, missingOperators]);
@@ -68,6 +71,10 @@ const CapabilityFeatureInstalledCountCell: FC<CapabilityFeatureInstalledCountCel
     canInstallOperatorsLoaded &&
     canInstallOperators &&
     canManageAutopilot;
+
+  if (!showInstallProgress) {
+    return <span className="virt-platform-capability-table__action-muted">—</span>;
+  }
 
   return (
     <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }} wrap="wrap">
